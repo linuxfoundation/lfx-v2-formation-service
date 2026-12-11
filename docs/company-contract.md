@@ -100,7 +100,7 @@ calls this service.
 
 ## Errors
 
-A `CompanyError` with a machine-readable `reason`; switch on `reason`, not the status.
+A `CompanyError` with a machine-readable `reason`; switch on `reason`, not the status. Every payload check (email shape, lengths, ids, origin and quote status values) is made in the service rather than by Goa's generated decoders, so a refusal is always this shape. The one exception is the `v` query parameter, which is validated by the generated decoder as on every route.
 `mapFormationCompanyError` (`internal/service/company.go`) builds it from the domain sentinels.
 
 | Status | Reasons |

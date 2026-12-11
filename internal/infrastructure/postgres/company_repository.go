@@ -332,7 +332,10 @@ func (r *CompanyRepo) AcceptRequest(
 	return outReq, outCo, nil
 }
 
-// findMatchingCompany prefers an account id match over a name match.
+// findMatchingCompany prefers an account id match over a name match. The row is
+// locked, so a concurrent delete of a hand-added company cannot slip in between
+// matching it and linking the request to it, which would fail the link with a
+// foreign key violation.
 func findMatchingCompany(
 	ctx context.Context, tx bun.Tx, req *model.FormationCompanyRequest,
 ) (*model.FormationCompany, error) {
@@ -342,7 +345,7 @@ func findMatchingCompany(
 		Where("(account_id IS NOT NULL AND account_id = ?) OR lower(btrim(org_name)) = lower(btrim(?))",
 			req.AccountID, req.OrgName).
 		OrderExpr("(account_id IS NOT NULL AND account_id = ?) DESC", req.AccountID).
-		Limit(1).Scan(ctx)
+		Limit(1).For("UPDATE").Scan(ctx)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, domain.ErrNotFound

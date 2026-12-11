@@ -9,8 +9,6 @@
 package views
 
 import (
-	"unicode/utf8"
-
 	goa "goa.design/goa/v3/pkg"
 )
 
@@ -128,19 +126,20 @@ type FormationCompanyView struct {
 	CreatedBy *string
 	CreatedAt *string
 	UpdatedAt *string
-	// The company's name.
+	// The company's name. Required, at most 200 characters.
 	OrgName *string
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string
 }
 
@@ -775,44 +774,6 @@ func ValidateFormationCompanyView(result *FormationCompanyView) (err error) {
 	}
 	if result.UpdatedAt != nil {
 		err = goa.MergeErrors(err, goa.ValidateFormat("result.updated_at", *result.UpdatedAt, goa.FormatDateTime))
-	}
-	if result.OrgName != nil {
-		if utf8.RuneCountInString(*result.OrgName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.org_name", *result.OrgName, utf8.RuneCountInString(*result.OrgName), 200, false))
-		}
-	}
-	if result.AccountID != nil {
-		if utf8.RuneCountInString(*result.AccountID) > 64 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.account_id", *result.AccountID, utf8.RuneCountInString(*result.AccountID), 64, false))
-		}
-	}
-	if result.OrgID != nil {
-		if utf8.RuneCountInString(*result.OrgID) > 64 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.org_id", *result.OrgID, utf8.RuneCountInString(*result.OrgID), 64, false))
-		}
-	}
-	if result.Tier != nil {
-		if utf8.RuneCountInString(*result.Tier) > 100 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.tier", *result.Tier, utf8.RuneCountInString(*result.Tier), 100, false))
-		}
-	}
-	if result.MainContactName != nil {
-		if utf8.RuneCountInString(*result.MainContactName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.main_contact_name", *result.MainContactName, utf8.RuneCountInString(*result.MainContactName), 200, false))
-		}
-	}
-	if result.MainContactEmail != nil {
-		err = goa.MergeErrors(err, goa.ValidateFormat("result.main_contact_email", *result.MainContactEmail, goa.FormatEmail))
-	}
-	if result.MainContactEmail != nil {
-		if utf8.RuneCountInString(*result.MainContactEmail) > 254 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.main_contact_email", *result.MainContactEmail, utf8.RuneCountInString(*result.MainContactEmail), 254, false))
-		}
-	}
-	if result.Notes != nil {
-		if utf8.RuneCountInString(*result.Notes) > 5000 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("result.notes", *result.Notes, utf8.RuneCountInString(*result.Notes), 5000, false))
-		}
 	}
 	return
 }

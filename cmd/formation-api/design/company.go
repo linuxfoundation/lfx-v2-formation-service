@@ -68,10 +68,13 @@ func projectUIDAttribute() {
 	dsl.Attribute("project_uid", dsl.String, "The project the company is on.")
 }
 
+// uidAttribute carries no format or enum validation, here or on any payload
+// field below. Goa's generated decoders would answer a violation with their own
+// generic 400 body, which lacks the code and reason a client of CompanyError
+// expects. Every such check lives in the service instead, so a refusal is always
+// a declared CompanyError with a reason.
 func uidAttribute(what string) {
-	dsl.Attribute("uid", dsl.String, "The "+what+"'s unique identifier.", func() {
-		dsl.Format(dsl.FormatUUID)
-	})
+	dsl.Attribute("uid", dsl.String, "The "+what+"'s unique identifier (a UUID).")
 }
 
 func ifMatchAttribute() {
@@ -87,16 +90,13 @@ func companyETagAttribute() {
 // companyEditableFields are the fields a team member may set on a company.
 // The contact email is PII and is accepted and returned on team routes only.
 func companyEditableFields() {
-	dsl.Attribute("org_name", dsl.String, "The company's name.", func() { dsl.MaxLength(200) })
-	dsl.Attribute("account_id", dsl.String, "Salesforce account id, when known.", func() { dsl.MaxLength(64) })
-	dsl.Attribute("org_id", dsl.String, "CDP organization id, when known.", func() { dsl.MaxLength(64) })
-	dsl.Attribute("tier", dsl.String, "Planned tier. Free text until the formation team settles the vocabulary.", func() { dsl.MaxLength(100) })
-	dsl.Attribute("main_contact_name", dsl.String, "The main contact's name.", func() { dsl.MaxLength(200) })
-	dsl.Attribute("main_contact_email", dsl.String, "The main contact's email address. PII.", func() {
-		dsl.Format(dsl.FormatEmail)
-		dsl.MaxLength(254)
-	})
-	dsl.Attribute("notes", dsl.String, "Free-text notes.", func() { dsl.MaxLength(5000) })
+	dsl.Attribute("org_name", dsl.String, "The company's name. Required, at most 200 characters.")
+	dsl.Attribute("account_id", dsl.String, "Salesforce account id, when known. At most 64 characters.")
+	dsl.Attribute("org_id", dsl.String, "CDP organization id, when known. At most 64 characters.")
+	dsl.Attribute("tier", dsl.String, "Planned tier, at most 100 characters. Free text until the formation team settles the vocabulary.")
+	dsl.Attribute("main_contact_name", dsl.String, "The main contact's name, at most 200 characters.")
+	dsl.Attribute("main_contact_email", dsl.String, "The main contact's email address, at most 254 characters. PII.")
+	dsl.Attribute("notes", dsl.String, "Free-text notes, at most 5000 characters.")
 }
 
 // FormationCompany is one company on a project, as the formation team sees it.
@@ -231,10 +231,7 @@ var _ = dsl.Service("lfx_v2_formation_service", func() {
 			BearerTokenAttribute()
 			VersionAttribute()
 			projectUIDAttribute()
-			dsl.Attribute("origin", dsl.String, "added (default) or annotated. requested is set only by accepting a request.", func() {
-				dsl.Enum("added", "annotated")
-				dsl.Default("added")
-			})
+			dsl.Attribute("origin", dsl.String, "added (default) or annotated. requested is set only by accepting a request.")
 			companyEditableFields()
 			dsl.Required("version", "project_uid", "org_name")
 		})
@@ -436,10 +433,8 @@ var _ = dsl.Service("lfx_v2_formation_service", func() {
 			projectUIDAttribute()
 			uidAttribute("company")
 			ifMatchAttribute()
-			dsl.Attribute("status", dsl.String, func() {
-				dsl.Enum("not_requested", "requested", "in_review", "approved")
-			})
-			dsl.Attribute("quote_text", dsl.String, func() { dsl.MaxLength(5000) })
+			dsl.Attribute("status", dsl.String, "not_requested, requested, in_review or approved.")
+			dsl.Attribute("quote_text", dsl.String, "At most 5000 characters.")
 			dsl.Required("version", "project_uid", "uid", "if_match", "status")
 		})
 		dsl.Result(FormationCompanyQuoteResult)
@@ -521,10 +516,10 @@ var _ = dsl.Service("lfx_v2_formation_service", func() {
 			BearerTokenAttribute()
 			VersionAttribute()
 			projectUIDAttribute()
-			dsl.Attribute("org_name", dsl.String, func() { dsl.MaxLength(200) })
-			dsl.Attribute("account_id", dsl.String, func() { dsl.MaxLength(64) })
-			dsl.Attribute("org_id", dsl.String, func() { dsl.MaxLength(64) })
-			dsl.Attribute("message", dsl.String, func() { dsl.MaxLength(2000) })
+			dsl.Attribute("org_name", dsl.String, "Required, at most 200 characters.")
+			dsl.Attribute("account_id", dsl.String, "At most 64 characters.")
+			dsl.Attribute("org_id", dsl.String, "At most 64 characters.")
+			dsl.Attribute("message", dsl.String, "At most 2000 characters.")
 			dsl.Required("version", "project_uid", "org_name")
 		})
 		dsl.Result(FormationCompanyRequestResult)

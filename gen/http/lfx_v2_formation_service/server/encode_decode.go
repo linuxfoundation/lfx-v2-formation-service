@@ -369,7 +369,6 @@ func DecodeGetCompanyRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -542,7 +541,6 @@ func DecodeUpdateCompanyRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -701,7 +699,6 @@ func DecodeDeleteCompanyRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -1013,7 +1010,6 @@ func DecodeAcceptCompanyRequestRequest(mux goahttp.Muxer, decoder func(*http.Req
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -1178,7 +1174,6 @@ func DecodeDeclineCompanyRequestRequest(mux goahttp.Muxer, decoder func(*http.Re
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -1342,7 +1337,6 @@ func DecodeGetCompanyQuoteRequest(mux goahttp.Muxer, decoder func(*http.Request)
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -1515,7 +1509,6 @@ func DecodePutCompanyQuoteRequest(mux goahttp.Muxer, decoder func(*http.Request)
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))
@@ -2327,7 +2320,6 @@ func DecodeWithdrawCompanyRequestRequest(mux goahttp.Muxer, decoder func(*http.R
 		)
 		projectUID = params["project_uid"]
 		uid = params["uid"]
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
 		version = r.URL.Query().Get("v")
 		if version == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("version", "query string"))

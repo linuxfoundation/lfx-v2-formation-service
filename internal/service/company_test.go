@@ -74,7 +74,7 @@ func requireReason(t *testing.T, err error, code, reason string) {
 func addCompany(t *testing.T, s *Service, name string) *svc.FormationCompany {
 	t.Helper()
 	res, err := s.CreateCompany(asPrincipal(staffPrincipal), &svc.CreateCompanyPayload{
-		Version: companyV, ProjectUID: formingProject, OrgName: name, Origin: "added",
+		Version: companyV, ProjectUID: formingProject, OrgName: name, Origin: ptr("added"),
 	})
 	require.NoError(t, err)
 	return res.Company
@@ -125,7 +125,7 @@ func TestCompanyValidationAndDuplicates(t *testing.T) {
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "   "}), "400", "org_name_required")
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", MainContactEmail: ptr("not an email")}), "400", "contact_email_invalid")
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", Notes: ptr(string(make([]rune, 5001)))}), "400", "field_too_long")
-	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", Origin: "requested"}), "400", "origin_invalid")
+	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", Origin: ptr("requested")}), "400", "origin_invalid")
 
 	require.NoError(t, create(svc.CreateCompanyPayload{OrgName: "Acme", AccountID: ptr(existingAccount)}))
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: " ACME "}), "409", "company_duplicate")
@@ -135,7 +135,7 @@ func TestCompanyValidationAndDuplicates(t *testing.T) {
 func TestCompanyAnnotatedOriginIsKeptAndCannotBeDeleted(t *testing.T) {
 	s, ctx := newCompanyService(t), asPrincipal(staffPrincipal)
 	res, err := s.CreateCompany(ctx, &svc.CreateCompanyPayload{
-		Version: companyV, ProjectUID: formingProject, OrgName: "Found", Origin: "annotated", Tier: ptr("silver"),
+		Version: companyV, ProjectUID: formingProject, OrgName: "Found", Origin: ptr("annotated"), Tier: ptr("silver"),
 	})
 	require.NoError(t, err)
 	require.Equal(t, "annotated", res.Company.Origin)

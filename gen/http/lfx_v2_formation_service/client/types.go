@@ -9,8 +9,6 @@
 package client
 
 import (
-	"unicode/utf8"
-
 	lfxv2formationservice "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service"
 	lfxv2formationserviceviews "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service/views"
 	goa "goa.design/goa/v3/pkg"
@@ -20,46 +18,50 @@ import (
 // service "create_company" endpoint HTTP request body.
 type CreateCompanyRequestBody struct {
 	// added (default) or annotated. requested is set only by accepting a request.
-	Origin string `form:"origin" json:"origin" xml:"origin"`
-	// The company's name.
+	Origin *string `form:"origin,omitempty" json:"origin,omitempty" xml:"origin,omitempty"`
+	// The company's name. Required, at most 200 characters.
 	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
 }
 
 // UpdateCompanyRequestBody is the type of the "lfx_v2_formation_service"
 // service "update_company" endpoint HTTP request body.
 type UpdateCompanyRequestBody struct {
-	// The company's name.
+	// The company's name. Required, at most 200 characters.
 	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
 }
 
 // PutCompanyQuoteRequestBody is the type of the "lfx_v2_formation_service"
 // service "put_company_quote" endpoint HTTP request body.
 type PutCompanyQuoteRequestBody struct {
-	Status    string  `form:"status" json:"status" xml:"status"`
+	// not_requested, requested, in_review or approved.
+	Status string `form:"status" json:"status" xml:"status"`
+	// At most 5000 characters.
 	QuoteText *string `form:"quote_text,omitempty" json:"quote_text,omitempty" xml:"quote_text,omitempty"`
 }
 
@@ -73,10 +75,14 @@ type PutCompanySettingsRequestBody struct {
 // "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
 // request body.
 type CreateCompanyRequestRequestBody struct {
-	OrgName   string  `form:"org_name" json:"org_name" xml:"org_name"`
+	// Required, at most 200 characters.
+	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
+	// At most 64 characters.
 	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
-	OrgID     *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
-	Message   *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// At most 64 characters.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// At most 2000 characters.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
 // SetItemStatusRequestBody is the type of the "lfx_v2_formation_service"
@@ -2424,19 +2430,20 @@ type FormationCompanyResponseBody struct {
 	CreatedBy *string `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
 	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
 	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
-	// The company's name.
+	// The company's name. Required, at most 200 characters.
 	OrgName *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
 }
 
@@ -2665,12 +2672,6 @@ func NewCreateCompanyRequestBody(p *lfxv2formationservice.CreateCompanyPayload) 
 		MainContactName:  p.MainContactName,
 		MainContactEmail: p.MainContactEmail,
 		Notes:            p.Notes,
-	}
-	{
-		var zero string
-		if body.Origin == zero {
-			body.Origin = "added"
-		}
 	}
 	return body
 }
@@ -8620,44 +8621,6 @@ func ValidateFormationCompanyResponseBody(body *FormationCompanyResponseBody) (e
 	}
 	if body.UpdatedAt != nil {
 		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
-	}
-	if body.OrgName != nil {
-		if utf8.RuneCountInString(*body.OrgName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", *body.OrgName, utf8.RuneCountInString(*body.OrgName), 200, false))
-		}
-	}
-	if body.AccountID != nil {
-		if utf8.RuneCountInString(*body.AccountID) > 64 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
-		}
-	}
-	if body.OrgID != nil {
-		if utf8.RuneCountInString(*body.OrgID) > 64 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
-		}
-	}
-	if body.Tier != nil {
-		if utf8.RuneCountInString(*body.Tier) > 100 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
-		}
-	}
-	if body.MainContactName != nil {
-		if utf8.RuneCountInString(*body.MainContactName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
-		}
-	}
-	if body.MainContactEmail != nil {
-		err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
-	}
-	if body.MainContactEmail != nil {
-		if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
-		}
-	}
-	if body.Notes != nil {
-		if utf8.RuneCountInString(*body.Notes) > 5000 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
-		}
 	}
 	return
 }

@@ -340,10 +340,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The company's unique identifier.
+                  description: The company's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -444,10 +443,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The company's unique identifier.
+                  description: The company's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -561,10 +559,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The company's unique identifier.
+                  description: The company's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -657,10 +654,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The company's unique identifier.
+                  description: The company's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -756,10 +752,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The company's unique identifier.
+                  description: The company's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -1060,10 +1055,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The request's unique identifier.
+                  description: The request's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -1171,10 +1165,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The request's unique identifier.
+                  description: The request's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -1282,10 +1275,9 @@ paths:
                   type: string
                 - name: uid
                   in: path
-                  description: The request's unique identifier.
+                  description: The request's unique identifier (a UUID).
                   required: true
                   type: string
-                  format: uuid
                 - name: Authorization
                   in: header
                   description: JWT token issued by Heimdall
@@ -2797,10 +2789,10 @@ definitions:
         properties:
             author:
                 type: string
-                example: Nam laborum deserunt.
+                example: Cum aut.
             created_at:
                 type: string
-                example: "1973-09-08T05:38:15Z"
+                example: "1985-10-04T08:49:24Z"
                 format: date-time
             match:
                 type: string
@@ -2810,23 +2802,23 @@ definitions:
                     - always
             name:
                 type: string
-                example: Rem quia explicabo corrupti vitae eligendi molestiae.
+                example: Voluptas rem voluptatem.
             priority:
                 type: integer
                 description: Selection priority; lower value wins when multiple templates match.
-                example: 1678344295956461565
+                example: 2178956029343820170
                 format: int64
             published_at:
                 type: string
-                example: "2004-10-20T09:18:21Z"
+                example: "1990-03-16T17:35:25Z"
                 format: date-time
             sections:
                 description: Array of template sections.
-                example: Et ullam placeat et rerum at quia.
+                example: Et facilis nemo.
             state:
                 type: string
                 description: 'Lifecycle state: draft → published (immutable) or archived.'
-                example: draft
+                example: published
                 enum:
                     - draft
                     - published
@@ -2834,28 +2826,28 @@ definitions:
             template_version:
                 type: integer
                 description: The template's own version number, distinct from the API version.
-                example: 8414102390560307150
+                example: 8094238097677517313
                 format: int64
             uid:
                 type: string
-                example: Perferendis labore.
+                example: Totam velit.
             updated_at:
                 type: string
-                example: "1976-09-10T02:26:45Z"
+                example: "2006-07-21T17:40:27Z"
                 format: date-time
         description: AdminTemplateResponse result type (default view)
         example:
-            author: Rerum beatae.
-            created_at: "1984-04-15T18:29:29Z"
+            author: Illum cum omnis.
+            created_at: "1997-03-03T09:12:14Z"
             match: always
-            name: Molestias nobis inventore.
-            priority: 1771899253210631804
-            published_at: "1989-08-11T19:45:08Z"
-            sections: Asperiores corrupti doloremque.
+            name: Voluptas rerum provident quaerat vero.
+            priority: 999482335745226604
+            published_at: "2004-10-19T22:08:20Z"
+            sections: Sed mollitia minus necessitatibus ea consequatur quod.
             state: published
-            template_version: 2913643337157898281
-            uid: Ut dolorem in.
-            updated_at: "1991-01-24T15:19:49Z"
+            template_version: 7879319725781640099
+            uid: Molestiae perferendis omnis ullam excepturi esse aliquam.
+            updated_at: "1994-08-27T06:51:10Z"
         required:
             - uid
             - name
@@ -2877,15 +2869,15 @@ definitions:
             message:
                 type: string
                 description: Human-readable message
-                example: Aut natus fugiat cum et optio fugiat.
+                example: Voluptas delectus eos.
             name:
                 type: string
                 description: Which declared error this is — matches the Error() name. Transport dispatch only; switch on reason, not this.
-                example: Praesentium inventore alias.
+                example: Esse debitis et et voluptatem.
             reason:
                 type: string
                 description: Machine-readable; switch on this, not on status.
-                example: application_uid_invalid
+                example: version_mismatch
                 enum:
                     - not_found
                     - application_uid_invalid
@@ -2898,8 +2890,8 @@ definitions:
         description: The payload itself is invalid
         example:
             code: "400"
-            message: Dicta ad repellat maxime et laborum.
-            name: Possimus molestiae similique aut corrupti.
+            message: Ipsum non amet commodi doloremque nisi aut.
+            name: Ab quod maxime.
             reason: submitter_username_required
         required:
             - name
@@ -2917,15 +2909,15 @@ definitions:
             message:
                 type: string
                 description: Human-readable message
-                example: Ut ducimus nulla consequuntur sed tempora.
+                example: Rerum qui eaque.
             name:
                 type: string
                 description: Which declared error this is — matches the Error() name. Transport dispatch only; switch on reason, not this.
-                example: Dolores tenetur quo.
+                example: Aliquam non et.
             reason:
                 type: string
                 description: Machine-readable; switch on this, not on status.
-                example: version_mismatch
+                example: origin_invalid
                 enum:
                     - not_found
                     - version_mismatch
@@ -2946,9 +2938,9 @@ definitions:
         description: The payload or a path value is invalid
         example:
             code: "409"
-            message: Ullam ex exercitationem.
-            name: Ut veniam necessitatibus at voluptas.
-            reason: version_mismatch
+            message: Aperiam hic sed qui qui.
+            name: Facere vel excepturi sunt.
+            reason: request_uid_invalid
         required:
             - name
             - code
@@ -2960,23 +2952,23 @@ definitions:
         properties:
             action:
                 type: string
-                example: Ipsam qui cumque voluptatem.
+                example: Praesentium voluptatem ea qui officia pariatur qui.
             actor:
                 type: string
-                example: Tempora inventore iure quia sed.
+                example: Molestias asperiores dolor.
             after:
-                example: Excepturi esse aliquam accusamus voluptas rerum provident.
+                example: Iusto illum eligendi.
             at:
                 type: string
-                example: "2015-05-13T19:54:42Z"
+                example: "2000-12-23T09:25:07Z"
                 format: date-time
             before:
                 description: Redacted summary.
-                example: Quam molestiae perferendis omnis.
+                example: Aperiam quis soluta ea cupiditate maxime.
             item_uid:
                 type: string
                 description: Nullable. Absent means either a formation-level entry — template expansion or upgrade, which concern no single item — or an entry whose item has since been removed, since the reference is cleared rather than the row deleted. The two are indistinguishable here. Neither is ever returned by a read filtered on item_uid.
-                example: Amet architecto.
+                example: Minima dolore et odit dolores amet labore.
             set_by:
                 type: string
                 example: user
@@ -2986,16 +2978,16 @@ definitions:
             ulid:
                 type: string
                 description: Time-ordered; doubles as the paging cursor.
-                example: Ut eaque minus ex molestiae voluptas.
+                example: Aliquam laboriosam.
         example:
-            action: Quis vel provident molestiae.
-            actor: Itaque laudantium a nesciunt.
-            after: Et dolores sunt numquam consequatur quia sed.
-            at: "1993-01-29T07:25:31Z"
-            before: Explicabo voluptas.
-            item_uid: Harum laboriosam voluptatem.
+            action: Atque enim non asperiores id dignissimos.
+            actor: Velit et quae voluptas vel.
+            after: Consectetur dolor quia sint voluptatem.
+            at: "1983-06-02T16:00:05Z"
+            before: Id voluptatibus voluptatem eos magni id.
+            item_uid: Saepe et voluptas praesentium omnis.
             set_by: user
-            ulid: Et tempora delectus ut expedita molestias.
+            ulid: Placeat eum velit dolorem dolores dolor.
         required:
             - ulid
             - actor
@@ -3011,62 +3003,46 @@ definitions:
                 items:
                     $ref: '#/definitions/FormationActivityEntry'
                 example:
-                    - action: Sed magni enim.
-                      actor: Hic non dolores ipsam quae suscipit quam.
-                      after: Debitis officia vel ab facere.
-                      at: "2003-12-09T09:14:26Z"
-                      before: Perferendis rem omnis temporibus.
-                      item_uid: Perferendis consequatur.
+                    - action: Expedita et et.
+                      actor: Consequuntur eligendi.
+                      after: Facilis vel ab quos sit excepturi explicabo.
+                      at: "2000-02-06T01:14:20Z"
+                      before: Aliquam eveniet eum inventore maxime.
+                      item_uid: Labore autem vero doloribus.
                       set_by: system
-                      ulid: Qui cum.
-                    - action: Sed magni enim.
-                      actor: Hic non dolores ipsam quae suscipit quam.
-                      after: Debitis officia vel ab facere.
-                      at: "2003-12-09T09:14:26Z"
-                      before: Perferendis rem omnis temporibus.
-                      item_uid: Perferendis consequatur.
+                      ulid: Inventore delectus.
+                    - action: Expedita et et.
+                      actor: Consequuntur eligendi.
+                      after: Facilis vel ab quos sit excepturi explicabo.
+                      at: "2000-02-06T01:14:20Z"
+                      before: Aliquam eveniet eum inventore maxime.
+                      item_uid: Labore autem vero doloribus.
                       set_by: system
-                      ulid: Qui cum.
+                      ulid: Inventore delectus.
             next_cursor:
                 type: string
                 description: Pass as cursor to fetch the next page. Empty on the last page.
-                example: Doloremque quod tempora ad nemo.
+                example: Porro laboriosam voluptas expedita.
         description: get_formation_activity_response_body result type (default view)
         example:
             entries:
-                - action: Sed magni enim.
-                  actor: Hic non dolores ipsam quae suscipit quam.
-                  after: Debitis officia vel ab facere.
-                  at: "2003-12-09T09:14:26Z"
-                  before: Perferendis rem omnis temporibus.
-                  item_uid: Perferendis consequatur.
+                - action: Expedita et et.
+                  actor: Consequuntur eligendi.
+                  after: Facilis vel ab quos sit excepturi explicabo.
+                  at: "2000-02-06T01:14:20Z"
+                  before: Aliquam eveniet eum inventore maxime.
+                  item_uid: Labore autem vero doloribus.
                   set_by: system
-                  ulid: Qui cum.
-                - action: Sed magni enim.
-                  actor: Hic non dolores ipsam quae suscipit quam.
-                  after: Debitis officia vel ab facere.
-                  at: "2003-12-09T09:14:26Z"
-                  before: Perferendis rem omnis temporibus.
-                  item_uid: Perferendis consequatur.
+                  ulid: Inventore delectus.
+                - action: Expedita et et.
+                  actor: Consequuntur eligendi.
+                  after: Facilis vel ab quos sit excepturi explicabo.
+                  at: "2000-02-06T01:14:20Z"
+                  before: Aliquam eveniet eum inventore maxime.
+                  item_uid: Labore autem vero doloribus.
                   set_by: system
-                  ulid: Qui cum.
-                - action: Sed magni enim.
-                  actor: Hic non dolores ipsam quae suscipit quam.
-                  after: Debitis officia vel ab facere.
-                  at: "2003-12-09T09:14:26Z"
-                  before: Perferendis rem omnis temporibus.
-                  item_uid: Perferendis consequatur.
-                  set_by: system
-                  ulid: Qui cum.
-                - action: Sed magni enim.
-                  actor: Hic non dolores ipsam quae suscipit quam.
-                  after: Debitis officia vel ab facere.
-                  at: "2003-12-09T09:14:26Z"
-                  before: Perferendis rem omnis temporibus.
-                  item_uid: Perferendis consequatur.
-                  set_by: system
-                  ulid: Qui cum.
-            next_cursor: Labore reiciendis officiis dolores consequuntur.
+                  ulid: Inventore delectus.
+            next_cursor: Quibusdam excepturi necessitatibus qui ex vero eaque.
         required:
             - entries
     FormationAvailableAction:
@@ -3100,111 +3076,141 @@ definitions:
             is_activating:
                 type: boolean
                 description: Every gating item done, at least one gating item exists, and the project has an announcement date.
-                example: false
+                example: true
             items:
                 type: array
                 items:
                     $ref: '#/definitions/FormationItem'
                 example:
-                    - action_link: Ipsam repudiandae in id.
-                      assignee: Ullam qui quia.
+                    - action_link: Cum voluptatem.
+                      assignee: Voluptatibus sint aliquid corrupti aut.
                       available_actions:
                         - action: mark_done
-                          requires_reason: false
+                          requires_reason: true
                           requires_relation: writer
                         - action: mark_done
-                          requires_reason: false
+                          requires_reason: true
                           requires_relation: writer
-                        - action: mark_done
-                          requires_reason: false
-                          requires_relation: writer
-                        - action: mark_done
-                          requires_reason: false
-                          requires_relation: writer
-                      checklist_type: external
-                      due_date: "1999-09-10"
+                      checklist_type: both
+                      due_date: "1980-03-08"
                       evidence_link: https://example.org/bylaws.pdf
-                      gate: true
-                      is_required: true
-                      item_key: Aut est quis possimus exercitationem et aut.
-                      note: Dignissimos pariatur fuga est et.
+                      gate: false
+                      is_required: false
+                      item_key: Nesciunt nobis animi nihil ea consectetur et.
+                      note: Occaecati molestiae magni vel.
                       owner_team: formation
                       platform_check:
-                        min_count: 4492960150935504036
-                        resource_type: Qui exercitationem veritatis at cupiditate.
-                      position: 5759631235382296483
-                      requires_writer: true
+                        min_count: 2918047751690485534
+                        resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+                      position: 4082210236483101152
+                      requires_writer: false
                       resolved_ref:
-                        type: Et recusandae.
-                        uid: Repudiandae vel voluptatem mollitia.
-                      section_key: Nemo eum totam voluptatem repellendus eos.
-                      skip_reason: Eligendi rem suscipit aut quis sed non.
+                        type: Voluptas molestias impedit nulla ullam excepturi.
+                        uid: Fugiat inventore.
+                      section_key: Cumque quaerat labore fugit sit et voluptas.
+                      skip_reason: Deleniti eaque ratione omnis.
                       status: in_progress
                       status_source: manual
                       sub_items:
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                      title: Alias qui reprehenderit laborum amet.
-                      uid: Velit nemo beatae omnis cumque tempore ex.
-                      version: 5411971004407944742
-                    - action_link: Ipsam repudiandae in id.
-                      assignee: Ullam qui quia.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                      title: Exercitationem perspiciatis dolorem rerum et ad.
+                      uid: Natus et libero dolor labore.
+                      version: 6022655181205731671
+                    - action_link: Cum voluptatem.
+                      assignee: Voluptatibus sint aliquid corrupti aut.
                       available_actions:
                         - action: mark_done
-                          requires_reason: false
+                          requires_reason: true
                           requires_relation: writer
                         - action: mark_done
-                          requires_reason: false
+                          requires_reason: true
                           requires_relation: writer
-                        - action: mark_done
-                          requires_reason: false
-                          requires_relation: writer
-                        - action: mark_done
-                          requires_reason: false
-                          requires_relation: writer
-                      checklist_type: external
-                      due_date: "1999-09-10"
+                      checklist_type: both
+                      due_date: "1980-03-08"
                       evidence_link: https://example.org/bylaws.pdf
-                      gate: true
-                      is_required: true
-                      item_key: Aut est quis possimus exercitationem et aut.
-                      note: Dignissimos pariatur fuga est et.
+                      gate: false
+                      is_required: false
+                      item_key: Nesciunt nobis animi nihil ea consectetur et.
+                      note: Occaecati molestiae magni vel.
                       owner_team: formation
                       platform_check:
-                        min_count: 4492960150935504036
-                        resource_type: Qui exercitationem veritatis at cupiditate.
-                      position: 5759631235382296483
-                      requires_writer: true
+                        min_count: 2918047751690485534
+                        resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+                      position: 4082210236483101152
+                      requires_writer: false
                       resolved_ref:
-                        type: Et recusandae.
-                        uid: Repudiandae vel voluptatem mollitia.
-                      section_key: Nemo eum totam voluptatem repellendus eos.
-                      skip_reason: Eligendi rem suscipit aut quis sed non.
+                        type: Voluptas molestias impedit nulla ullam excepturi.
+                        uid: Fugiat inventore.
+                      section_key: Cumque quaerat labore fugit sit et voluptas.
+                      skip_reason: Deleniti eaque ratione omnis.
                       status: in_progress
                       status_source: manual
                       sub_items:
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                        - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                          status: not_started
-                          title: In eos odio.
-                      title: Alias qui reprehenderit laborum amet.
-                      uid: Velit nemo beatae omnis cumque tempore ex.
-                      version: 5411971004407944742
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                      title: Exercitationem perspiciatis dolorem rerum et ad.
+                      uid: Natus et libero dolor labore.
+                      version: 6022655181205731671
+                    - action_link: Cum voluptatem.
+                      assignee: Voluptatibus sint aliquid corrupti aut.
+                      available_actions:
+                        - action: mark_done
+                          requires_reason: true
+                          requires_relation: writer
+                        - action: mark_done
+                          requires_reason: true
+                          requires_relation: writer
+                      checklist_type: both
+                      due_date: "1980-03-08"
+                      evidence_link: https://example.org/bylaws.pdf
+                      gate: false
+                      is_required: false
+                      item_key: Nesciunt nobis animi nihil ea consectetur et.
+                      note: Occaecati molestiae magni vel.
+                      owner_team: formation
+                      platform_check:
+                        min_count: 2918047751690485534
+                        resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+                      position: 4082210236483101152
+                      requires_writer: false
+                      resolved_ref:
+                        type: Voluptas molestias impedit nulla ullam excepturi.
+                        uid: Fugiat inventore.
+                      section_key: Cumque quaerat labore fugit sit et voluptas.
+                      skip_reason: Deleniti eaque ratione omnis.
+                      status: in_progress
+                      status_source: manual
+                      sub_items:
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                        - key: Assumenda at illo suscipit culpa.
+                          status: skipped
+                          title: Minima est iusto ipsum non necessitatibus.
+                      title: Exercitationem perspiciatis dolorem rerum et ad.
+                      uid: Natus et libero dolor labore.
+                      version: 6022655181205731671
             lifecycle:
                 type: string
-                example: completed
+                example: live
                 enum:
                     - live
                     - completed
@@ -3213,193 +3219,133 @@ definitions:
                 $ref: '#/definitions/FormationProgress'
             project_uid:
                 type: string
-                example: Autem suscipit autem.
+                example: Asperiores autem occaecati qui.
             sections:
                 type: array
                 items:
                     $ref: '#/definitions/FormationSection'
                 example:
-                    - key: Eius iure sed et cum ducimus.
-                      position: 2274864456128202228
-                      title: Officiis consequatur quia eligendi molestiae culpa quas.
-                    - key: Eius iure sed et cum ducimus.
-                      position: 2274864456128202228
-                      title: Officiis consequatur quia eligendi molestiae culpa quas.
-                    - key: Eius iure sed et cum ducimus.
-                      position: 2274864456128202228
-                      title: Officiis consequatur quia eligendi molestiae culpa quas.
+                    - key: Dolores culpa illo ipsum quidem.
+                      position: 2004015528303638868
+                      title: Quia quam maxime et et earum.
+                    - key: Dolores culpa illo ipsum quidem.
+                      position: 2004015528303638868
+                      title: Quia quam maxime et et earum.
             template_uid:
                 type: string
-                example: Nobis et.
+                example: Eius nostrum ad qui.
             template_version:
                 type: integer
-                example: 5736943512008071608
+                example: 362176987054102857
                 format: int64
         description: get_formation_response_body result type (default view)
         example:
             is_activating: true
             items:
-                - action_link: Ipsam repudiandae in id.
-                  assignee: Ullam qui quia.
+                - action_link: Cum voluptatem.
+                  assignee: Voluptatibus sint aliquid corrupti aut.
                   available_actions:
                     - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
                     - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                  checklist_type: external
-                  due_date: "1999-09-10"
+                  checklist_type: both
+                  due_date: "1980-03-08"
                   evidence_link: https://example.org/bylaws.pdf
-                  gate: true
-                  is_required: true
-                  item_key: Aut est quis possimus exercitationem et aut.
-                  note: Dignissimos pariatur fuga est et.
+                  gate: false
+                  is_required: false
+                  item_key: Nesciunt nobis animi nihil ea consectetur et.
+                  note: Occaecati molestiae magni vel.
                   owner_team: formation
                   platform_check:
-                    min_count: 4492960150935504036
-                    resource_type: Qui exercitationem veritatis at cupiditate.
-                  position: 5759631235382296483
-                  requires_writer: true
+                    min_count: 2918047751690485534
+                    resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+                  position: 4082210236483101152
+                  requires_writer: false
                   resolved_ref:
-                    type: Et recusandae.
-                    uid: Repudiandae vel voluptatem mollitia.
-                  section_key: Nemo eum totam voluptatem repellendus eos.
-                  skip_reason: Eligendi rem suscipit aut quis sed non.
+                    type: Voluptas molestias impedit nulla ullam excepturi.
+                    uid: Fugiat inventore.
+                  section_key: Cumque quaerat labore fugit sit et voluptas.
+                  skip_reason: Deleniti eaque ratione omnis.
                   status: in_progress
                   status_source: manual
                   sub_items:
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                  title: Alias qui reprehenderit laborum amet.
-                  uid: Velit nemo beatae omnis cumque tempore ex.
-                  version: 5411971004407944742
-                - action_link: Ipsam repudiandae in id.
-                  assignee: Ullam qui quia.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                  title: Exercitationem perspiciatis dolorem rerum et ad.
+                  uid: Natus et libero dolor labore.
+                  version: 6022655181205731671
+                - action_link: Cum voluptatem.
+                  assignee: Voluptatibus sint aliquid corrupti aut.
                   available_actions:
                     - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
                     - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                  checklist_type: external
-                  due_date: "1999-09-10"
+                  checklist_type: both
+                  due_date: "1980-03-08"
                   evidence_link: https://example.org/bylaws.pdf
-                  gate: true
-                  is_required: true
-                  item_key: Aut est quis possimus exercitationem et aut.
-                  note: Dignissimos pariatur fuga est et.
+                  gate: false
+                  is_required: false
+                  item_key: Nesciunt nobis animi nihil ea consectetur et.
+                  note: Occaecati molestiae magni vel.
                   owner_team: formation
                   platform_check:
-                    min_count: 4492960150935504036
-                    resource_type: Qui exercitationem veritatis at cupiditate.
-                  position: 5759631235382296483
-                  requires_writer: true
+                    min_count: 2918047751690485534
+                    resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+                  position: 4082210236483101152
+                  requires_writer: false
                   resolved_ref:
-                    type: Et recusandae.
-                    uid: Repudiandae vel voluptatem mollitia.
-                  section_key: Nemo eum totam voluptatem repellendus eos.
-                  skip_reason: Eligendi rem suscipit aut quis sed non.
+                    type: Voluptas molestias impedit nulla ullam excepturi.
+                    uid: Fugiat inventore.
+                  section_key: Cumque quaerat labore fugit sit et voluptas.
+                  skip_reason: Deleniti eaque ratione omnis.
                   status: in_progress
                   status_source: manual
                   sub_items:
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                  title: Alias qui reprehenderit laborum amet.
-                  uid: Velit nemo beatae omnis cumque tempore ex.
-                  version: 5411971004407944742
-                - action_link: Ipsam repudiandae in id.
-                  assignee: Ullam qui quia.
-                  available_actions:
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                  checklist_type: external
-                  due_date: "1999-09-10"
-                  evidence_link: https://example.org/bylaws.pdf
-                  gate: true
-                  is_required: true
-                  item_key: Aut est quis possimus exercitationem et aut.
-                  note: Dignissimos pariatur fuga est et.
-                  owner_team: formation
-                  platform_check:
-                    min_count: 4492960150935504036
-                    resource_type: Qui exercitationem veritatis at cupiditate.
-                  position: 5759631235382296483
-                  requires_writer: true
-                  resolved_ref:
-                    type: Et recusandae.
-                    uid: Repudiandae vel voluptatem mollitia.
-                  section_key: Nemo eum totam voluptatem repellendus eos.
-                  skip_reason: Eligendi rem suscipit aut quis sed non.
-                  status: in_progress
-                  status_source: manual
-                  sub_items:
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                  title: Alias qui reprehenderit laborum amet.
-                  uid: Velit nemo beatae omnis cumque tempore ex.
-                  version: 5411971004407944742
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                  title: Exercitationem perspiciatis dolorem rerum et ad.
+                  uid: Natus et libero dolor labore.
+                  version: 6022655181205731671
             lifecycle: live
             progress:
-                blocked: 4689825784787694458
-                done: 9080450397163783540
-                in_progress: 1929924729320176193
-                not_started: 6856399291703899392
-                skipped: 8204576258026401674
-            project_uid: Id laborum saepe quia minima quidem magni.
+                blocked: 4714178726174865940
+                done: 371157776970183190
+                in_progress: 7175593847011828044
+                not_started: 9122965555601076709
+                skipped: 6535797390615751473
+            project_uid: Assumenda provident velit maiores quia qui.
             sections:
-                - key: Eius iure sed et cum ducimus.
-                  position: 2274864456128202228
-                  title: Officiis consequatur quia eligendi molestiae culpa quas.
-                - key: Eius iure sed et cum ducimus.
-                  position: 2274864456128202228
-                  title: Officiis consequatur quia eligendi molestiae culpa quas.
-            template_uid: Laboriosam autem facere vel inventore necessitatibus.
-            template_version: 2030999822541679890
+                - key: Dolores culpa illo ipsum quidem.
+                  position: 2004015528303638868
+                  title: Quia quam maxime et et earum.
+                - key: Dolores culpa illo ipsum quidem.
+                  position: 2004015528303638868
+                  title: Quia quam maxime et et earum.
+                - key: Dolores culpa illo ipsum quidem.
+                  position: 2004015528303638868
+                  title: Quia quam maxime et et earum.
+            template_uid: Libero voluptatem voluptatem corrupti.
+            template_version: 4129839819259048453
         required:
             - project_uid
             - template_uid
@@ -3415,86 +3361,78 @@ definitions:
         properties:
             account_id:
                 type: string
-                description: Salesforce account id, when known.
-                example: dso
-                maxLength: 64
+                description: Salesforce account id, when known. At most 64 characters.
+                example: Beatae minima impedit explicabo eaque ut quam.
             created_at:
                 type: string
-                example: "2015-06-13T19:15:38Z"
+                example: "1976-10-09T00:25:36Z"
                 format: date-time
             created_by:
                 type: string
-                example: Odio consectetur.
+                example: Qui similique alias et rem delectus molestias.
             main_contact_email:
                 type: string
-                description: The main contact's email address. PII.
-                example: 1oe
-                format: email
-                maxLength: 254
+                description: The main contact's email address, at most 254 characters. PII.
+                example: Sed consequatur possimus aut.
             main_contact_name:
                 type: string
-                description: The main contact's name.
-                example: t6l
-                maxLength: 200
+                description: The main contact's name, at most 200 characters.
+                example: Ducimus ea deserunt maiores ad.
             notes:
                 type: string
-                description: Free-text notes.
-                example: 1h9
-                maxLength: 5000
+                description: Free-text notes, at most 5000 characters.
+                example: Et aut eos voluptatem qui qui ab.
             org_id:
                 type: string
-                description: CDP organization id, when known.
-                example: t2c
-                maxLength: 64
+                description: CDP organization id, when known. At most 64 characters.
+                example: Et qui quo commodi amet.
             org_name:
                 type: string
-                description: The company's name.
-                example: ffg
-                maxLength: 200
+                description: The company's name. Required, at most 200 characters.
+                example: Eos quaerat pariatur temporibus veniam ut facere.
             origin:
                 type: string
                 description: How the row came to exist. Only added companies can be deleted.
-                example: added
+                example: requested
                 enum:
                     - added
                     - requested
                     - annotated
             project_uid:
                 type: string
-                example: Quaerat vel praesentium dolorum voluptas praesentium.
+                example: Ea ut sint hic consequatur ut.
             revision:
                 type: integer
                 description: Echo as If-Match on every mutation.
-                example: 8933034270629484131
+                example: 3746978556973733637
                 format: int64
             tier:
                 type: string
-                description: Planned tier. Free text until the formation team settles the vocabulary.
-                example: usc
-                maxLength: 100
+                description: Planned tier, at most 100 characters. Free text until the formation team settles the vocabulary.
+                example: Doloribus sit perferendis eligendi reiciendis itaque eum.
             uid:
                 type: string
-                example: Accusantium minima aut facilis quia natus.
+                example: Repellat eos molestiae magnam voluptatem.
             updated_at:
                 type: string
-                example: "1991-07-22T21:58:41Z"
+                example: "1996-01-12T18:22:36Z"
                 format: date-time
         description: FormationCompanyResponseBody result type (default view)
         example:
-            account_id: cle
-            created_at: "2008-09-09T23:28:33Z"
-            created_by: Omnis ad est.
-            main_contact_email: ueb
-            main_contact_name: 2r6
-            notes: kan
-            org_id: l50
-            org_name: 3yc
-            origin: requested
-            project_uid: Sint quia suscipit molestias.
-            revision: 1960370282741007029
-            tier: 0eu
-            uid: Minima quia et consequatur ab.
-            updated_at: "1977-09-25T23:31:10Z"
+            account_id: Quasi quos laborum.
+            created_at: "2007-12-17T09:49:08Z"
+            created_by: Neque consequatur beatae quia nostrum iusto ullam.
+            main_contact_email: Blanditiis non sed ducimus voluptatum qui cumque.
+            main_contact_name: Enim ipsam sed provident.
+            notes: Autem dolores qui et odio.
+            org_id: Adipisci hic impedit est voluptatem eos.
+            org_name: Expedita iusto occaecati.
+            origin: added
+            project_uid: Molestiae sequi similique possimus sint repellendus repellendus.
+            revision: 3057782881012232802
+            tier: Dolores ducimus et eaque ducimus suscipit.
+            uid: Est voluptate non quibusdam harum nesciunt neque.
+            updated_at: "2013-04-03T13:29:02Z"
         required:
             - uid
             - project_uid
@@ -3513,79 +3451,79 @@ definitions:
                 items:
                     $ref: '#/definitions/FormationCompanyResponseBody'
                 example:
-                    - account_id: ia9
-                      created_at: "2002-11-25T03:33:56Z"
-                      created_by: Velit et.
-                      main_contact_email: 9bp
-                      main_contact_name: u7n
-                      notes: oq2
-                      org_id: eth
-                      org_name: ykw
-                      origin: requested
-                      project_uid: Est beatae deserunt.
-                      revision: 6806867833414499188
-                      tier: 22w
-                      uid: Veritatis quae enim fuga accusamus quidem est.
-                      updated_at: "1971-02-11T10:15:09Z"
-                    - account_id: ia9
-                      created_at: "2002-11-25T03:33:56Z"
-                      created_by: Velit et.
-                      main_contact_email: 9bp
-                      main_contact_name: u7n
-                      notes: oq2
-                      org_id: eth
-                      org_name: ykw
-                      origin: requested
-                      project_uid: Est beatae deserunt.
-                      revision: 6806867833414499188
-                      tier: 22w
-                      uid: Veritatis quae enim fuga accusamus quidem est.
-                      updated_at: "1971-02-11T10:15:09Z"
+                    - account_id: Qui fugiat quisquam qui.
+                      created_at: "1975-09-26T17:35:26Z"
+                      created_by: Eum eum veritatis maxime.
+                      main_contact_email: Nihil labore.
+                      main_contact_name: Doloremque pariatur molestiae.
+                      notes: Omnis eos.
+                      org_id: Voluptatum impedit hic ipsam fuga quasi.
+                      org_name: Et nulla nam.
+                      origin: annotated
+                      project_uid: Dicta veniam blanditiis qui ea qui eligendi.
+                      revision: 8736489341254347882
+                      tier: Modi eius quis unde.
+                      uid: Facilis dolorem repudiandae aperiam voluptatem incidunt et.
+                      updated_at: "1974-03-22T06:27:42Z"
+                    - account_id: Qui fugiat quisquam qui.
+                      created_at: "1975-09-26T17:35:26Z"
+                      created_by: Eum eum veritatis maxime.
+                      main_contact_email: Nihil labore.
+                      main_contact_name: Doloremque pariatur molestiae.
+                      notes: Omnis eos.
+                      org_id: Voluptatum impedit hic ipsam fuga quasi.
+                      org_name: Et nulla nam.
+                      origin: annotated
+                      project_uid: Dicta veniam blanditiis qui ea qui eligendi.
+                      revision: 8736489341254347882
+                      tier: Modi eius quis unde.
+                      uid: Facilis dolorem repudiandae aperiam voluptatem incidunt et.
+                      updated_at: "1974-03-22T06:27:42Z"
         description: list_companies_response_body result type (default view)
         example:
             companies:
-                - account_id: ia9
-                  created_at: "2002-11-25T03:33:56Z"
-                  created_by: Velit et.
-                  main_contact_email: 9bp
-                  main_contact_name: u7n
-                  notes: oq2
-                  org_id: eth
-                  org_name: ykw
-                  origin: requested
-                  project_uid: Est beatae deserunt.
-                  revision: 6806867833414499188
-                  tier: 22w
-                  uid: Veritatis quae enim fuga accusamus quidem est.
-                  updated_at: "1971-02-11T10:15:09Z"
-                - account_id: ia9
-                  created_at: "2002-11-25T03:33:56Z"
-                  created_by: Velit et.
-                  main_contact_email: 9bp
-                  main_contact_name: u7n
-                  notes: oq2
-                  org_id: eth
-                  org_name: ykw
-                  origin: requested
-                  project_uid: Est beatae deserunt.
-                  revision: 6806867833414499188
-                  tier: 22w
-                  uid: Veritatis quae enim fuga accusamus quidem est.
-                  updated_at: "1971-02-11T10:15:09Z"
-                - account_id: ia9
-                  created_at: "2002-11-25T03:33:56Z"
-                  created_by: Velit et.
-                  main_contact_email: 9bp
-                  main_contact_name: u7n
-                  notes: oq2
-                  org_id: eth
-                  org_name: ykw
-                  origin: requested
-                  project_uid: Est beatae deserunt.
-                  revision: 6806867833414499188
-                  tier: 22w
-                  uid: Veritatis quae enim fuga accusamus quidem est.
-                  updated_at: "1971-02-11T10:15:09Z"
+                - account_id: Qui fugiat quisquam qui.
+                  created_at: "1975-09-26T17:35:26Z"
+                  created_by: Eum eum veritatis maxime.
+                  main_contact_email: Nihil labore.
+                  main_contact_name: Doloremque pariatur molestiae.
+                  notes: Omnis eos.
+                  org_id: Voluptatum impedit hic ipsam fuga quasi.
+                  org_name: Et nulla nam.
+                  origin: annotated
+                  project_uid: Dicta veniam blanditiis qui ea qui eligendi.
+                  revision: 8736489341254347882
+                  tier: Modi eius quis unde.
+                  uid: Facilis dolorem repudiandae aperiam voluptatem incidunt et.
+                  updated_at: "1974-03-22T06:27:42Z"
+                - account_id: Qui fugiat quisquam qui.
+                  created_at: "1975-09-26T17:35:26Z"
+                  created_by: Eum eum veritatis maxime.
+                  main_contact_email: Nihil labore.
+                  main_contact_name: Doloremque pariatur molestiae.
+                  notes: Omnis eos.
+                  org_id: Voluptatum impedit hic ipsam fuga quasi.
+                  org_name: Et nulla nam.
+                  origin: annotated
+                  project_uid: Dicta veniam blanditiis qui ea qui eligendi.
+                  revision: 8736489341254347882
+                  tier: Modi eius quis unde.
+                  uid: Facilis dolorem repudiandae aperiam voluptatem incidunt et.
+                  updated_at: "1974-03-22T06:27:42Z"
+                - account_id: Qui fugiat quisquam qui.
+                  created_at: "1975-09-26T17:35:26Z"
+                  created_by: Eum eum veritatis maxime.
+                  main_contact_email: Nihil labore.
+                  main_contact_name: Doloremque pariatur molestiae.
+                  notes: Omnis eos.
+                  org_id: Voluptatum impedit hic ipsam fuga quasi.
+                  org_name: Et nulla nam.
+                  origin: annotated
+                  project_uid: Dicta veniam blanditiis qui ea qui eligendi.
+                  revision: 8736489341254347882
+                  tier: Modi eius quis unde.
+                  uid: Facilis dolorem repudiandae aperiam voluptatem incidunt et.
+                  updated_at: "1974-03-22T06:27:42Z"
         required:
             - companies
     FormationCompanyQuote:
@@ -3594,21 +3532,21 @@ definitions:
         properties:
             approved_at:
                 type: string
-                example: "1999-03-15T12:07:03Z"
+                example: "1974-08-09T10:08:55Z"
                 format: date-time
             approved_by:
                 type: string
-                example: Quia autem.
+                example: Voluptas ex.
             company_uid:
                 type: string
-                example: Veritatis possimus laboriosam necessitatibus similique enim voluptates.
+                example: Laborum exercitationem corporis.
             quote_text:
                 type: string
-                example: Earum et praesentium adipisci rerum.
+                example: Perspiciatis eum doloremque quidem.
             revision:
                 type: integer
                 description: 0 until the first write. Send as If-Match; 0 creates.
-                example: 1014907116648244921
+                example: 6494419886606384491
                 format: int64
             status:
                 type: string
@@ -3620,17 +3558,17 @@ definitions:
                     - approved
             updated_at:
                 type: string
-                example: "2009-11-22T06:22:43Z"
+                example: "1996-11-22T06:54:13Z"
                 format: date-time
         description: FormationCompanyQuoteResponseBody result type (default view)
         example:
-            approved_at: "1982-07-22T01:12:59Z"
-            approved_by: Ad asperiores magnam voluptas velit.
-            company_uid: Tenetur neque aliquid esse.
-            quote_text: Laudantium consectetur temporibus exercitationem deleniti dicta culpa.
-            revision: 7432977739754404765
-            status: approved
-            updated_at: "1984-09-17T07:01:04Z"
+            approved_at: "2006-05-30T23:29:59Z"
+            approved_by: Id hic ut reiciendis consectetur libero ut.
+            company_uid: Enim velit consequatur et neque consequatur alias.
+            quote_text: Magni doloribus occaecati.
+            revision: 8315387158291838844
+            status: not_requested
+            updated_at: "2010-04-27T16:23:21Z"
         required:
             - company_uid
             - status
@@ -3641,47 +3579,47 @@ definitions:
         properties:
             account_id:
                 type: string
-                example: Accusantium consequatur dolores porro similique.
+                example: Cumque odio est.
             company_uid:
                 type: string
                 description: The company this request was linked to on accept.
-                example: Nostrum et magnam voluptas perferendis.
+                example: Omnis totam dolor voluptatum libero.
             created_at:
                 type: string
-                example: "1979-05-25T21:39:33Z"
+                example: "2012-03-28T21:39:27Z"
                 format: date-time
             decided_at:
                 type: string
-                example: "1980-10-14T11:26:55Z"
+                example: "1991-10-16T10:11:22Z"
                 format: date-time
             decided_by:
                 type: string
                 description: Who accepted or declined. Present on team routes only; a withdrawal records the requester.
-                example: Sed aspernatur esse iusto aspernatur.
+                example: Vero consequatur.
             message:
                 type: string
-                example: Quasi facere est consectetur et.
+                example: Possimus ut voluptatibus nulla qui aperiam.
             org_id:
                 type: string
-                example: Non doloremque inventore ut.
+                example: Quia optio ab consectetur doloremque.
             org_name:
                 type: string
-                example: Mollitia est consectetur dicta.
+                example: Nobis quia optio.
             project_uid:
                 type: string
-                example: Dolores quia impedit aliquam in odit fuga.
+                example: Voluptatem asperiores alias.
             requested_by:
                 type: string
                 description: Username from the requester's token.
-                example: Eveniet consequatur.
+                example: Veritatis quia sed dolorum nulla et.
             revision:
                 type: integer
                 description: Echo as If-Match on every mutation.
-                example: 8722019815210636471
+                example: 8179844091067061348
                 format: int64
             status:
                 type: string
-                example: accepted
+                example: pending
                 enum:
                     - pending
                     - accepted
@@ -3689,27 +3627,27 @@ definitions:
                     - withdrawn
             uid:
                 type: string
-                example: Quia nulla laudantium rem modi sit at.
+                example: Nihil voluptatibus.
             updated_at:
                 type: string
-                example: "1991-03-16T08:33:12Z"
+                example: "1979-01-08T21:39:08Z"
                 format: date-time
         description: FormationCompanyRequestResponseBody result type (default view)
         example:
-            account_id: Soluta ea cupiditate maxime.
-            company_uid: Enim non asperiores id dignissimos.
-            created_at: "1976-03-09T18:42:01Z"
-            decided_at: "2006-03-11T16:31:07Z"
-            decided_by: Quis perferendis dolorum et.
-            message: Possimus debitis in quaerat non amet nobis.
-            org_id: Iusto illum eligendi.
-            org_name: Qui voluptatem aperiam.
-            project_uid: Ea qui officia.
-            requested_by: Sunt eius natus sunt quo occaecati alias.
-            revision: 8753247511476629310
-            status: withdrawn
-            uid: Asperiores dolor placeat quis praesentium.
-            updated_at: "2007-12-08T17:32:56Z"
+            account_id: Provident est velit officiis et consequatur.
+            company_uid: Quia suscipit molestias exercitationem autem et omnis.
+            created_at: "2013-12-22T21:34:44Z"
+            decided_at: "1975-11-02T18:45:13Z"
+            decided_by: Vel nemo dolores adipisci aperiam placeat.
+            message: Molestiae quis minus.
+            org_id: Alias distinctio dolores error iusto inventore quo.
+            org_name: Suscipit eveniet est officia vero vel.
+            project_uid: Architecto vero nihil eveniet magni est ex.
+            requested_by: Reiciendis nihil quidem qui sunt beatae ipsam.
+            revision: 1868882204158447341
+            status: pending
+            uid: Voluptate qui corrupti.
+            updated_at: "1978-06-24T18:43:56Z"
         required:
             - uid
             - project_uid
@@ -3728,65 +3666,79 @@ definitions:
                 items:
                     $ref: '#/definitions/FormationCompanyRequestResponseBody'
                 example:
-                    - account_id: Temporibus eius.
-                      company_uid: Voluptate dolore.
-                      created_at: "2013-04-05T04:14:44Z"
-                      decided_at: "2009-10-30T19:56:39Z"
-                      decided_by: Maiores reprehenderit non rerum corrupti nobis.
-                      message: Sapiente veniam ut cupiditate assumenda adipisci.
-                      org_id: Natus iusto et sapiente voluptatibus earum accusantium.
-                      org_name: Sed qui sint.
-                      project_uid: Aut maxime.
-                      requested_by: Qui sit distinctio aliquam libero.
-                      revision: 3322468299416534482
+                    - account_id: Voluptatem suscipit.
+                      company_uid: Doloremque eligendi ut ipsa iure culpa id.
+                      created_at: "2000-01-10T13:04:17Z"
+                      decided_at: "2013-10-05T10:39:18Z"
+                      decided_by: Deleniti ipsam sunt et impedit totam.
+                      message: Nobis quam eos.
+                      org_id: Iste repellendus aperiam ut.
+                      org_name: Nihil reiciendis.
+                      project_uid: Nemo harum similique incidunt voluptas.
+                      requested_by: Voluptates aperiam quia et fugiat et.
+                      revision: 431382311925545485
                       status: pending
-                      uid: Quia magnam qui.
-                      updated_at: "2003-01-29T18:53:16Z"
-                    - account_id: Temporibus eius.
-                      company_uid: Voluptate dolore.
-                      created_at: "2013-04-05T04:14:44Z"
-                      decided_at: "2009-10-30T19:56:39Z"
-                      decided_by: Maiores reprehenderit non rerum corrupti nobis.
-                      message: Sapiente veniam ut cupiditate assumenda adipisci.
-                      org_id: Natus iusto et sapiente voluptatibus earum accusantium.
-                      org_name: Sed qui sint.
-                      project_uid: Aut maxime.
-                      requested_by: Qui sit distinctio aliquam libero.
-                      revision: 3322468299416534482
+                      uid: At vitae ea.
+                      updated_at: "1973-08-14T09:49:28Z"
+                    - account_id: Voluptatem suscipit.
+                      company_uid: Doloremque eligendi ut ipsa iure culpa id.
+                      created_at: "2000-01-10T13:04:17Z"
+                      decided_at: "2013-10-05T10:39:18Z"
+                      decided_by: Deleniti ipsam sunt et impedit totam.
+                      message: Nobis quam eos.
+                      org_id: Iste repellendus aperiam ut.
+                      org_name: Nihil reiciendis.
+                      project_uid: Nemo harum similique incidunt voluptas.
+                      requested_by: Voluptates aperiam quia et fugiat et.
+                      revision: 431382311925545485
                       status: pending
-                      uid: Quia magnam qui.
-                      updated_at: "2003-01-29T18:53:16Z"
+                      uid: At vitae ea.
+                      updated_at: "1973-08-14T09:49:28Z"
+                    - account_id: Voluptatem suscipit.
+                      company_uid: Doloremque eligendi ut ipsa iure culpa id.
+                      created_at: "2000-01-10T13:04:17Z"
+                      decided_at: "2013-10-05T10:39:18Z"
+                      decided_by: Deleniti ipsam sunt et impedit totam.
+                      message: Nobis quam eos.
+                      org_id: Iste repellendus aperiam ut.
+                      org_name: Nihil reiciendis.
+                      project_uid: Nemo harum similique incidunt voluptas.
+                      requested_by: Voluptates aperiam quia et fugiat et.
+                      revision: 431382311925545485
+                      status: pending
+                      uid: At vitae ea.
+                      updated_at: "1973-08-14T09:49:28Z"
         description: list_company_requests_response_body result type (default view)
         example:
             requests:
-                - account_id: Temporibus eius.
-                  company_uid: Voluptate dolore.
-                  created_at: "2013-04-05T04:14:44Z"
-                  decided_at: "2009-10-30T19:56:39Z"
-                  decided_by: Maiores reprehenderit non rerum corrupti nobis.
-                  message: Sapiente veniam ut cupiditate assumenda adipisci.
-                  org_id: Natus iusto et sapiente voluptatibus earum accusantium.
-                  org_name: Sed qui sint.
-                  project_uid: Aut maxime.
-                  requested_by: Qui sit distinctio aliquam libero.
-                  revision: 3322468299416534482
+                - account_id: Voluptatem suscipit.
+                  company_uid: Doloremque eligendi ut ipsa iure culpa id.
+                  created_at: "2000-01-10T13:04:17Z"
+                  decided_at: "2013-10-05T10:39:18Z"
+                  decided_by: Deleniti ipsam sunt et impedit totam.
+                  message: Nobis quam eos.
+                  org_id: Iste repellendus aperiam ut.
+                  org_name: Nihil reiciendis.
+                  project_uid: Nemo harum similique incidunt voluptas.
+                  requested_by: Voluptates aperiam quia et fugiat et.
+                  revision: 431382311925545485
                   status: pending
-                  uid: Quia magnam qui.
-                  updated_at: "2003-01-29T18:53:16Z"
-                - account_id: Temporibus eius.
-                  company_uid: Voluptate dolore.
-                  created_at: "2013-04-05T04:14:44Z"
-                  decided_at: "2009-10-30T19:56:39Z"
-                  decided_by: Maiores reprehenderit non rerum corrupti nobis.
-                  message: Sapiente veniam ut cupiditate assumenda adipisci.
-                  org_id: Natus iusto et sapiente voluptatibus earum accusantium.
-                  org_name: Sed qui sint.
-                  project_uid: Aut maxime.
-                  requested_by: Qui sit distinctio aliquam libero.
-                  revision: 3322468299416534482
+                  uid: At vitae ea.
+                  updated_at: "1973-08-14T09:49:28Z"
+                - account_id: Voluptatem suscipit.
+                  company_uid: Doloremque eligendi ut ipsa iure culpa id.
+                  created_at: "2000-01-10T13:04:17Z"
+                  decided_at: "2013-10-05T10:39:18Z"
+                  decided_by: Deleniti ipsam sunt et impedit totam.
+                  message: Nobis quam eos.
+                  org_id: Iste repellendus aperiam ut.
+                  org_name: Nihil reiciendis.
+                  project_uid: Nemo harum similique incidunt voluptas.
+                  requested_by: Voluptates aperiam quia et fugiat et.
+                  revision: 431382311925545485
                   status: pending
-                  uid: Quia magnam qui.
-                  updated_at: "2003-01-29T18:53:16Z"
+                  uid: At vitae ea.
+                  updated_at: "1973-08-14T09:49:28Z"
         required:
             - requests
     FormationCompanyRequestResponseBody:
@@ -3795,47 +3747,47 @@ definitions:
         properties:
             account_id:
                 type: string
-                example: Quod alias nihil.
+                example: Laboriosam ut tempora amet.
             company_uid:
                 type: string
                 description: The company this request was linked to on accept.
-                example: Totam quibusdam rerum reprehenderit laboriosam rerum ut.
+                example: Ullam et dolore tenetur praesentium.
             created_at:
                 type: string
-                example: "2011-08-13T05:56:08Z"
+                example: "1999-09-12T21:33:06Z"
                 format: date-time
             decided_at:
                 type: string
-                example: "1991-06-02T08:33:03Z"
+                example: "2011-08-17T12:54:10Z"
                 format: date-time
             decided_by:
                 type: string
                 description: Who accepted or declined. Present on team routes only; a withdrawal records the requester.
-                example: Tempora enim expedita doloribus quam.
+                example: Voluptate nobis reprehenderit facere a aliquam.
             message:
                 type: string
-                example: Magnam commodi qui velit vitae qui magnam.
+                example: Temporibus facilis ut autem consectetur voluptates.
             org_id:
                 type: string
-                example: Nemo vitae itaque.
+                example: In occaecati libero.
             org_name:
                 type: string
-                example: Id voluptas recusandae optio.
+                example: Temporibus labore dignissimos ducimus.
             project_uid:
                 type: string
-                example: Alias reprehenderit nesciunt debitis vitae laudantium iure.
+                example: Minima est voluptatem voluptas et.
             requested_by:
                 type: string
                 description: Username from the requester's token.
-                example: Quia esse officiis earum.
+                example: Laudantium velit facilis cumque non doloribus.
             revision:
                 type: integer
                 description: Echo as If-Match on every mutation.
-                example: 6542461666046298378
+                example: 6145434409665985580
                 format: int64
             status:
                 type: string
-                example: accepted
+                example: pending
                 enum:
                     - pending
                     - accepted
@@ -3843,27 +3795,27 @@ definitions:
                     - withdrawn
             uid:
                 type: string
-                example: Reiciendis consectetur libero.
+                example: In non quia aut accusantium voluptas.
             updated_at:
                 type: string
-                example: "1979-08-10T07:47:25Z"
+                example: "1998-06-25T14:06:56Z"
                 format: date-time
         description: FormationCompanyRequestResponseBody result type (default view)
         example:
-            account_id: Quisquam quae ratione voluptas sit.
-            company_uid: Quod excepturi quidem facilis nostrum voluptatem qui.
-            created_at: "2010-02-25T12:29:52Z"
-            decided_at: "1998-09-29T23:21:02Z"
-            decided_by: Laboriosam magni voluptatum ea et et velit.
-            message: Quas corrupti officia quia et.
-            org_id: Praesentium eius et deleniti ut et.
-            org_name: Porro odio quod ut iusto et.
-            project_uid: Modi ut nostrum voluptate.
-            requested_by: Deserunt necessitatibus enim accusamus.
-            revision: 7769942402980807435
-            status: accepted
-            uid: Dicta provident.
-            updated_at: "2001-10-26T08:11:58Z"
+            account_id: Laboriosam sed harum itaque.
+            company_uid: Rerum similique omnis pariatur.
+            created_at: "1970-07-14T23:58:41Z"
+            decided_at: "1975-01-11T14:37:28Z"
+            decided_by: Commodi veritatis.
+            message: Quia qui necessitatibus suscipit.
+            org_id: Tenetur doloremque eligendi sed.
+            org_name: Accusantium ratione veniam.
+            project_uid: Qui optio facere repudiandae omnis sunt est.
+            requested_by: Rerum tempora impedit excepturi voluptatem in.
+            revision: 8190406555461067608
+            status: declined
+            uid: Molestiae pariatur non quos.
+            updated_at: "1971-12-08T20:53:59Z"
         required:
             - uid
             - project_uid
@@ -3879,86 +3831,78 @@ definitions:
         properties:
             account_id:
                 type: string
-                description: Salesforce account id, when known.
-                example: sof
-                maxLength: 64
+                description: Salesforce account id, when known. At most 64 characters.
+                example: Accusantium consectetur.
             created_at:
                 type: string
-                example: "1992-01-09T11:39:56Z"
+                example: "1992-02-24T05:33:08Z"
                 format: date-time
             created_by:
                 type: string
-                example: Veritatis est assumenda nobis veritatis.
+                example: Nemo non aut non in.
             main_contact_email:
                 type: string
-                description: The main contact's email address. PII.
-                example: koh
-                format: email
-                maxLength: 254
+                description: The main contact's email address, at most 254 characters. PII.
+                example: Ut blanditiis.
             main_contact_name:
                 type: string
-                description: The main contact's name.
-                example: e7c
-                maxLength: 200
+                description: The main contact's name, at most 200 characters.
+                example: Eaque quis maxime unde culpa.
             notes:
                 type: string
-                description: Free-text notes.
-                example: voj
-                maxLength: 5000
+                description: Free-text notes, at most 5000 characters.
+                example: Amet eos est aut sed.
             org_id:
                 type: string
-                description: CDP organization id, when known.
-                example: 0uv
-                maxLength: 64
+                description: CDP organization id, when known. At most 64 characters.
+                example: Quasi perspiciatis deleniti recusandae dolor veritatis qui.
             org_name:
                 type: string
-                description: The company's name.
-                example: 0d8
-                maxLength: 200
+                description: The company's name. Required, at most 200 characters.
+                example: Et ut repudiandae porro tempora nam.
             origin:
                 type: string
                 description: How the row came to exist. Only added companies can be deleted.
-                example: requested
+                example: added
                 enum:
                     - added
                     - requested
                     - annotated
             project_uid:
                 type: string
-                example: Quia qui necessitatibus suscipit.
+                example: Vel aut assumenda suscipit voluptatem.
             revision:
                 type: integer
                 description: Echo as If-Match on every mutation.
-                example: 7663020591826756062
+                example: 7527957739160580428
                 format: int64
             tier:
                 type: string
-                description: Planned tier. Free text until the formation team settles the vocabulary.
-                example: ett
-                maxLength: 100
+                description: Planned tier, at most 100 characters. Free text until the formation team settles the vocabulary.
+                example: Suscipit qui corporis.
             uid:
                 type: string
-                example: Qui rerum tempora impedit excepturi voluptatem in.
+                example: Autem iste atque.
             updated_at:
                 type: string
-                example: "2003-04-19T04:48:38Z"
+                example: "2002-06-06T16:36:32Z"
                 format: date-time
         description: FormationCompanyResponseBody result type (default view)
         example:
-            account_id: xwj
-            created_at: "2013-01-05T04:02:18Z"
-            created_by: Incidunt expedita quia optio illum.
-            main_contact_email: u0j
-            main_contact_name: 2tc
-            notes: b24
-            org_id: e01
-            org_name: p28
+            account_id: Sint voluptatum natus ut sed.
+            created_at: "2004-07-12T06:06:10Z"
+            created_by: Esse repellendus.
+            main_contact_email: Ut eveniet ipsam qui enim autem.
+            main_contact_name: Et dolorem.
+            notes: Consequatur a.
+            org_id: Reprehenderit perferendis soluta repellat.
+            org_name: Mollitia placeat.
             origin: annotated
-            project_uid: Dolore dolore ut.
-            revision: 8991043871968739057
-            tier: wa2
-            uid: Atque magni quos.
-            updated_at: "1991-10-16T10:11:22Z"
+            project_uid: Amet numquam maxime dignissimos.
+            revision: 134790434026989586
+            tier: Vero omnis.
+            uid: Omnis illum sit eum distinctio.
+            updated_at: "1983-09-05T16:32:52Z"
         required:
             - uid
             - project_uid
@@ -3974,26 +3918,26 @@ definitions:
         properties:
             project_uid:
                 type: string
-                example: Iure enim magnam nemo.
+                example: Fugiat qui aut nobis eum.
             quotes_enabled:
                 type: boolean
                 description: Whether the quote workflow is on for this project. Defaults to true.
-                example: false
+                example: true
             revision:
                 type: integer
                 description: 0 until the first write. Send as If-Match; 0 creates.
-                example: 5943685711907955934
+                example: 2935375983855583448
                 format: int64
             updated_at:
                 type: string
-                example: "2011-10-26T07:46:25Z"
+                example: "1991-01-21T15:55:15Z"
                 format: date-time
         description: FormationCompanySettingsResponseBody result type (default view)
         example:
-            project_uid: Odit voluptas molestiae et.
-            quotes_enabled: false
-            revision: 4867119155927881017
-            updated_at: "2015-10-05T11:33:31Z"
+            project_uid: Sunt ipsa quasi eveniet quia placeat quam.
+            quotes_enabled: true
+            revision: 3383167173353738487
+            updated_at: "2013-09-21T01:11:41Z"
         required:
             - project_uid
             - quotes_enabled
@@ -4009,15 +3953,15 @@ definitions:
             message:
                 type: string
                 description: Human-readable message
-                example: Vel ut ut.
+                example: Quo voluptatem.
             name:
                 type: string
                 description: Which declared error this is — matches the Error() name (e.g. "Conflict"). Transport dispatch only; switch on reason, not this.
-                example: Blanditiis est.
+                example: Id sint odit quia deleniti.
             reason:
                 type: string
                 description: Machine-readable; switch on this, not on status.
-                example: return_reason_required
+                example: checklist_read_only
                 enum:
                     - not_found
                     - version_mismatch
@@ -4036,9 +3980,9 @@ definitions:
         description: No formation, or no item with that key, exists
         example:
             code: "409"
-            message: Quia doloribus enim.
-            name: Incidunt ut dolores quo vitae eos.
-            reason: unknown_sub_item_key
+            message: Libero quisquam harum totam non eum possimus.
+            name: Ab a.
+            reason: due_date_invalid
         required:
             - name
             - code
@@ -4051,11 +3995,11 @@ definitions:
             action_link:
                 type: string
                 description: Placeholders substituted once at expansion.
-                example: Veritatis accusamus maiores ut quia vel.
+                example: Ut quod culpa inventore saepe similique.
             assignee:
                 type: string
                 description: Username. Nothing is granted.
-                example: Esse totam sed doloribus dolor iusto qui.
+                example: Nihil doloribus nam cum eos est voluptatem.
             available_actions:
                 type: array
                 items:
@@ -4063,28 +4007,22 @@ definitions:
                 description: 'What this item''s current state permits, and what each action requires. Describes the item, not the caller: two people reading the same item receive the same list, and a browser intersects it with the standing it already holds. Empty, never absent, when the item permits nothing.'
                 example:
                     - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
                     - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
-                      requires_relation: writer
-                    - action: mark_done
-                      requires_reason: false
+                      requires_reason: true
                       requires_relation: writer
             checklist_type:
                 type: string
                 description: Which audience this item is for. Display metadata only; the response is never filtered by it.
-                example: external
+                example: internal
                 enum:
                     - internal
                     - external
                     - both
             due_date:
                 type: string
-                example: "1979-06-07"
+                example: "1981-08-02"
                 format: date
             evidence_link:
                 type: string
@@ -4093,7 +4031,7 @@ definitions:
             gate:
                 type: boolean
                 description: Whether this item blocks going live.
-                example: true
+                example: false
             is_required:
                 type: boolean
                 description: Whether this item must be filled in. Display metadata, not a gate.
@@ -4101,10 +4039,10 @@ definitions:
             item_key:
                 type: string
                 description: Stable identifier, e.g. charter_agreed. Never changes.
-                example: Inventore qui.
+                example: Est rerum iste omnis et suscipit distinctio.
             note:
                 type: string
-                example: Itaque et in libero sint.
+                example: Quia nulla laudantium rem modi sit at.
             owner_team:
                 type: string
                 example: formation
@@ -4112,24 +4050,24 @@ definitions:
                 $ref: '#/definitions/FormationPlatformCheck'
             position:
                 type: integer
-                example: 5257394656371687010
+                example: 227407059710659587
                 format: int64
             requires_writer:
                 type: boolean
-                example: false
+                example: true
             resolved_ref:
                 $ref: '#/definitions/FormationResolvedRef'
             section_key:
                 type: string
-                example: Repellat omnis.
+                example: Illum qui.
             skip_reason:
                 type: string
                 description: Required when status is skipped.
-                example: Consequuntur odit harum.
+                example: Dolores quia impedit aliquam in odit fuga.
             status:
                 type: string
                 description: Five values.
-                example: in_progress
+                example: blocked
                 enum:
                     - not_started
                     - in_progress
@@ -4138,7 +4076,7 @@ definitions:
                     - skipped
             status_source:
                 type: string
-                example: manual
+                example: platform
                 enum:
                     - manual
                     - platform
@@ -4147,72 +4085,72 @@ definitions:
                 items:
                     $ref: '#/definitions/FormationSubItem'
                 example:
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
-                    - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                      status: not_started
-                      title: In eos odio.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
+                    - key: Assumenda at illo suscipit culpa.
+                      status: skipped
+                      title: Minima est iusto ipsum non necessitatibus.
             title:
                 type: string
-                example: Fugit in.
+                example: Adipisci minima sint quia eaque ea.
             uid:
                 type: string
-                example: Libero quia atque at.
+                example: Nemo et at voluptatem est voluptatem.
             version:
                 type: integer
                 description: Echo as If-Match on every mutation. Per item, not per formation.
-                example: 524620869471829857
+                example: 967971305513400887
                 format: int64
         example:
-            action_link: Tenetur optio.
-            assignee: Officiis in animi.
+            action_link: Dignissimos quia sit reiciendis et nobis.
+            assignee: Tenetur placeat aut nihil ducimus corporis.
             available_actions:
                 - action: mark_done
-                  requires_reason: false
+                  requires_reason: true
                   requires_relation: writer
                 - action: mark_done
-                  requires_reason: false
+                  requires_reason: true
                   requires_relation: writer
-                - action: mark_done
-                  requires_reason: false
-                  requires_relation: writer
-            checklist_type: internal
-            due_date: "1981-09-17"
+            checklist_type: both
+            due_date: "1988-05-19"
             evidence_link: https://example.org/bylaws.pdf
-            gate: true
+            gate: false
             is_required: false
-            item_key: Sit cum aut itaque voluptatum qui.
-            note: Iusto cupiditate dicta in repellendus.
+            item_key: Deleniti neque quam corrupti.
+            note: Perspiciatis voluptas et.
             owner_team: formation
             platform_check:
-                min_count: 4492960150935504036
-                resource_type: Qui exercitationem veritatis at cupiditate.
-            position: 2325202813062260843
+                min_count: 2918047751690485534
+                resource_type: Illo cupiditate dignissimos ullam et dolorum quis.
+            position: 7564780669728429971
             requires_writer: false
             resolved_ref:
-                type: Et recusandae.
-                uid: Repudiandae vel voluptatem mollitia.
-            section_key: Cumque sit placeat possimus maxime doloremque.
-            skip_reason: Aliquam excepturi illum consequuntur molestiae doloremque.
-            status: done
-            status_source: platform
+                type: Voluptas molestias impedit nulla ullam excepturi.
+                uid: Fugiat inventore.
+            section_key: Earum voluptatem blanditiis cumque repudiandae.
+            skip_reason: Et qui eligendi quia sit non natus.
+            status: in_progress
+            status_source: manual
             sub_items:
-                - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                  status: not_started
-                  title: In eos odio.
-                - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                  status: not_started
-                  title: In eos odio.
-                - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                  status: not_started
-                  title: In eos odio.
-                - key: Saepe consectetur adipisci perspiciatis nemo temporibus.
-                  status: not_started
-                  title: In eos odio.
-            title: Dolor quo voluptas.
-            uid: Voluptatem sit dolor neque voluptas et facilis.
-            version: 6651137740914806053
+                - key: Assumenda at illo suscipit culpa.
+                  status: skipped
+                  title: Minima est iusto ipsum non necessitatibus.
+                - key: Assumenda at illo suscipit culpa.
+                  status: skipped
+                  title: Minima est iusto ipsum non necessitatibus.
+                - key: Assumenda at illo suscipit culpa.
+                  status: skipped
+                  title: Minima est iusto ipsum non necessitatibus.
+                - key: Assumenda at illo suscipit culpa.
+                  status: skipped
+                  title: Minima est iusto ipsum non necessitatibus.
+            title: Consequuntur quos inventore facilis.
+            uid: Deserunt nobis dolorum consectetur adipisci et dignissimos.
+            version: 1404255469392680177
         required:
             - uid
             - item_key
@@ -4233,44 +4171,44 @@ definitions:
         properties:
             min_count:
                 type: integer
-                example: 2636356602137048933
+                example: 6926274313320176058
                 format: int64
             resource_type:
                 type: string
-                example: Ipsa iusto odio voluptatem itaque aliquid.
+                example: Non sapiente exercitationem.
         example:
-            min_count: 8680320199006727918
-            resource_type: Tempore aliquam.
+            min_count: 9030196458253953588
+            resource_type: Facere doloremque repellendus magnam et.
     FormationProgress:
         title: FormationProgress
         type: object
         properties:
             blocked:
                 type: integer
-                example: 1892205084484511834
+                example: 130356991871880227
                 format: int64
             done:
                 type: integer
-                example: 150446113692264394
+                example: 5293607159324862073
                 format: int64
             in_progress:
                 type: integer
-                example: 5962173380359662352
+                example: 7683219559133610524
                 format: int64
             not_started:
                 type: integer
-                example: 5778673953918757132
+                example: 200395402666362090
                 format: int64
             skipped:
                 type: integer
-                example: 5889900730954602146
+                example: 1837787271747407742
                 format: int64
         example:
-            blocked: 3512550544539370934
-            done: 8229158183687917301
-            in_progress: 3632936214348610841
-            not_started: 7190108933362338436
-            skipped: 1366153288494408806
+            blocked: 3884362898330255238
+            done: 1326177178770682798
+            in_progress: 8728815409198036727
+            not_started: 1612544608406426153
+            skipped: 6956123989924520219
         required:
             - not_started
             - in_progress
@@ -4283,31 +4221,31 @@ definitions:
         properties:
             type:
                 type: string
-                example: Voluptatum et autem voluptas.
+                example: Mollitia est consectetur dicta.
             uid:
                 type: string
-                example: Asperiores sunt distinctio laboriosam est.
+                example: Accusantium consequatur dolores porro similique.
         example:
-            type: Eum hic laborum hic totam deserunt aut.
-            uid: Nisi libero nihil quos voluptatibus inventore.
+            type: Non doloremque inventore ut.
+            uid: Eveniet consequatur.
     FormationSection:
         title: FormationSection
         type: object
         properties:
             key:
                 type: string
-                example: Asperiores nisi unde est eaque.
+                example: Voluptatem quia impedit.
             position:
                 type: integer
-                example: 603842526718030513
+                example: 8700525901232143083
                 format: int64
             title:
                 type: string
-                example: Autem illum voluptatem.
+                example: Omnis consequuntur.
         example:
-            key: Qui laudantium quo.
-            position: 1023335393405948320
-            title: Voluptate sint tempore.
+            key: Doloremque sed porro repellendus.
+            position: 7769942402980807435
+            title: Quod excepturi quidem facilis nostrum voluptatem qui.
         required:
             - key
             - title
@@ -4318,10 +4256,10 @@ definitions:
         properties:
             key:
                 type: string
-                example: Beatae nemo sit quod est consequuntur.
+                example: Quasi facere est consectetur et.
             status:
                 type: string
-                example: blocked
+                example: not_started
                 enum:
                     - not_started
                     - in_progress
@@ -4330,11 +4268,11 @@ definitions:
                     - skipped
             title:
                 type: string
-                example: Autem excepturi consequatur vel est quam.
+                example: Corporis sed aspernatur esse.
         example:
-            key: Et voluptatem tempora nostrum modi ea consequatur.
-            status: not_started
-            title: Sed deserunt.
+            key: Sunt sunt.
+            status: skipped
+            title: In doloremque ut ut.
         required:
             - key
             - title
@@ -4345,10 +4283,10 @@ definitions:
         properties:
             key:
                 type: string
-                example: Quia nihil possimus officia provident.
+                example: Veritatis possimus laboriosam necessitatibus similique enim voluptates.
             status:
                 type: string
-                example: in_progress
+                example: blocked
                 enum:
                     - not_started
                     - in_progress
@@ -4356,8 +4294,8 @@ definitions:
                     - done
                     - skipped
         example:
-            key: Qui natus quae aut ut voluptate voluptates.
-            status: not_started
+            key: Earum et praesentium adipisci rerum.
+            status: in_progress
         required:
             - key
             - status
@@ -4374,13 +4312,13 @@ definitions:
             assignee:
                 type: string
                 description: Username, or an empty string to clear.
-                example: Est eius rem sequi quam.
+                example: Et voluptate.
             due_date:
                 type: string
                 description: YYYY-MM-DD, or an empty string to clear.
                 example: "2026-03-31"
         example:
-            assignee: Dicta iure similique voluptas laudantium non.
+            assignee: Itaque rerum sunt nobis provident in.
             due_date: "2026-03-31"
     LfxV2FormationServiceAssignItemResponseBody:
         title: LfxV2FormationServiceAssignItemResponseBody
@@ -4393,35 +4331,33 @@ definitions:
                 type: object
                 description: 'The intake answers. Canonical keys (all optional): project_name (string); project_repository_url (string; nonblank HTTP or HTTPS URL with a hostname); project_website (string; nonblank legacy HTTP or HTTPS URL, hostname optional); trademark_status (string); contributing_organization (string); legal_contact_email (string; when nonblank, exactly one non-edge @ and no whitespace or control characters); formation_list (list of strings using the legacy email-shape rule); license (string); chat_platform (string); mission_statement (string); agreement_type (string); is_spec_project (boolean); description (string). Missing and null are accepted for every key; blank strings are accepted for string, URL, and legal-contact fields. Unknown keys are retained. Create and revise apply identical validation. People named for the formation work are email addresses only — they are not resolved to platform identities, granted anything, or notified.'
                 example:
-                    Sint itaque.: Atque sunt est maxime voluptates occaecati aliquid.
-                    Sunt ea dolore.: Occaecati voluptates dolores enim commodi velit.
-                    Vel deserunt.: Vel maiores exercitationem laudantium doloribus odit.
+                    Sint tempore rerum voluptates.: Libero quia atque at.
                 additionalProperties: true
             submitter_email:
                 type: string
                 description: The applicant's email address.
-                example: ethyl_kautzer@maggio.com
+                example: rollin@bergehammes.info
                 format: email
             submitter_name:
                 type: string
                 description: The applicant's display name.
-                example: Asperiores facilis qui sunt quis beatae.
+                example: Aliquid autem nobis aperiam sunt enim.
             submitter_username:
                 type: string
                 description: The applicant's username, as the calling UI knows it.
-                example: Porro autem.
+                example: Autem assumenda possimus sunt.
             target_parent_uid:
                 type: string
                 description: Optional. Where the applicant started from, carried as a hint to prefill the approver's form. It does not decide the parent or the incorporated entity, and it grants nobody anything. Normally absent.
-                example: Est placeat qui.
+                example: Qui laudantium quo.
         example:
             application:
-                Aspernatur explicabo cumque nemo.: Est voluptatibus praesentium commodi adipisci.
-                Ut recusandae qui voluptate aut fuga.: Alias et nesciunt dolores similique aperiam similique.
-            submitter_email: delta_murphy@huels.name
-            submitter_name: Cum neque nihil.
-            submitter_username: Facere est.
-            target_parent_uid: Ad quo provident eveniet.
+                Minima rerum dolor dicta.: Enim voluptate est maiores deserunt voluptatem quia.
+                Officiis ducimus dolor et illo omnis.: Aut repellat tenetur est nobis ut.
+            submitter_email: lily.kuvalis@collier.info
+            submitter_name: Repellat omnis.
+            submitter_username: Inventore qui.
+            target_parent_uid: Aliquam adipisci.
         required:
             - submitter_username
             - submitter_name
@@ -4433,57 +4369,45 @@ definitions:
         properties:
             account_id:
                 type: string
-                description: Salesforce account id, when known.
-                example: bnd
-                maxLength: 64
+                description: Salesforce account id, when known. At most 64 characters.
+                example: Aliquam aliquid voluptas aut ea tenetur recusandae.
             main_contact_email:
                 type: string
-                description: The main contact's email address. PII.
-                example: jrk
-                format: email
-                maxLength: 254
+                description: The main contact's email address, at most 254 characters. PII.
+                example: Possimus fugiat.
             main_contact_name:
                 type: string
-                description: The main contact's name.
-                example: frk
-                maxLength: 200
+                description: The main contact's name, at most 200 characters.
+                example: Quos ut.
             notes:
                 type: string
-                description: Free-text notes.
-                example: wu6
-                maxLength: 5000
+                description: Free-text notes, at most 5000 characters.
+                example: Mollitia aperiam culpa quas.
             org_id:
                 type: string
-                description: CDP organization id, when known.
-                example: yus
-                maxLength: 64
+                description: CDP organization id, when known. At most 64 characters.
+                example: Quia id et velit sint minima.
             org_name:
                 type: string
-                description: The company's name.
-                example: 1ta
-                maxLength: 200
+                description: The company's name. Required, at most 200 characters.
+                example: Aut et quae.
             origin:
                 type: string
                 description: added (default) or annotated. requested is set only by accepting a request.
-                default: added
-                example: annotated
-                enum:
-                    - added
-                    - annotated
+                example: Non quas ex nam perferendis.
             tier:
                 type: string
-                description: Planned tier. Free text until the formation team settles the vocabulary.
-                example: ohg
-                maxLength: 100
+                description: Planned tier, at most 100 characters. Free text until the formation team settles the vocabulary.
+                example: Sint suscipit.
         example:
-            account_id: 8lw
-            main_contact_email: 71z
-            main_contact_name: niw
-            notes: 3xf
-            org_id: 4ji
-            org_name: djk
-            origin: added
-            tier: 8rb
+            account_id: Recusandae quo provident voluptas nam rerum.
+            main_contact_email: Ipsa ut dignissimos qui sint.
+            main_contact_name: Animi quos eos voluptatem beatae.
+            notes: Est consequuntur ut doloribus ipsam et qui.
+            org_id: Optio cum.
+            org_name: Iure odio earum optio quia facilis velit.
+            origin: Sed animi quo soluta nihil.
+            tier: Et qui et facere deserunt.
         required:
             - org_name
     LfxV2FormationServiceCreateCompanyRequestRequestBody:
@@ -4492,25 +4416,25 @@ definitions:
         properties:
             account_id:
                 type: string
-                example: 5ni
-                maxLength: 64
+                description: At most 64 characters.
+                example: Rem voluptatem voluptatum quod.
             message:
                 type: string
-                example: brr
-                maxLength: 2000
+                description: At most 2000 characters.
+                example: Tempore consequuntur.
             org_id:
                 type: string
-                example: qjy
-                maxLength: 64
+                description: At most 64 characters.
+                example: Necessitatibus recusandae autem molestiae voluptas corrupti minus.
             org_name:
                 type: string
-                example: uvi
-                maxLength: 200
+                description: Required, at most 200 characters.
+                example: Eaque qui.
         example:
-            account_id: np4
-            message: 0fv
-            org_id: z4l
-            org_name: "369"
+            account_id: Iure ea.
+            message: Id repellat consectetur reiciendis.
+            org_id: Mollitia ut.
+            org_name: Eum qui voluptatibus.
         required:
             - org_name
     LfxV2FormationServiceCreateCompanyRequestResponseBody:
@@ -4525,7 +4449,7 @@ definitions:
         properties:
             author:
                 type: string
-                example: Quo nihil sint voluptatem quis tempora.
+                example: Voluptas qui iste.
             match:
                 type: string
                 description: Match rule. Currently only 'always' is supported.
@@ -4535,29 +4459,29 @@ definitions:
             name:
                 type: string
                 description: Template name. Combined with template_version for uniqueness.
-                example: Ex quia fuga ex fuga provident.
+                example: Est eius rem sequi quam.
             priority:
                 type: integer
                 description: Selection priority; lower wins.
-                example: 3446546721980712528
+                example: 863052260445744397
                 format: int64
                 minimum: 0
             sections:
                 description: Array of template sections. Must be a JSON array of section objects.
-                example: Qui iste error.
+                example: Voluptas laudantium.
             template_version:
                 type: integer
                 description: Version number. name+template_version must be unique.
-                example: 3479818947325752761
+                example: 5227784612929449540
                 format: int64
                 minimum: 1
         example:
-            author: Sapiente enim aut autem quia corrupti.
+            author: Sunt eaque atque voluptas.
             match: always
-            name: Est ipsum.
-            priority: 405606495558728733
-            sections: Aspernatur iusto ullam temporibus et rerum est.
-            template_version: 2201178260767099031
+            name: Blanditiis aut itaque temporibus tempore.
+            priority: 6813739895122350956
+            sections: Earum quo occaecati qui.
+            template_version: 5974139119903666319
         required:
             - name
             - template_version
@@ -4585,19 +4509,15 @@ definitions:
         properties:
             quote_text:
                 type: string
-                example: b29
-                maxLength: 5000
+                description: At most 5000 characters.
+                example: Eveniet qui et.
             status:
                 type: string
-                example: in_review
-                enum:
-                    - not_requested
-                    - requested
-                    - in_review
-                    - approved
+                description: not_requested, requested, in_review or approved.
+                example: Itaque ut hic voluptate id.
         example:
-            quote_text: 5gm
-            status: requested
+            quote_text: Eveniet quod et.
+            status: Et natus voluptatibus.
         required:
             - status
     LfxV2FormationServicePutCompanyQuoteResponseBody:
@@ -4611,7 +4531,7 @@ definitions:
                 type: boolean
                 example: false
         example:
-            quotes_enabled: true
+            quotes_enabled: false
         required:
             - quotes_enabled
     LfxV2FormationServicePutCompanySettingsResponseBody:
@@ -4625,15 +4545,15 @@ definitions:
                 type: object
                 description: 'The complete set of intake answers, replacing what is stored. Canonical keys (all optional): project_name (string); project_repository_url (string; nonblank HTTP or HTTPS URL with a hostname); project_website (string; nonblank legacy HTTP or HTTPS URL, hostname optional); trademark_status (string); contributing_organization (string); legal_contact_email (string; when nonblank, exactly one non-edge @ and no whitespace or control characters); formation_list (list of strings using the legacy email-shape rule); license (string); chat_platform (string); mission_statement (string); agreement_type (string); is_spec_project (boolean); description (string). Missing and null are accepted for every key; blank strings are accepted for string, URL, and legal-contact fields. Unknown keys are retained. Create and revise apply identical validation. People named for the formation work are email addresses only — they are not resolved to platform identities, granted anything, or notified.'
                 example:
-                    Aspernatur odio autem accusantium omnis.: Culpa et.
-                    Aut deleniti.: Et id vero.
-                    Ipsam aliquid.: Doloremque est sed eveniet in.
+                    Asperiores sunt distinctio laboriosam est.: Eum hic laborum hic totam deserunt aut.
+                    Consequuntur odit harum.: Voluptatum et autem voluptas.
+                    Voluptas iusto sunt alias id explicabo.: Itaque et in libero sint.
                 additionalProperties: true
         example:
             application:
-                Dolore delectus sint accusantium illum.: Sequi impedit.
-                Officia qui expedita harum eaque aliquid.: Consequatur rerum qui expedita.
-                Optio placeat odio.: Quia excepturi non.
+                Consequuntur sit autem excepturi consequatur.: Est quam accusantium.
+                Et voluptatem tempora nostrum modi ea consequatur.: Sed deserunt.
+                Libero nihil quos.: Inventore quo beatae nemo sit quod.
         required:
             - application
     LfxV2FormationServiceReviseApplicationResponseBody:
@@ -4646,11 +4566,11 @@ definitions:
             reason:
                 type: string
                 description: 'Why. Required when blocking, skipping, or sending an item back to not started: each leaves somebody with work to redo, and a bare status change tells them nothing.'
-                example: Rerum expedita delectus eius quia quia doloremque.
+                example: Non architecto magni vitae vel ut enim.
             status:
                 type: string
                 description: One of the five. Omit to change sub-items alone.
-                example: done
+                example: not_started
                 enum:
                     - not_started
                     - in_progress
@@ -4662,19 +4582,21 @@ definitions:
                 items:
                     $ref: '#/definitions/FormationSubItemUpdate'
                 example:
-                    - key: Esse totam aut molestiae illum rem ratione.
+                    - key: Provident sint iusto.
                       status: in_progress
-                    - key: Esse totam aut molestiae illum rem ratione.
+                    - key: Provident sint iusto.
+                      status: in_progress
+                    - key: Provident sint iusto.
+                      status: in_progress
+                    - key: Provident sint iusto.
                       status: in_progress
         example:
-            reason: Dolorem quo ut.
-            status: done
+            reason: Et occaecati consequatur dolores necessitatibus.
+            status: skipped
             sub_items:
-                - key: Esse totam aut molestiae illum rem ratione.
+                - key: Provident sint iusto.
                   status: in_progress
-                - key: Esse totam aut molestiae illum rem ratione.
-                  status: in_progress
-                - key: Esse totam aut molestiae illum rem ratione.
+                - key: Provident sint iusto.
                   status: in_progress
     LfxV2FormationServiceSetItemStatusResponseBody:
         title: LfxV2FormationServiceSetItemStatusResponseBody
@@ -4685,48 +4607,40 @@ definitions:
         properties:
             account_id:
                 type: string
-                description: Salesforce account id, when known.
-                example: p2w
-                maxLength: 64
+                description: Salesforce account id, when known. At most 64 characters.
+                example: Veritatis dolorem occaecati accusantium rerum.
             main_contact_email:
                 type: string
-                description: The main contact's email address. PII.
-                example: giq
-                format: email
-                maxLength: 254
+                description: The main contact's email address, at most 254 characters. PII.
+                example: Reprehenderit non sed necessitatibus dignissimos iste accusamus.
             main_contact_name:
                 type: string
-                description: The main contact's name.
-                example: 0ew
-                maxLength: 200
+                description: The main contact's name, at most 200 characters.
+                example: Culpa doloribus et voluptas ipsam qui vel.
             notes:
                 type: string
-                description: Free-text notes.
-                example: 42v
-                maxLength: 5000
+                description: Free-text notes, at most 5000 characters.
+                example: Odit culpa eligendi expedita nesciunt dolore qui.
             org_id:
                 type: string
-                description: CDP organization id, when known.
-                example: qfi
-                maxLength: 64
+                description: CDP organization id, when known. At most 64 characters.
+                example: Aut rem dolor.
             org_name:
                 type: string
-                description: The company's name.
-                example: qvp
-                maxLength: 200
+                description: The company's name. Required, at most 200 characters.
+                example: Tempore doloremque quaerat eos dolor ut.
             tier:
                 type: string
-                description: Planned tier. Free text until the formation team settles the vocabulary.
-                example: lst
-                maxLength: 100
+                description: Planned tier, at most 100 characters. Free text until the formation team settles the vocabulary.
+                example: Amet quae necessitatibus est veniam.
         example:
-            account_id: wlu
-            main_contact_email: okj
-            main_contact_name: "583"
-            notes: hxf
-            org_id: crw
-            org_name: 3ao
-            tier: 0k0
+            account_id: Consequatur atque assumenda.
+            main_contact_email: Iste iure aut.
+            main_contact_name: Et quibusdam.
+            notes: Numquam et quaerat in.
+            org_id: Unde dicta sed expedita.
+            org_name: Labore sed deserunt ex officia sit omnis.
+            tier: Deserunt officiis.
         required:
             - org_name
     LfxV2FormationServiceUpdateCompanyResponseBody:
@@ -4742,10 +4656,10 @@ definitions:
                 example: https://example.org/bylaws.pdf
             note:
                 type: string
-                example: Qui iste minima.
+                example: Voluptates repellendus ea quis corporis natus et.
         example:
             evidence_link: https://example.org/bylaws.pdf
-            note: Aut itaque temporibus tempore.
+            note: Quis fuga dolor velit.
     LfxV2FormationServiceUpdateItemResponseBody:
         title: LfxV2FormationServiceUpdateItemResponseBody
         $ref: '#/definitions/FormationItem'
@@ -4755,7 +4669,7 @@ definitions:
         properties:
             author:
                 type: string
-                example: Veritatis repudiandae quos quibusdam praesentium enim omnis.
+                example: Optio illum esse est est deleniti.
             match:
                 type: string
                 description: Match rule. Currently only 'always' is supported.
@@ -4765,17 +4679,17 @@ definitions:
             priority:
                 type: integer
                 description: Selection priority; lower wins.
-                example: 711264129317089352
+                example: 5392824433331349232
                 format: int64
                 minimum: 0
             sections:
                 description: Array of template sections. Must be a JSON array of section objects.
-                example: Sint repellendus odit dolores.
+                example: Consectetur est.
         example:
-            author: Porro consectetur facilis velit quo.
+            author: Id quasi blanditiis laborum.
             match: always
-            priority: 6043774458643493208
-            sections: Praesentium optio ut quidem fuga.
+            priority: 1341193271396689117
+            sections: Molestiae minus repellat quam molestiae.
     LfxV2FormationServiceWithdrawApplicationResponseBody:
         title: LfxV2FormationServiceWithdrawApplicationResponseBody
         $ref: '#/definitions/ProjectApplication'
@@ -4793,11 +4707,11 @@ definitions:
             message:
                 type: string
                 description: Error message
-                example: Cum recusandae alias optio cum.
+                example: Explicabo distinctio facilis.
         description: The requested resource does not exist
         example:
             code: "404"
-            message: Quidem molestiae sunt veritatis ratione odio libero.
+            message: Deserunt nihil ut molestiae veritatis.
         required:
             - code
             - message
@@ -4809,18 +4723,16 @@ definitions:
                 type: object
                 description: The intake answers, as submitted.
                 example:
-                    Ipsa itaque occaecati.: Officia dolor qui quia mollitia.
-                    Modi incidunt molestiae minus repellat quam.: Laborum id quasi blanditiis laborum porro.
-                    Molestiae quasi ipsam aperiam officiis consequatur.: Corporis aspernatur occaecati officiis repellat aut repellat.
+                    Fugiat sint quam perferendis et voluptatem.: Sit veniam odit non.
                 additionalProperties: true
             created_at:
                 type: string
-                example: "1988-02-11T16:56:44Z"
+                example: "1972-08-14T07:28:18Z"
                 format: date-time
             revision:
                 type: integer
                 description: Echo as If-Match on every mutation.
-                example: 3922478375410492009
+                example: 3693100869759859832
                 format: int64
             state:
                 type: string
@@ -4828,39 +4740,39 @@ definitions:
                 example: submitted
             submitter_email:
                 type: string
-                example: Provident est consectetur est ex.
+                example: Eius suscipit ex soluta qui magni enim.
             submitter_name:
                 type: string
-                example: Eaque atque voluptas.
+                example: Rerum iusto ratione aperiam voluptas.
             submitter_username:
                 type: string
-                example: Qui quos.
+                example: Eos accusantium quidem officia.
             target_parent_uid:
                 type: string
                 description: Absent unless the applicant started from somewhere. A hint, never a placement.
-                example: Illum esse est est.
+                example: Minima consequatur consequatur.
             uid:
                 type: string
                 description: The application's UID. The FGA object id and the indexed document id are both this value.
-                example: Aut omnis totam earum.
+                example: Dolorem repellat.
             updated_at:
                 type: string
-                example: "1998-03-24T08:27:48Z"
+                example: "1992-03-27T10:57:39Z"
                 format: date-time
         description: create_application_response_body result type (default view)
         example:
             application:
-                Autem corrupti.: Repudiandae voluptatibus.
-                Ut ut quis sequi.: Labore ea qui voluptas.
-            created_at: "2013-12-01T06:22:43Z"
-            revision: 3694017102575813211
+                Dolores soluta sed amet.: Rerum voluptatum voluptas ipsam autem voluptatem repellendus.
+                Ut nostrum similique non et.: Ad harum quaerat repudiandae ipsa minima.
+            created_at: "1980-09-13T02:49:24Z"
+            revision: 874591329190797237
             state: submitted
-            submitter_email: Dicta sequi impedit.
-            submitter_name: Suscipit nulla magni.
-            submitter_username: Iste nihil veritatis delectus praesentium hic.
-            target_parent_uid: Illum consectetur excepturi autem vero esse quasi.
-            uid: Mollitia debitis ex dolore.
-            updated_at: "2014-11-18T03:53:37Z"
+            submitter_email: Ducimus nostrum iste suscipit.
+            submitter_name: Doloribus delectus nisi quia quibusdam.
+            submitter_username: Ullam nam et repellat qui tempora veritatis.
+            target_parent_uid: Ut quia ipsa facere.
+            uid: Ipsa consequatur.
+            updated_at: "1980-09-06T02:24:50Z"
         required:
             - uid
             - state
@@ -4882,15 +4794,15 @@ definitions:
             message:
                 type: string
                 description: Human-readable message
-                example: Eum possimus molestiae ab dolores.
+                example: Explicabo qui natus quae aut ut.
             name:
                 type: string
                 description: Which declared error this is — matches the Error() name (e.g. "Conflict"). Transport dispatch only; switch on reason, not this.
-                example: Quibusdam est.
+                example: Quia nihil possimus officia provident.
             reason:
                 type: string
                 description: Machine-readable; switch on this, not on status.
-                example: no_fields_to_update
+                example: invalid_sections
                 enum:
                     - not_found
                     - template_not_draft
@@ -4901,9 +4813,9 @@ definitions:
         description: No template with that UID
         example:
             code: "409"
-            message: Ipsam voluptatibus fugit tempore.
-            name: Itaque reprehenderit sapiente sapiente sequi cum.
-            reason: template_not_draft
+            message: Dolorem quo ut.
+            name: Alias consequatur repellat.
+            reason: no_fields_to_update
         required:
             - name
             - code
@@ -4920,11 +4832,11 @@ definitions:
             message:
                 type: string
                 description: Error message
-                example: Quis molestiae nemo.
+                example: Quos non minus aliquam odio ducimus.
         description: Missing, expired, or malformed bearer token
         example:
             code: "401"
-            message: Consectetur autem quia dolor perspiciatis adipisci mollitia.
+            message: Nulla nostrum.
         required:
             - code
             - message

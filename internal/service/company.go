@@ -388,9 +388,9 @@ func (s *Service) CreateCompany(ctx context.Context, p *svc.CreateCompanyPayload
 	if err != nil {
 		return nil, err
 	}
-	origin := model.CompanyOrigin(p.Origin)
-	if origin == "" {
-		origin = model.CompanyOriginAdded
+	origin := model.CompanyOriginAdded
+	if p.Origin != nil && strings.TrimSpace(*p.Origin) != "" {
+		origin = model.CompanyOrigin(*p.Origin)
 	}
 	// A requested company exists only because a request was accepted.
 	if origin != model.CompanyOriginAdded && origin != model.CompanyOriginAnnotated {

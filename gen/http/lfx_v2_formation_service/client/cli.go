@@ -12,7 +12,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
-	"unicode/utf8"
 
 	lfxv2formationservice "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service"
 	goa "goa.design/goa/v3/pkg"
@@ -58,49 +57,7 @@ func BuildCreateCompanyPayload(lfxV2FormationServiceCreateCompanyBody string, lf
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateCompanyBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"kt4\",\n      \"main_contact_email\": \"fnb\",\n      \"main_contact_name\": \"0sd\",\n      \"notes\": \"t07\",\n      \"org_id\": \"0jx\",\n      \"org_name\": \"4tu\",\n      \"origin\": \"annotated\",\n      \"tier\": \"zol\"\n   }'")
-		}
-		if !(body.Origin == "added" || body.Origin == "annotated") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.origin", body.Origin, []any{"added", "annotated"}))
-		}
-		if utf8.RuneCountInString(body.OrgName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
-		}
-		if body.AccountID != nil {
-			if utf8.RuneCountInString(*body.AccountID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
-			}
-		}
-		if body.OrgID != nil {
-			if utf8.RuneCountInString(*body.OrgID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
-			}
-		}
-		if body.Tier != nil {
-			if utf8.RuneCountInString(*body.Tier) > 100 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
-			}
-		}
-		if body.MainContactName != nil {
-			if utf8.RuneCountInString(*body.MainContactName) > 200 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
-			}
-		}
-		if body.MainContactEmail != nil {
-			err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
-		}
-		if body.MainContactEmail != nil {
-			if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
-			}
-		}
-		if body.Notes != nil {
-			if utf8.RuneCountInString(*body.Notes) > 5000 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
-			}
-		}
-		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"Accusantium consequuntur.\",\n      \"main_contact_email\": \"Quia recusandae non.\",\n      \"main_contact_name\": \"Quia unde omnis placeat est.\",\n      \"notes\": \"Laboriosam aut.\",\n      \"org_id\": \"Ut nihil.\",\n      \"org_name\": \"Ipsa tempore.\",\n      \"origin\": \"Tenetur pariatur quidem voluptas esse vel.\",\n      \"tier\": \"Iusto temporibus ullam enim reprehenderit voluptatum.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -133,12 +90,6 @@ func BuildCreateCompanyPayload(lfxV2FormationServiceCreateCompanyBody string, lf
 		MainContactEmail: body.MainContactEmail,
 		Notes:            body.Notes,
 	}
-	{
-		var zero string
-		if v.Origin == zero {
-			v.Origin = "added"
-		}
-	}
 	v.ProjectUID = projectUID
 	v.Version = version
 	v.BearerToken = bearerToken
@@ -157,10 +108,6 @@ func BuildGetCompanyPayload(lfxV2FormationServiceGetCompanyProjectUID string, lf
 	var uid string
 	{
 		uid = lfxV2FormationServiceGetCompanyUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -195,46 +142,7 @@ func BuildUpdateCompanyPayload(lfxV2FormationServiceUpdateCompanyBody string, lf
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateCompanyBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"ynk\",\n      \"main_contact_email\": \"92z\",\n      \"main_contact_name\": \"9p5\",\n      \"notes\": \"cnl\",\n      \"org_id\": \"0lq\",\n      \"org_name\": \"m27\",\n      \"tier\": \"s38\"\n   }'")
-		}
-		if utf8.RuneCountInString(body.OrgName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
-		}
-		if body.AccountID != nil {
-			if utf8.RuneCountInString(*body.AccountID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
-			}
-		}
-		if body.OrgID != nil {
-			if utf8.RuneCountInString(*body.OrgID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
-			}
-		}
-		if body.Tier != nil {
-			if utf8.RuneCountInString(*body.Tier) > 100 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
-			}
-		}
-		if body.MainContactName != nil {
-			if utf8.RuneCountInString(*body.MainContactName) > 200 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
-			}
-		}
-		if body.MainContactEmail != nil {
-			err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
-		}
-		if body.MainContactEmail != nil {
-			if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
-			}
-		}
-		if body.Notes != nil {
-			if utf8.RuneCountInString(*body.Notes) > 5000 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
-			}
-		}
-		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"Minima sequi.\",\n      \"main_contact_email\": \"Consequatur est sit sed ut laborum.\",\n      \"main_contact_name\": \"Voluptatem earum laborum.\",\n      \"notes\": \"Eaque nobis dicta est qui fugiat.\",\n      \"org_id\": \"Impedit quod ex deleniti corporis quos.\",\n      \"org_name\": \"Qui omnis quia.\",\n      \"tier\": \"Magnam rerum aut ipsam dolorem vel adipisci.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -244,10 +152,6 @@ func BuildUpdateCompanyPayload(lfxV2FormationServiceUpdateCompanyBody string, lf
 	var uid string
 	{
 		uid = lfxV2FormationServiceUpdateCompanyUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -301,10 +205,6 @@ func BuildDeleteCompanyPayload(lfxV2FormationServiceDeleteCompanyProjectUID stri
 	var uid string
 	{
 		uid = lfxV2FormationServiceDeleteCompanyUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -382,10 +282,6 @@ func BuildAcceptCompanyRequestPayload(lfxV2FormationServiceAcceptCompanyRequestP
 	var uid string
 	{
 		uid = lfxV2FormationServiceAcceptCompanyRequestUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -431,10 +327,6 @@ func BuildDeclineCompanyRequestPayload(lfxV2FormationServiceDeclineCompanyReques
 	var uid string
 	{
 		uid = lfxV2FormationServiceDeclineCompanyRequestUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -480,10 +372,6 @@ func BuildGetCompanyQuotePayload(lfxV2FormationServiceGetCompanyQuoteProjectUID 
 	var uid string
 	{
 		uid = lfxV2FormationServiceGetCompanyQuoteUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -518,18 +406,7 @@ func BuildPutCompanyQuotePayload(lfxV2FormationServicePutCompanyQuoteBody string
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServicePutCompanyQuoteBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"quote_text\": \"m3t\",\n      \"status\": \"requested\"\n   }'")
-		}
-		if !(body.Status == "not_requested" || body.Status == "requested" || body.Status == "in_review" || body.Status == "approved") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.status", body.Status, []any{"not_requested", "requested", "in_review", "approved"}))
-		}
-		if body.QuoteText != nil {
-			if utf8.RuneCountInString(*body.QuoteText) > 5000 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.quote_text", *body.QuoteText, utf8.RuneCountInString(*body.QuoteText), 5000, false))
-			}
-		}
-		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"quote_text\": \"Dignissimos repudiandae placeat iusto quia sed.\",\n      \"status\": \"Eum amet mollitia fugiat ut laborum.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -539,10 +416,6 @@ func BuildPutCompanyQuotePayload(lfxV2FormationServicePutCompanyQuoteBody string
 	var uid string
 	{
 		uid = lfxV2FormationServicePutCompanyQuoteUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -669,28 +542,7 @@ func BuildCreateCompanyRequestPayload(lfxV2FormationServiceCreateCompanyRequestB
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateCompanyRequestBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"pzh\",\n      \"message\": \"w4e\",\n      \"org_id\": \"w11\",\n      \"org_name\": \"ngf\"\n   }'")
-		}
-		if utf8.RuneCountInString(body.OrgName) > 200 {
-			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
-		}
-		if body.AccountID != nil {
-			if utf8.RuneCountInString(*body.AccountID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
-			}
-		}
-		if body.OrgID != nil {
-			if utf8.RuneCountInString(*body.OrgID) > 64 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
-			}
-		}
-		if body.Message != nil {
-			if utf8.RuneCountInString(*body.Message) > 2000 {
-				err = goa.MergeErrors(err, goa.InvalidLengthError("body.message", *body.Message, utf8.RuneCountInString(*body.Message), 2000, false))
-			}
-		}
-		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"Qui possimus dolores ut saepe.\",\n      \"message\": \"Quis quia.\",\n      \"org_id\": \"Velit in dolorem qui voluptate corrupti.\",\n      \"org_name\": \"Voluptates omnis.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -769,10 +621,6 @@ func BuildWithdrawCompanyRequestPayload(lfxV2FormationServiceWithdrawCompanyRequ
 	var uid string
 	{
 		uid = lfxV2FormationServiceWithdrawCompanyRequestUID
-		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
-		if err != nil {
-			return nil, err
-		}
 	}
 	var version string
 	{
@@ -918,7 +766,7 @@ func BuildSetItemStatusPayload(lfxV2FormationServiceSetItemStatusBody string, lf
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceSetItemStatusBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"reason\": \"Ut iste explicabo.\",\n      \"status\": \"skipped\",\n      \"sub_items\": [\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         },\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         }\n      ]\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"reason\": \"Ducimus dolores.\",\n      \"status\": \"skipped\",\n      \"sub_items\": [\n         {\n            \"key\": \"Provident sint iusto.\",\n            \"status\": \"in_progress\"\n         },\n         {\n            \"key\": \"Provident sint iusto.\",\n            \"status\": \"in_progress\"\n         },\n         {\n            \"key\": \"Provident sint iusto.\",\n            \"status\": \"in_progress\"\n         }\n      ]\n   }'")
 		}
 		if body.Status != nil {
 			if !(*body.Status == "not_started" || *body.Status == "in_progress" || *body.Status == "blocked" || *body.Status == "done" || *body.Status == "skipped") {
@@ -998,7 +846,7 @@ func BuildAssignItemPayload(lfxV2FormationServiceAssignItemBody string, lfxV2For
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceAssignItemBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"assignee\": \"Odio qui nam autem non hic quaerat.\",\n      \"due_date\": \"2026-03-31\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"assignee\": \"Omnis dignissimos itaque aut facere.\",\n      \"due_date\": \"2026-03-31\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -1053,7 +901,7 @@ func BuildUpdateItemPayload(lfxV2FormationServiceUpdateItemBody string, lfxV2For
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateItemBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Quia nostrum.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Qui quidem.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -1108,7 +956,7 @@ func BuildCreateApplicationPayload(lfxV2FormationServiceCreateApplicationBody st
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateApplicationBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Cumque modi eos itaque et totam eum.\": \"Quis eos fuga dolorem laudantium ut reprehenderit.\",\n         \"Non hic.\": \"Est commodi labore omnis quia.\",\n         \"Veniam nihil ut atque dignissimos molestiae.\": \"Culpa autem labore molestias aperiam.\"\n      },\n      \"submitter_email\": \"celestino_pagac@kub.name\",\n      \"submitter_name\": \"Aliquam ex repellat consequatur.\",\n      \"submitter_username\": \"Nam id et ratione.\",\n      \"target_parent_uid\": \"Tempora qui.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Aut numquam vero voluptatem blanditiis vel in.\": \"Qui possimus.\"\n      },\n      \"submitter_email\": \"sherman_cronin@hirthe.net\",\n      \"submitter_name\": \"Possimus culpa autem dolores sequi rerum eos.\",\n      \"submitter_username\": \"Itaque a sit at eius.\",\n      \"target_parent_uid\": \"Sed mollitia sapiente quaerat magnam natus.\"\n   }'")
 		}
 		if body.Application == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("application", "body"))
@@ -1162,7 +1010,7 @@ func BuildReviseApplicationPayload(lfxV2FormationServiceReviseApplicationBody st
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceReviseApplicationBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Enim non et sunt.\": \"Et explicabo.\",\n         \"Quis tempore vitae.\": \"Totam deleniti quis.\",\n         \"Voluptas sequi et praesentium ut.\": \"Sapiente ut distinctio rerum praesentium.\"\n      }\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Quis possimus exercitationem et aut facilis.\": \"Eum totam voluptatem repellendus eos inventore.\"\n      }\n   }'")
 		}
 		if body.Application == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("application", "body"))
@@ -1466,7 +1314,7 @@ func BuildCreateTemplatePayload(lfxV2FormationServiceCreateTemplateBody string, 
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateTemplateBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Optio omnis vel ut ipsum.\",\n      \"match\": \"always\",\n      \"name\": \"Sequi inventore perspiciatis numquam quo est eos.\",\n      \"priority\": 9047307891452633837,\n      \"sections\": \"Recusandae et.\",\n      \"template_version\": 5187584751795281931\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Exercitationem aperiam dolor nemo.\",\n      \"match\": \"always\",\n      \"name\": \"Est non beatae.\",\n      \"priority\": 3287628519248710414,\n      \"sections\": \"Temporibus rerum qui laboriosam.\",\n      \"template_version\": 2367220094980036902\n   }'")
 		}
 		if body.Sections == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("sections", "body"))
@@ -1522,7 +1370,7 @@ func BuildUpdateTemplatePayload(lfxV2FormationServiceUpdateTemplateBody string, 
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateTemplateBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Commodi amet eos est.\",\n      \"match\": \"always\",\n      \"priority\": 4388350845800638819,\n      \"sections\": \"Est ut.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Sit fugit qui dolores accusamus quidem.\",\n      \"match\": \"always\",\n      \"priority\": 2157618736770080533,\n      \"sections\": \"Sed at asperiores.\"\n   }'")
 		}
 		if body.Priority != nil {
 			if *body.Priority < 0 {

@@ -181,7 +181,7 @@ type AcceptCompanyRequestPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The request's unique identifier.
+	// The request's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
 	IfMatch int64
@@ -313,20 +313,21 @@ type CreateCompanyPayload struct {
 	// The project the company is on.
 	ProjectUID string
 	// added (default) or annotated. requested is set only by accepting a request.
-	Origin string
-	// The company's name.
+	Origin *string
+	// The company's name. Required, at most 200 characters.
 	OrgName string
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string
 }
 
@@ -339,10 +340,14 @@ type CreateCompanyRequestPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	OrgName    string
-	AccountID  *string
-	OrgID      *string
-	Message    *string
+	// Required, at most 200 characters.
+	OrgName string
+	// At most 64 characters.
+	AccountID *string
+	// At most 64 characters.
+	OrgID *string
+	// At most 2000 characters.
+	Message *string
 }
 
 // CreateTemplatePayload is the payload type of the lfx_v2_formation_service
@@ -374,7 +379,7 @@ type DeclineCompanyRequestPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The request's unique identifier.
+	// The request's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
 	IfMatch int64
@@ -402,7 +407,7 @@ type DeleteCompanyPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The company's unique identifier.
+	// The company's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
 	IfMatch int64
@@ -484,19 +489,20 @@ type FormationCompany struct {
 	CreatedBy string
 	CreatedAt string
 	UpdatedAt string
-	// The company's name.
+	// The company's name. Required, at most 200 characters.
 	OrgName string
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string
 }
 
@@ -684,7 +690,7 @@ type GetCompanyPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The company's unique identifier.
+	// The company's unique identifier (a UUID).
 	UID string
 }
 
@@ -697,7 +703,7 @@ type GetCompanyQuotePayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The company's unique identifier.
+	// The company's unique identifier (a UUID).
 	UID string
 }
 
@@ -854,11 +860,13 @@ type PutCompanyQuotePayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The company's unique identifier.
+	// The company's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
-	IfMatch   int64
-	Status    string
+	IfMatch int64
+	// not_requested, requested, in_review or approved.
+	Status string
+	// At most 5000 characters.
 	QuoteText *string
 }
 
@@ -969,23 +977,24 @@ type UpdateCompanyPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The company's unique identifier.
+	// The company's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
 	IfMatch int64
-	// The company's name.
+	// The company's name. Required, at most 200 characters.
 	OrgName string
-	// Salesforce account id, when known.
+	// Salesforce account id, when known. At most 64 characters.
 	AccountID *string
-	// CDP organization id, when known.
+	// CDP organization id, when known. At most 64 characters.
 	OrgID *string
-	// Planned tier. Free text until the formation team settles the vocabulary.
+	// Planned tier, at most 100 characters. Free text until the formation team
+	// settles the vocabulary.
 	Tier *string
-	// The main contact's name.
+	// The main contact's name, at most 200 characters.
 	MainContactName *string
-	// The main contact's email address. PII.
+	// The main contact's email address, at most 254 characters. PII.
 	MainContactEmail *string
-	// Free-text notes.
+	// Free-text notes, at most 5000 characters.
 	Notes *string
 }
 
@@ -1055,7 +1064,7 @@ type WithdrawCompanyRequestPayload struct {
 	Version string
 	// The project the company is on.
 	ProjectUID string
-	// The request's unique identifier.
+	// The request's unique identifier (a UUID).
 	UID string
 	// Must equal the current revision.
 	IfMatch int64
