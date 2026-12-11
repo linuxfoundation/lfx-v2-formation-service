@@ -39,3 +39,25 @@ func TestApplicationFieldInvalidIsADeclaredReason(t *testing.T) {
 
 	require.NoError(t, err)
 }
+
+func TestCompanyRefusalsAreDeclaredReasons(t *testing.T) {
+	name, message := "forbidden", "only the requester may do this to their own request"
+	code, reason := "403", "not_request_owner"
+	require.NoError(t, httpclient.ValidateWithdrawCompanyRequestForbiddenResponseBody(
+		&httpclient.WithdrawCompanyRequestForbiddenResponseBody{
+			Name: &name, Code: &code, Message: &message, Reason: &reason,
+		}))
+
+	name, code, reason = "conflict", "409", "request_duplicate"
+	require.NoError(t, httpclient.ValidateCreateCompanyRequestConflictResponseBody(
+		&httpclient.CreateCompanyRequestConflictResponseBody{
+			Name: &name, Code: &code, Message: &message, Reason: &reason,
+		}))
+
+	// An undeclared reason must be refused, or the enum guards nothing.
+	reason = "made_up"
+	require.Error(t, httpclient.ValidateCreateCompanyRequestConflictResponseBody(
+		&httpclient.CreateCompanyRequestConflictResponseBody{
+			Name: &name, Code: &code, Message: &message, Reason: &reason,
+		}))
+}

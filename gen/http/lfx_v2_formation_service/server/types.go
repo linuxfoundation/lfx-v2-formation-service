@@ -9,10 +9,75 @@
 package server
 
 import (
+	"unicode/utf8"
+
 	lfxv2formationservice "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service"
 	lfxv2formationserviceviews "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service/views"
 	goa "goa.design/goa/v3/pkg"
 )
+
+// CreateCompanyRequestBody is the type of the "lfx_v2_formation_service"
+// service "create_company" endpoint HTTP request body.
+type CreateCompanyRequestBody struct {
+	// added (default) or annotated. requested is set only by accepting a request.
+	Origin *string `form:"origin,omitempty" json:"origin,omitempty" xml:"origin,omitempty"`
+	// The company's name.
+	OrgName *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// UpdateCompanyRequestBody is the type of the "lfx_v2_formation_service"
+// service "update_company" endpoint HTTP request body.
+type UpdateCompanyRequestBody struct {
+	// The company's name.
+	OrgName *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// PutCompanyQuoteRequestBody is the type of the "lfx_v2_formation_service"
+// service "put_company_quote" endpoint HTTP request body.
+type PutCompanyQuoteRequestBody struct {
+	Status    *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
+	QuoteText *string `form:"quote_text,omitempty" json:"quote_text,omitempty" xml:"quote_text,omitempty"`
+}
+
+// PutCompanySettingsRequestBody is the type of the "lfx_v2_formation_service"
+// service "put_company_settings" endpoint HTTP request body.
+type PutCompanySettingsRequestBody struct {
+	QuotesEnabled *bool `form:"quotes_enabled,omitempty" json:"quotes_enabled,omitempty" xml:"quotes_enabled,omitempty"`
+}
+
+// CreateCompanyRequestRequestBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// request body.
+type CreateCompanyRequestRequestBody struct {
+	OrgName   *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	OrgID     *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	Message   *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
 
 // SetItemStatusRequestBody is the type of the "lfx_v2_formation_service"
 // service "set_item_status" endpoint HTTP request body.
@@ -119,6 +184,74 @@ type UpdateTemplateRequestBody struct {
 	Sections any     `form:"sections,omitempty" json:"sections,omitempty" xml:"sections,omitempty"`
 	Author   *string `form:"author,omitempty" json:"author,omitempty" xml:"author,omitempty"`
 }
+
+// ListCompaniesResponseBody is the type of the "lfx_v2_formation_service"
+// service "list_companies" endpoint HTTP response body.
+type ListCompaniesResponseBody struct {
+	Companies []*FormationCompanyResponseBody `form:"companies" json:"companies" xml:"companies"`
+}
+
+// CreateCompanyResponseBody is the type of the "lfx_v2_formation_service"
+// service "create_company" endpoint HTTP response body.
+type CreateCompanyResponseBody FormationCompanyResponseBody
+
+// GetCompanyResponseBody is the type of the "lfx_v2_formation_service" service
+// "get_company" endpoint HTTP response body.
+type GetCompanyResponseBody FormationCompanyResponseBody
+
+// UpdateCompanyResponseBody is the type of the "lfx_v2_formation_service"
+// service "update_company" endpoint HTTP response body.
+type UpdateCompanyResponseBody FormationCompanyResponseBody
+
+// ListCompanyRequestsResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body.
+type ListCompanyRequestsResponseBody struct {
+	Requests []*FormationCompanyRequestResponseBody `form:"requests" json:"requests" xml:"requests"`
+}
+
+// AcceptCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body.
+type AcceptCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// DeclineCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body.
+type DeclineCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// GetCompanyQuoteResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company_quote" endpoint HTTP response body.
+type GetCompanyQuoteResponseBody FormationCompanyQuoteResponseBody
+
+// PutCompanyQuoteResponseBody is the type of the "lfx_v2_formation_service"
+// service "put_company_quote" endpoint HTTP response body.
+type PutCompanyQuoteResponseBody FormationCompanyQuoteResponseBody
+
+// GetCompanySettingsResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company_settings" endpoint HTTP response body.
+type GetCompanySettingsResponseBody FormationCompanySettingsResponseBody
+
+// PutCompanySettingsResponseBody is the type of the "lfx_v2_formation_service"
+// service "put_company_settings" endpoint HTTP response body.
+type PutCompanySettingsResponseBody FormationCompanySettingsResponseBody
+
+// CreateCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body.
+type CreateCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// ListMyCompanyRequestsResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body.
+type ListMyCompanyRequestsResponseBody struct {
+	Requests []*FormationCompanyRequestResponseBody `form:"requests" json:"requests" xml:"requests"`
+}
+
+// WithdrawCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body.
+type WithdrawCompanyRequestResponseBody FormationCompanyRequestResponseBody
 
 // GetFormationResponseBody is the type of the "lfx_v2_formation_service"
 // service "get_formation" endpoint HTTP response body.
@@ -303,6 +436,1279 @@ type ArchiveTemplateResponseBody struct {
 	CreatedAt   string  `form:"created_at" json:"created_at" xml:"created_at"`
 	UpdatedAt   string  `form:"updated_at" json:"updated_at" xml:"updated_at"`
 	PublishedAt *string `form:"published_at,omitempty" json:"published_at,omitempty" xml:"published_at,omitempty"`
+}
+
+// ListCompaniesBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "BadRequest" error.
+type ListCompaniesBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompaniesForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Forbidden" error.
+type ListCompaniesForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompaniesNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "NotFound" error.
+type ListCompaniesNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompaniesConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Conflict" error.
+type ListCompaniesConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompaniesVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type ListCompaniesVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompaniesUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Unauthorized" error.
+type ListCompaniesUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// CreateCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type CreateCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type CreateCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "NotFound" error.
+type CreateCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Conflict" error.
+type CreateCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type CreateCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type CreateCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// GetCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "BadRequest" error.
+type GetCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "Forbidden" error.
+type GetCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyNotFoundResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company" endpoint HTTP response body for the "NotFound" error.
+type GetCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyConflictResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company" endpoint HTTP response body for the "Conflict" error.
+type GetCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "VersionMismatch" error.
+type GetCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "Unauthorized" error.
+type GetCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// UpdateCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type UpdateCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// UpdateCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type UpdateCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// UpdateCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "NotFound" error.
+type UpdateCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// UpdateCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Conflict" error.
+type UpdateCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// UpdateCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type UpdateCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// UpdateCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type UpdateCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// DeleteCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type DeleteCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeleteCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type DeleteCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeleteCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "NotFound" error.
+type DeleteCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeleteCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Conflict" error.
+type DeleteCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeleteCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type DeleteCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeleteCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type DeleteCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// ListCompanyRequestsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "BadRequest" error.
+type ListCompanyRequestsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompanyRequestsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Forbidden" error.
+type ListCompanyRequestsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompanyRequestsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "NotFound" error.
+type ListCompanyRequestsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompanyRequestsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Conflict" error.
+type ListCompanyRequestsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompanyRequestsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type ListCompanyRequestsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListCompanyRequestsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Unauthorized" error.
+type ListCompanyRequestsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// AcceptCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type AcceptCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// AcceptCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type AcceptCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// AcceptCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type AcceptCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// AcceptCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type AcceptCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// AcceptCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type AcceptCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// AcceptCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type AcceptCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// DeclineCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type DeclineCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeclineCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type DeclineCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeclineCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type DeclineCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeclineCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type DeclineCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeclineCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type DeclineCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// DeclineCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type DeclineCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// GetCompanyQuoteBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "BadRequest" error.
+type GetCompanyQuoteBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyQuoteForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Forbidden" error.
+type GetCompanyQuoteForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyQuoteNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "NotFound" error.
+type GetCompanyQuoteNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyQuoteConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Conflict" error.
+type GetCompanyQuoteConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyQuoteVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type GetCompanyQuoteVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanyQuoteUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Unauthorized" error.
+type GetCompanyQuoteUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// PutCompanyQuoteBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "BadRequest" error.
+type PutCompanyQuoteBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanyQuoteForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Forbidden" error.
+type PutCompanyQuoteForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanyQuoteNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "NotFound" error.
+type PutCompanyQuoteNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanyQuoteConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Conflict" error.
+type PutCompanyQuoteConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanyQuoteVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type PutCompanyQuoteVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanyQuoteUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Unauthorized" error.
+type PutCompanyQuoteUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// GetCompanySettingsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "BadRequest" error.
+type GetCompanySettingsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanySettingsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Forbidden" error.
+type GetCompanySettingsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanySettingsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "NotFound" error.
+type GetCompanySettingsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanySettingsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Conflict" error.
+type GetCompanySettingsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanySettingsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type GetCompanySettingsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// GetCompanySettingsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Unauthorized" error.
+type GetCompanySettingsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// PutCompanySettingsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "BadRequest" error.
+type PutCompanySettingsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanySettingsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Forbidden" error.
+type PutCompanySettingsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanySettingsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "NotFound" error.
+type PutCompanySettingsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanySettingsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Conflict" error.
+type PutCompanySettingsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanySettingsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type PutCompanySettingsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// PutCompanySettingsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Unauthorized" error.
+type PutCompanySettingsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// CreateCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type CreateCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type CreateCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type CreateCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type CreateCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type CreateCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// CreateCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type CreateCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// ListMyCompanyRequestsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "BadRequest" error.
+type ListMyCompanyRequestsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListMyCompanyRequestsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Forbidden" error.
+type ListMyCompanyRequestsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListMyCompanyRequestsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "NotFound" error.
+type ListMyCompanyRequestsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListMyCompanyRequestsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Conflict" error.
+type ListMyCompanyRequestsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListMyCompanyRequestsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type ListMyCompanyRequestsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// ListMyCompanyRequestsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Unauthorized" error.
+type ListMyCompanyRequestsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
+}
+
+// WithdrawCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type WithdrawCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// WithdrawCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type WithdrawCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// WithdrawCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type WithdrawCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// WithdrawCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type WithdrawCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// WithdrawCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type WithdrawCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string `form:"name" json:"name" xml:"name"`
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Human-readable message
+	Message string `form:"message" json:"message" xml:"message"`
+	// Machine-readable; switch on this, not on status.
+	Reason string `form:"reason" json:"reason" xml:"reason"`
+}
+
+// WithdrawCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type WithdrawCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code string `form:"code" json:"code" xml:"code"`
+	// Error message
+	Message string `form:"message" json:"message" xml:"message"`
 }
 
 // GetFormationNotFoundResponseBody is the type of the
@@ -1011,6 +2417,81 @@ type ReadyzServiceUnavailableResponseBody struct {
 	Message string `form:"message" json:"message" xml:"message"`
 }
 
+// FormationCompanyResponseBody is used to define fields on response body types.
+type FormationCompanyResponseBody struct {
+	UID        string `form:"uid" json:"uid" xml:"uid"`
+	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
+	// How the row came to exist. Only added companies can be deleted.
+	Origin string `form:"origin" json:"origin" xml:"origin"`
+	// Echo as If-Match on every mutation.
+	Revision  int64  `form:"revision" json:"revision" xml:"revision"`
+	CreatedBy string `form:"created_by" json:"created_by" xml:"created_by"`
+	CreatedAt string `form:"created_at" json:"created_at" xml:"created_at"`
+	UpdatedAt string `form:"updated_at" json:"updated_at" xml:"updated_at"`
+	// The company's name.
+	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// FormationCompanyRequestResponseBody is used to define fields on response
+// body types.
+type FormationCompanyRequestResponseBody struct {
+	UID        string  `form:"uid" json:"uid" xml:"uid"`
+	ProjectUID string  `form:"project_uid" json:"project_uid" xml:"project_uid"`
+	OrgName    string  `form:"org_name" json:"org_name" xml:"org_name"`
+	AccountID  *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	OrgID      *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Username from the requester's token.
+	RequestedBy string  `form:"requested_by" json:"requested_by" xml:"requested_by"`
+	Message     *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	Status      string  `form:"status" json:"status" xml:"status"`
+	// Who accepted or declined. Present on team routes only; a withdrawal records
+	// the requester.
+	DecidedBy *string `form:"decided_by,omitempty" json:"decided_by,omitempty" xml:"decided_by,omitempty"`
+	DecidedAt *string `form:"decided_at,omitempty" json:"decided_at,omitempty" xml:"decided_at,omitempty"`
+	// The company this request was linked to on accept.
+	CompanyUID *string `form:"company_uid,omitempty" json:"company_uid,omitempty" xml:"company_uid,omitempty"`
+	// Echo as If-Match on every mutation.
+	Revision  int64  `form:"revision" json:"revision" xml:"revision"`
+	CreatedAt string `form:"created_at" json:"created_at" xml:"created_at"`
+	UpdatedAt string `form:"updated_at" json:"updated_at" xml:"updated_at"`
+}
+
+// FormationCompanyQuoteResponseBody is used to define fields on response body
+// types.
+type FormationCompanyQuoteResponseBody struct {
+	CompanyUID string  `form:"company_uid" json:"company_uid" xml:"company_uid"`
+	Status     string  `form:"status" json:"status" xml:"status"`
+	QuoteText  *string `form:"quote_text,omitempty" json:"quote_text,omitempty" xml:"quote_text,omitempty"`
+	ApprovedBy *string `form:"approved_by,omitempty" json:"approved_by,omitempty" xml:"approved_by,omitempty"`
+	ApprovedAt *string `form:"approved_at,omitempty" json:"approved_at,omitempty" xml:"approved_at,omitempty"`
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  int64   `form:"revision" json:"revision" xml:"revision"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+}
+
+// FormationCompanySettingsResponseBody is used to define fields on response
+// body types.
+type FormationCompanySettingsResponseBody struct {
+	ProjectUID string `form:"project_uid" json:"project_uid" xml:"project_uid"`
+	// Whether the quote workflow is on for this project. Defaults to true.
+	QuotesEnabled bool `form:"quotes_enabled" json:"quotes_enabled" xml:"quotes_enabled"`
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  int64   `form:"revision" json:"revision" xml:"revision"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+}
+
 // FormationSectionResponseBody is used to define fields on response body types.
 type FormationSectionResponseBody struct {
 	Key      string `form:"key" json:"key" xml:"key"`
@@ -1174,6 +2655,281 @@ type AdminTemplateResponse struct {
 type FormationSubItemUpdateRequestBody struct {
 	Key    *string `form:"key,omitempty" json:"key,omitempty" xml:"key,omitempty"`
 	Status *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
+}
+
+// NewListCompaniesResponseBody builds the HTTP response body from the result
+// of the "list_companies" endpoint of the "lfx_v2_formation_service" service.
+func NewListCompaniesResponseBody(res *lfxv2formationserviceviews.FormationCompanyListView) *ListCompaniesResponseBody {
+	body := &ListCompaniesResponseBody{}
+	if res.Companies != nil {
+		body.Companies = make([]*FormationCompanyResponseBody, len(res.Companies))
+		for i, val := range res.Companies {
+			if val == nil {
+				body.Companies[i] = nil
+				continue
+			}
+			body.Companies[i] = marshalLfxv2formationserviceviewsFormationCompanyViewToFormationCompanyResponseBody(val)
+		}
+	} else {
+		body.Companies = []*FormationCompanyResponseBody{}
+	}
+	return body
+}
+
+// NewCreateCompanyResponseBody builds the HTTP response body from the result
+// of the "create_company" endpoint of the "lfx_v2_formation_service" service.
+func NewCreateCompanyResponseBody(res *lfxv2formationserviceviews.FormationCompanyResultView) *CreateCompanyResponseBody {
+	body := &CreateCompanyResponseBody{
+		UID:              *res.Company.UID,
+		ProjectUID:       *res.Company.ProjectUID,
+		Origin:           *res.Company.Origin,
+		Revision:         *res.Company.Revision,
+		CreatedBy:        *res.Company.CreatedBy,
+		CreatedAt:        *res.Company.CreatedAt,
+		UpdatedAt:        *res.Company.UpdatedAt,
+		OrgName:          *res.Company.OrgName,
+		AccountID:        res.Company.AccountID,
+		OrgID:            res.Company.OrgID,
+		Tier:             res.Company.Tier,
+		MainContactName:  res.Company.MainContactName,
+		MainContactEmail: res.Company.MainContactEmail,
+		Notes:            res.Company.Notes,
+	}
+	return body
+}
+
+// NewGetCompanyResponseBody builds the HTTP response body from the result of
+// the "get_company" endpoint of the "lfx_v2_formation_service" service.
+func NewGetCompanyResponseBody(res *lfxv2formationserviceviews.FormationCompanyResultView) *GetCompanyResponseBody {
+	body := &GetCompanyResponseBody{
+		UID:              *res.Company.UID,
+		ProjectUID:       *res.Company.ProjectUID,
+		Origin:           *res.Company.Origin,
+		Revision:         *res.Company.Revision,
+		CreatedBy:        *res.Company.CreatedBy,
+		CreatedAt:        *res.Company.CreatedAt,
+		UpdatedAt:        *res.Company.UpdatedAt,
+		OrgName:          *res.Company.OrgName,
+		AccountID:        res.Company.AccountID,
+		OrgID:            res.Company.OrgID,
+		Tier:             res.Company.Tier,
+		MainContactName:  res.Company.MainContactName,
+		MainContactEmail: res.Company.MainContactEmail,
+		Notes:            res.Company.Notes,
+	}
+	return body
+}
+
+// NewUpdateCompanyResponseBody builds the HTTP response body from the result
+// of the "update_company" endpoint of the "lfx_v2_formation_service" service.
+func NewUpdateCompanyResponseBody(res *lfxv2formationserviceviews.FormationCompanyResultView) *UpdateCompanyResponseBody {
+	body := &UpdateCompanyResponseBody{
+		UID:              *res.Company.UID,
+		ProjectUID:       *res.Company.ProjectUID,
+		Origin:           *res.Company.Origin,
+		Revision:         *res.Company.Revision,
+		CreatedBy:        *res.Company.CreatedBy,
+		CreatedAt:        *res.Company.CreatedAt,
+		UpdatedAt:        *res.Company.UpdatedAt,
+		OrgName:          *res.Company.OrgName,
+		AccountID:        res.Company.AccountID,
+		OrgID:            res.Company.OrgID,
+		Tier:             res.Company.Tier,
+		MainContactName:  res.Company.MainContactName,
+		MainContactEmail: res.Company.MainContactEmail,
+		Notes:            res.Company.Notes,
+	}
+	return body
+}
+
+// NewListCompanyRequestsResponseBody builds the HTTP response body from the
+// result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestListView) *ListCompanyRequestsResponseBody {
+	body := &ListCompanyRequestsResponseBody{}
+	if res.Requests != nil {
+		body.Requests = make([]*FormationCompanyRequestResponseBody, len(res.Requests))
+		for i, val := range res.Requests {
+			if val == nil {
+				body.Requests[i] = nil
+				continue
+			}
+			body.Requests[i] = marshalLfxv2formationserviceviewsFormationCompanyRequestViewToFormationCompanyRequestResponseBody(val)
+		}
+	} else {
+		body.Requests = []*FormationCompanyRequestResponseBody{}
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestResponseBody builds the HTTP response body from the
+// result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestResultView) *AcceptCompanyRequestResponseBody {
+	body := &AcceptCompanyRequestResponseBody{
+		UID:         *res.Request.UID,
+		ProjectUID:  *res.Request.ProjectUID,
+		OrgName:     *res.Request.OrgName,
+		AccountID:   res.Request.AccountID,
+		OrgID:       res.Request.OrgID,
+		RequestedBy: *res.Request.RequestedBy,
+		Message:     res.Request.Message,
+		Status:      *res.Request.Status,
+		DecidedBy:   res.Request.DecidedBy,
+		DecidedAt:   res.Request.DecidedAt,
+		CompanyUID:  res.Request.CompanyUID,
+		Revision:    *res.Request.Revision,
+		CreatedAt:   *res.Request.CreatedAt,
+		UpdatedAt:   *res.Request.UpdatedAt,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestResponseBody builds the HTTP response body from the
+// result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestResultView) *DeclineCompanyRequestResponseBody {
+	body := &DeclineCompanyRequestResponseBody{
+		UID:         *res.Request.UID,
+		ProjectUID:  *res.Request.ProjectUID,
+		OrgName:     *res.Request.OrgName,
+		AccountID:   res.Request.AccountID,
+		OrgID:       res.Request.OrgID,
+		RequestedBy: *res.Request.RequestedBy,
+		Message:     res.Request.Message,
+		Status:      *res.Request.Status,
+		DecidedBy:   res.Request.DecidedBy,
+		DecidedAt:   res.Request.DecidedAt,
+		CompanyUID:  res.Request.CompanyUID,
+		Revision:    *res.Request.Revision,
+		CreatedAt:   *res.Request.CreatedAt,
+		UpdatedAt:   *res.Request.UpdatedAt,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteResponseBody builds the HTTP response body from the result
+// of the "get_company_quote" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyQuoteResponseBody(res *lfxv2formationserviceviews.FormationCompanyQuoteResultView) *GetCompanyQuoteResponseBody {
+	body := &GetCompanyQuoteResponseBody{
+		CompanyUID: *res.Quote.CompanyUID,
+		Status:     *res.Quote.Status,
+		QuoteText:  res.Quote.QuoteText,
+		ApprovedBy: res.Quote.ApprovedBy,
+		ApprovedAt: res.Quote.ApprovedAt,
+		Revision:   *res.Quote.Revision,
+		UpdatedAt:  res.Quote.UpdatedAt,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteResponseBody builds the HTTP response body from the result
+// of the "put_company_quote" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewPutCompanyQuoteResponseBody(res *lfxv2formationserviceviews.FormationCompanyQuoteResultView) *PutCompanyQuoteResponseBody {
+	body := &PutCompanyQuoteResponseBody{
+		CompanyUID: *res.Quote.CompanyUID,
+		Status:     *res.Quote.Status,
+		QuoteText:  res.Quote.QuoteText,
+		ApprovedBy: res.Quote.ApprovedBy,
+		ApprovedAt: res.Quote.ApprovedAt,
+		Revision:   *res.Quote.Revision,
+		UpdatedAt:  res.Quote.UpdatedAt,
+	}
+	return body
+}
+
+// NewGetCompanySettingsResponseBody builds the HTTP response body from the
+// result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsResponseBody(res *lfxv2formationserviceviews.FormationCompanySettingsResultView) *GetCompanySettingsResponseBody {
+	body := &GetCompanySettingsResponseBody{
+		ProjectUID:    *res.Settings.ProjectUID,
+		QuotesEnabled: *res.Settings.QuotesEnabled,
+		Revision:      *res.Settings.Revision,
+		UpdatedAt:     res.Settings.UpdatedAt,
+	}
+	return body
+}
+
+// NewPutCompanySettingsResponseBody builds the HTTP response body from the
+// result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsResponseBody(res *lfxv2formationserviceviews.FormationCompanySettingsResultView) *PutCompanySettingsResponseBody {
+	body := &PutCompanySettingsResponseBody{
+		ProjectUID:    *res.Settings.ProjectUID,
+		QuotesEnabled: *res.Settings.QuotesEnabled,
+		Revision:      *res.Settings.Revision,
+		UpdatedAt:     res.Settings.UpdatedAt,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestResponseBody builds the HTTP response body from the
+// result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestResultView) *CreateCompanyRequestResponseBody {
+	body := &CreateCompanyRequestResponseBody{
+		UID:         *res.Request.UID,
+		ProjectUID:  *res.Request.ProjectUID,
+		OrgName:     *res.Request.OrgName,
+		AccountID:   res.Request.AccountID,
+		OrgID:       res.Request.OrgID,
+		RequestedBy: *res.Request.RequestedBy,
+		Message:     res.Request.Message,
+		Status:      *res.Request.Status,
+		DecidedBy:   res.Request.DecidedBy,
+		DecidedAt:   res.Request.DecidedAt,
+		CompanyUID:  res.Request.CompanyUID,
+		Revision:    *res.Request.Revision,
+		CreatedAt:   *res.Request.CreatedAt,
+		UpdatedAt:   *res.Request.UpdatedAt,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsResponseBody builds the HTTP response body from the
+// result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestListView) *ListMyCompanyRequestsResponseBody {
+	body := &ListMyCompanyRequestsResponseBody{}
+	if res.Requests != nil {
+		body.Requests = make([]*FormationCompanyRequestResponseBody, len(res.Requests))
+		for i, val := range res.Requests {
+			if val == nil {
+				body.Requests[i] = nil
+				continue
+			}
+			body.Requests[i] = marshalLfxv2formationserviceviewsFormationCompanyRequestViewToFormationCompanyRequestResponseBody(val)
+		}
+	} else {
+		body.Requests = []*FormationCompanyRequestResponseBody{}
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestResponseBody builds the HTTP response body from the
+// result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestResponseBody(res *lfxv2formationserviceviews.FormationCompanyRequestResultView) *WithdrawCompanyRequestResponseBody {
+	body := &WithdrawCompanyRequestResponseBody{
+		UID:         *res.Request.UID,
+		ProjectUID:  *res.Request.ProjectUID,
+		OrgName:     *res.Request.OrgName,
+		AccountID:   res.Request.AccountID,
+		OrgID:       res.Request.OrgID,
+		RequestedBy: *res.Request.RequestedBy,
+		Message:     res.Request.Message,
+		Status:      *res.Request.Status,
+		DecidedBy:   res.Request.DecidedBy,
+		DecidedAt:   res.Request.DecidedAt,
+		CompanyUID:  res.Request.CompanyUID,
+		Revision:    *res.Request.Revision,
+		CreatedAt:   *res.Request.CreatedAt,
+		UpdatedAt:   *res.Request.UpdatedAt,
+	}
+	return body
 }
 
 // NewGetFormationResponseBody builds the HTTP response body from the result of
@@ -1637,6 +3393,1146 @@ func NewArchiveTemplateResponseBody(res *lfxv2formationserviceviews.AdminTemplat
 		CreatedAt:       *res.CreatedAt,
 		UpdatedAt:       *res.UpdatedAt,
 		PublishedAt:     res.PublishedAt,
+	}
+	return body
+}
+
+// NewListCompaniesBadRequestResponseBody builds the HTTP response body from
+// the result of the "list_companies" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompaniesBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *ListCompaniesBadRequestResponseBody {
+	body := &ListCompaniesBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompaniesForbiddenResponseBody builds the HTTP response body from the
+// result of the "list_companies" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewListCompaniesForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *ListCompaniesForbiddenResponseBody {
+	body := &ListCompaniesForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompaniesNotFoundResponseBody builds the HTTP response body from the
+// result of the "list_companies" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewListCompaniesNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *ListCompaniesNotFoundResponseBody {
+	body := &ListCompaniesNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompaniesConflictResponseBody builds the HTTP response body from the
+// result of the "list_companies" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewListCompaniesConflictResponseBody(res *lfxv2formationservice.CompanyError) *ListCompaniesConflictResponseBody {
+	body := &ListCompaniesConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompaniesVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "list_companies" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompaniesVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *ListCompaniesVersionMismatchResponseBody {
+	body := &ListCompaniesVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompaniesUnauthorizedResponseBody builds the HTTP response body from
+// the result of the "list_companies" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompaniesUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *ListCompaniesUnauthorizedResponseBody {
+	body := &ListCompaniesUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewCreateCompanyBadRequestResponseBody builds the HTTP response body from
+// the result of the "create_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyBadRequestResponseBody {
+	body := &CreateCompanyBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyForbiddenResponseBody builds the HTTP response body from the
+// result of the "create_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewCreateCompanyForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyForbiddenResponseBody {
+	body := &CreateCompanyForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyNotFoundResponseBody builds the HTTP response body from the
+// result of the "create_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewCreateCompanyNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyNotFoundResponseBody {
+	body := &CreateCompanyNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyConflictResponseBody builds the HTTP response body from the
+// result of the "create_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewCreateCompanyConflictResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyConflictResponseBody {
+	body := &CreateCompanyConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "create_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyVersionMismatchResponseBody {
+	body := &CreateCompanyVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyUnauthorizedResponseBody builds the HTTP response body from
+// the result of the "create_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *CreateCompanyUnauthorizedResponseBody {
+	body := &CreateCompanyUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewGetCompanyBadRequestResponseBody builds the HTTP response body from the
+// result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyBadRequestResponseBody {
+	body := &GetCompanyBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyForbiddenResponseBody builds the HTTP response body from the
+// result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyForbiddenResponseBody {
+	body := &GetCompanyForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyNotFoundResponseBody builds the HTTP response body from the
+// result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyNotFoundResponseBody {
+	body := &GetCompanyNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyConflictResponseBody builds the HTTP response body from the
+// result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyConflictResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyConflictResponseBody {
+	body := &GetCompanyConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyVersionMismatchResponseBody builds the HTTP response body from
+// the result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyVersionMismatchResponseBody {
+	body := &GetCompanyVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyUnauthorizedResponseBody builds the HTTP response body from the
+// result of the "get_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewGetCompanyUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *GetCompanyUnauthorizedResponseBody {
+	body := &GetCompanyUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewUpdateCompanyBadRequestResponseBody builds the HTTP response body from
+// the result of the "update_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewUpdateCompanyBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *UpdateCompanyBadRequestResponseBody {
+	body := &UpdateCompanyBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewUpdateCompanyForbiddenResponseBody builds the HTTP response body from the
+// result of the "update_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewUpdateCompanyForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *UpdateCompanyForbiddenResponseBody {
+	body := &UpdateCompanyForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewUpdateCompanyNotFoundResponseBody builds the HTTP response body from the
+// result of the "update_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewUpdateCompanyNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *UpdateCompanyNotFoundResponseBody {
+	body := &UpdateCompanyNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewUpdateCompanyConflictResponseBody builds the HTTP response body from the
+// result of the "update_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewUpdateCompanyConflictResponseBody(res *lfxv2formationservice.CompanyError) *UpdateCompanyConflictResponseBody {
+	body := &UpdateCompanyConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewUpdateCompanyVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "update_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewUpdateCompanyVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *UpdateCompanyVersionMismatchResponseBody {
+	body := &UpdateCompanyVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewUpdateCompanyUnauthorizedResponseBody builds the HTTP response body from
+// the result of the "update_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewUpdateCompanyUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *UpdateCompanyUnauthorizedResponseBody {
+	body := &UpdateCompanyUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewDeleteCompanyBadRequestResponseBody builds the HTTP response body from
+// the result of the "delete_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeleteCompanyBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *DeleteCompanyBadRequestResponseBody {
+	body := &DeleteCompanyBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeleteCompanyForbiddenResponseBody builds the HTTP response body from the
+// result of the "delete_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewDeleteCompanyForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *DeleteCompanyForbiddenResponseBody {
+	body := &DeleteCompanyForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeleteCompanyNotFoundResponseBody builds the HTTP response body from the
+// result of the "delete_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewDeleteCompanyNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *DeleteCompanyNotFoundResponseBody {
+	body := &DeleteCompanyNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeleteCompanyConflictResponseBody builds the HTTP response body from the
+// result of the "delete_company" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewDeleteCompanyConflictResponseBody(res *lfxv2formationservice.CompanyError) *DeleteCompanyConflictResponseBody {
+	body := &DeleteCompanyConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeleteCompanyVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "delete_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeleteCompanyVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *DeleteCompanyVersionMismatchResponseBody {
+	body := &DeleteCompanyVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeleteCompanyUnauthorizedResponseBody builds the HTTP response body from
+// the result of the "delete_company" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeleteCompanyUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *DeleteCompanyUnauthorizedResponseBody {
+	body := &DeleteCompanyUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewListCompanyRequestsBadRequestResponseBody builds the HTTP response body
+// from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *ListCompanyRequestsBadRequestResponseBody {
+	body := &ListCompanyRequestsBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompanyRequestsForbiddenResponseBody builds the HTTP response body
+// from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *ListCompanyRequestsForbiddenResponseBody {
+	body := &ListCompanyRequestsForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompanyRequestsNotFoundResponseBody builds the HTTP response body
+// from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *ListCompanyRequestsNotFoundResponseBody {
+	body := &ListCompanyRequestsNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompanyRequestsConflictResponseBody builds the HTTP response body
+// from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsConflictResponseBody(res *lfxv2formationservice.CompanyError) *ListCompanyRequestsConflictResponseBody {
+	body := &ListCompanyRequestsConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompanyRequestsVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *ListCompanyRequestsVersionMismatchResponseBody {
+	body := &ListCompanyRequestsVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListCompanyRequestsUnauthorizedResponseBody builds the HTTP response body
+// from the result of the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListCompanyRequestsUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *ListCompanyRequestsUnauthorizedResponseBody {
+	body := &ListCompanyRequestsUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestBadRequestResponseBody builds the HTTP response body
+// from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *AcceptCompanyRequestBadRequestResponseBody {
+	body := &AcceptCompanyRequestBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestForbiddenResponseBody builds the HTTP response body
+// from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *AcceptCompanyRequestForbiddenResponseBody {
+	body := &AcceptCompanyRequestForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestNotFoundResponseBody builds the HTTP response body
+// from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *AcceptCompanyRequestNotFoundResponseBody {
+	body := &AcceptCompanyRequestNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestConflictResponseBody builds the HTTP response body
+// from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestConflictResponseBody(res *lfxv2formationservice.CompanyError) *AcceptCompanyRequestConflictResponseBody {
+	body := &AcceptCompanyRequestConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *AcceptCompanyRequestVersionMismatchResponseBody {
+	body := &AcceptCompanyRequestVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewAcceptCompanyRequestUnauthorizedResponseBody builds the HTTP response
+// body from the result of the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewAcceptCompanyRequestUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *AcceptCompanyRequestUnauthorizedResponseBody {
+	body := &AcceptCompanyRequestUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestBadRequestResponseBody builds the HTTP response body
+// from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *DeclineCompanyRequestBadRequestResponseBody {
+	body := &DeclineCompanyRequestBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestForbiddenResponseBody builds the HTTP response body
+// from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *DeclineCompanyRequestForbiddenResponseBody {
+	body := &DeclineCompanyRequestForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestNotFoundResponseBody builds the HTTP response body
+// from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *DeclineCompanyRequestNotFoundResponseBody {
+	body := &DeclineCompanyRequestNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestConflictResponseBody builds the HTTP response body
+// from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestConflictResponseBody(res *lfxv2formationservice.CompanyError) *DeclineCompanyRequestConflictResponseBody {
+	body := &DeclineCompanyRequestConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *DeclineCompanyRequestVersionMismatchResponseBody {
+	body := &DeclineCompanyRequestVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewDeclineCompanyRequestUnauthorizedResponseBody builds the HTTP response
+// body from the result of the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewDeclineCompanyRequestUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *DeclineCompanyRequestUnauthorizedResponseBody {
+	body := &DeclineCompanyRequestUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteBadRequestResponseBody builds the HTTP response body from
+// the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyQuoteBadRequestResponseBody {
+	body := &GetCompanyQuoteBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteForbiddenResponseBody builds the HTTP response body from
+// the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyQuoteForbiddenResponseBody {
+	body := &GetCompanyQuoteForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteNotFoundResponseBody builds the HTTP response body from
+// the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyQuoteNotFoundResponseBody {
+	body := &GetCompanyQuoteNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteConflictResponseBody builds the HTTP response body from
+// the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteConflictResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyQuoteConflictResponseBody {
+	body := &GetCompanyQuoteConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanyQuoteVersionMismatchResponseBody {
+	body := &GetCompanyQuoteVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanyQuoteUnauthorizedResponseBody builds the HTTP response body
+// from the result of the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanyQuoteUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *GetCompanyQuoteUnauthorizedResponseBody {
+	body := &GetCompanyQuoteUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteBadRequestResponseBody builds the HTTP response body from
+// the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanyQuoteBadRequestResponseBody {
+	body := &PutCompanyQuoteBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteForbiddenResponseBody builds the HTTP response body from
+// the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanyQuoteForbiddenResponseBody {
+	body := &PutCompanyQuoteForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteNotFoundResponseBody builds the HTTP response body from
+// the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanyQuoteNotFoundResponseBody {
+	body := &PutCompanyQuoteNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteConflictResponseBody builds the HTTP response body from
+// the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteConflictResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanyQuoteConflictResponseBody {
+	body := &PutCompanyQuoteConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteVersionMismatchResponseBody builds the HTTP response body
+// from the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanyQuoteVersionMismatchResponseBody {
+	body := &PutCompanyQuoteVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteUnauthorizedResponseBody builds the HTTP response body
+// from the result of the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanyQuoteUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *PutCompanyQuoteUnauthorizedResponseBody {
+	body := &PutCompanyQuoteUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewGetCompanySettingsBadRequestResponseBody builds the HTTP response body
+// from the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanySettingsBadRequestResponseBody {
+	body := &GetCompanySettingsBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanySettingsForbiddenResponseBody builds the HTTP response body
+// from the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanySettingsForbiddenResponseBody {
+	body := &GetCompanySettingsForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanySettingsNotFoundResponseBody builds the HTTP response body from
+// the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanySettingsNotFoundResponseBody {
+	body := &GetCompanySettingsNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanySettingsConflictResponseBody builds the HTTP response body from
+// the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsConflictResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanySettingsConflictResponseBody {
+	body := &GetCompanySettingsConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanySettingsVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *GetCompanySettingsVersionMismatchResponseBody {
+	body := &GetCompanySettingsVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewGetCompanySettingsUnauthorizedResponseBody builds the HTTP response body
+// from the result of the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewGetCompanySettingsUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *GetCompanySettingsUnauthorizedResponseBody {
+	body := &GetCompanySettingsUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewPutCompanySettingsBadRequestResponseBody builds the HTTP response body
+// from the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanySettingsBadRequestResponseBody {
+	body := &PutCompanySettingsBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanySettingsForbiddenResponseBody builds the HTTP response body
+// from the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanySettingsForbiddenResponseBody {
+	body := &PutCompanySettingsForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanySettingsNotFoundResponseBody builds the HTTP response body from
+// the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanySettingsNotFoundResponseBody {
+	body := &PutCompanySettingsNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanySettingsConflictResponseBody builds the HTTP response body from
+// the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsConflictResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanySettingsConflictResponseBody {
+	body := &PutCompanySettingsConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanySettingsVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *PutCompanySettingsVersionMismatchResponseBody {
+	body := &PutCompanySettingsVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewPutCompanySettingsUnauthorizedResponseBody builds the HTTP response body
+// from the result of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *PutCompanySettingsUnauthorizedResponseBody {
+	body := &PutCompanySettingsUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestBadRequestResponseBody builds the HTTP response body
+// from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyRequestBadRequestResponseBody {
+	body := &CreateCompanyRequestBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestForbiddenResponseBody builds the HTTP response body
+// from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyRequestForbiddenResponseBody {
+	body := &CreateCompanyRequestForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestNotFoundResponseBody builds the HTTP response body
+// from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyRequestNotFoundResponseBody {
+	body := &CreateCompanyRequestNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestConflictResponseBody builds the HTTP response body
+// from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestConflictResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyRequestConflictResponseBody {
+	body := &CreateCompanyRequestConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *CreateCompanyRequestVersionMismatchResponseBody {
+	body := &CreateCompanyRequestVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestUnauthorizedResponseBody builds the HTTP response
+// body from the result of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *CreateCompanyRequestUnauthorizedResponseBody {
+	body := &CreateCompanyRequestUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsBadRequestResponseBody builds the HTTP response body
+// from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *ListMyCompanyRequestsBadRequestResponseBody {
+	body := &ListMyCompanyRequestsBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsForbiddenResponseBody builds the HTTP response body
+// from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *ListMyCompanyRequestsForbiddenResponseBody {
+	body := &ListMyCompanyRequestsForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsNotFoundResponseBody builds the HTTP response body
+// from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *ListMyCompanyRequestsNotFoundResponseBody {
+	body := &ListMyCompanyRequestsNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsConflictResponseBody builds the HTTP response body
+// from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsConflictResponseBody(res *lfxv2formationservice.CompanyError) *ListMyCompanyRequestsConflictResponseBody {
+	body := &ListMyCompanyRequestsConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsVersionMismatchResponseBody builds the HTTP response
+// body from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *ListMyCompanyRequestsVersionMismatchResponseBody {
+	body := &ListMyCompanyRequestsVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewListMyCompanyRequestsUnauthorizedResponseBody builds the HTTP response
+// body from the result of the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewListMyCompanyRequestsUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *ListMyCompanyRequestsUnauthorizedResponseBody {
+	body := &ListMyCompanyRequestsUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestBadRequestResponseBody builds the HTTP response
+// body from the result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestBadRequestResponseBody(res *lfxv2formationservice.CompanyError) *WithdrawCompanyRequestBadRequestResponseBody {
+	body := &WithdrawCompanyRequestBadRequestResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestForbiddenResponseBody builds the HTTP response body
+// from the result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestForbiddenResponseBody(res *lfxv2formationservice.CompanyError) *WithdrawCompanyRequestForbiddenResponseBody {
+	body := &WithdrawCompanyRequestForbiddenResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestNotFoundResponseBody builds the HTTP response body
+// from the result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestNotFoundResponseBody(res *lfxv2formationservice.CompanyError) *WithdrawCompanyRequestNotFoundResponseBody {
+	body := &WithdrawCompanyRequestNotFoundResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestConflictResponseBody builds the HTTP response body
+// from the result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestConflictResponseBody(res *lfxv2formationservice.CompanyError) *WithdrawCompanyRequestConflictResponseBody {
+	body := &WithdrawCompanyRequestConflictResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestVersionMismatchResponseBody builds the HTTP
+// response body from the result of the "withdraw_company_request" endpoint of
+// the "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestVersionMismatchResponseBody(res *lfxv2formationservice.CompanyError) *WithdrawCompanyRequestVersionMismatchResponseBody {
+	body := &WithdrawCompanyRequestVersionMismatchResponseBody{
+		Name:    res.Name,
+		Code:    res.Code,
+		Message: res.Message,
+		Reason:  res.Reason,
+	}
+	return body
+}
+
+// NewWithdrawCompanyRequestUnauthorizedResponseBody builds the HTTP response
+// body from the result of the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewWithdrawCompanyRequestUnauthorizedResponseBody(res *lfxv2formationservice.UnauthorizedError) *WithdrawCompanyRequestUnauthorizedResponseBody {
+	body := &WithdrawCompanyRequestUnauthorizedResponseBody{
+		Code:    res.Code,
+		Message: res.Message,
 	}
 	return body
 }
@@ -2303,6 +5199,218 @@ func NewReadyzServiceUnavailableResponseBody(res *lfxv2formationservice.ServiceU
 	return body
 }
 
+// NewListCompaniesPayload builds a lfx_v2_formation_service service
+// list_companies endpoint payload.
+func NewListCompaniesPayload(projectUID string, version string, bearerToken *string) *lfxv2formationservice.ListCompaniesPayload {
+	v := &lfxv2formationservice.ListCompaniesPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewCreateCompanyPayload builds a lfx_v2_formation_service service
+// create_company endpoint payload.
+func NewCreateCompanyPayload(body *CreateCompanyRequestBody, projectUID string, version string, bearerToken *string) *lfxv2formationservice.CreateCompanyPayload {
+	v := &lfxv2formationservice.CreateCompanyPayload{
+		OrgName:          *body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	if body.Origin != nil {
+		v.Origin = *body.Origin
+	}
+	if body.Origin == nil {
+		v.Origin = "added"
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewGetCompanyPayload builds a lfx_v2_formation_service service get_company
+// endpoint payload.
+func NewGetCompanyPayload(projectUID string, uid string, version string, bearerToken *string) *lfxv2formationservice.GetCompanyPayload {
+	v := &lfxv2formationservice.GetCompanyPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewUpdateCompanyPayload builds a lfx_v2_formation_service service
+// update_company endpoint payload.
+func NewUpdateCompanyPayload(body *UpdateCompanyRequestBody, projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.UpdateCompanyPayload {
+	v := &lfxv2formationservice.UpdateCompanyPayload{
+		OrgName:          *body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewDeleteCompanyPayload builds a lfx_v2_formation_service service
+// delete_company endpoint payload.
+func NewDeleteCompanyPayload(projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.DeleteCompanyPayload {
+	v := &lfxv2formationservice.DeleteCompanyPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewListCompanyRequestsPayload builds a lfx_v2_formation_service service
+// list_company_requests endpoint payload.
+func NewListCompanyRequestsPayload(projectUID string, version string, bearerToken *string) *lfxv2formationservice.ListCompanyRequestsPayload {
+	v := &lfxv2formationservice.ListCompanyRequestsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewAcceptCompanyRequestPayload builds a lfx_v2_formation_service service
+// accept_company_request endpoint payload.
+func NewAcceptCompanyRequestPayload(projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.AcceptCompanyRequestPayload {
+	v := &lfxv2formationservice.AcceptCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewDeclineCompanyRequestPayload builds a lfx_v2_formation_service service
+// decline_company_request endpoint payload.
+func NewDeclineCompanyRequestPayload(projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.DeclineCompanyRequestPayload {
+	v := &lfxv2formationservice.DeclineCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewGetCompanyQuotePayload builds a lfx_v2_formation_service service
+// get_company_quote endpoint payload.
+func NewGetCompanyQuotePayload(projectUID string, uid string, version string, bearerToken *string) *lfxv2formationservice.GetCompanyQuotePayload {
+	v := &lfxv2formationservice.GetCompanyQuotePayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewPutCompanyQuotePayload builds a lfx_v2_formation_service service
+// put_company_quote endpoint payload.
+func NewPutCompanyQuotePayload(body *PutCompanyQuoteRequestBody, projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.PutCompanyQuotePayload {
+	v := &lfxv2formationservice.PutCompanyQuotePayload{
+		Status:    *body.Status,
+		QuoteText: body.QuoteText,
+	}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewGetCompanySettingsPayload builds a lfx_v2_formation_service service
+// get_company_settings endpoint payload.
+func NewGetCompanySettingsPayload(projectUID string, version string, bearerToken *string) *lfxv2formationservice.GetCompanySettingsPayload {
+	v := &lfxv2formationservice.GetCompanySettingsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewPutCompanySettingsPayload builds a lfx_v2_formation_service service
+// put_company_settings endpoint payload.
+func NewPutCompanySettingsPayload(body *PutCompanySettingsRequestBody, projectUID string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.PutCompanySettingsPayload {
+	v := &lfxv2formationservice.PutCompanySettingsPayload{
+		QuotesEnabled: *body.QuotesEnabled,
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
+// NewCreateCompanyRequestPayload builds a lfx_v2_formation_service service
+// create_company_request endpoint payload.
+func NewCreateCompanyRequestPayload(body *CreateCompanyRequestRequestBody, projectUID string, version string, bearerToken *string) *lfxv2formationservice.CreateCompanyRequestPayload {
+	v := &lfxv2formationservice.CreateCompanyRequestPayload{
+		OrgName:   *body.OrgName,
+		AccountID: body.AccountID,
+		OrgID:     body.OrgID,
+		Message:   body.Message,
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewListMyCompanyRequestsPayload builds a lfx_v2_formation_service service
+// list_my_company_requests endpoint payload.
+func NewListMyCompanyRequestsPayload(projectUID string, version string, bearerToken *string) *lfxv2formationservice.ListMyCompanyRequestsPayload {
+	v := &lfxv2formationservice.ListMyCompanyRequestsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v
+}
+
+// NewWithdrawCompanyRequestPayload builds a lfx_v2_formation_service service
+// withdraw_company_request endpoint payload.
+func NewWithdrawCompanyRequestPayload(projectUID string, uid string, version string, bearerToken *string, ifMatch int64) *lfxv2formationservice.WithdrawCompanyRequestPayload {
+	v := &lfxv2formationservice.WithdrawCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v
+}
+
 // NewGetFormationPayload builds a lfx_v2_formation_service service
 // get_formation endpoint payload.
 func NewGetFormationPayload(projectUID string, version string, bearerToken *string) *lfxv2formationservice.GetFormationPayload {
@@ -2547,6 +5655,162 @@ func NewArchiveTemplatePayload(uid string, version string, bearerToken *string) 
 	v.BearerToken = bearerToken
 
 	return v
+}
+
+// ValidateCreateCompanyRequestBody runs the validations defined on
+// create_company_request_body
+func ValidateCreateCompanyRequestBody(body *CreateCompanyRequestBody) (err error) {
+	if body.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "body"))
+	}
+	if body.Origin != nil {
+		if !(*body.Origin == "added" || *body.Origin == "annotated") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.origin", *body.Origin, []any{"added", "annotated"}))
+		}
+	}
+	if body.OrgName != nil {
+		if utf8.RuneCountInString(*body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", *body.OrgName, utf8.RuneCountInString(*body.OrgName), 200, false))
+		}
+	}
+	if body.AccountID != nil {
+		if utf8.RuneCountInString(*body.AccountID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+		}
+	}
+	if body.OrgID != nil {
+		if utf8.RuneCountInString(*body.OrgID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+		}
+	}
+	if body.Tier != nil {
+		if utf8.RuneCountInString(*body.Tier) > 100 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
+		}
+	}
+	if body.MainContactName != nil {
+		if utf8.RuneCountInString(*body.MainContactName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
+		}
+	}
+	if body.MainContactEmail != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
+	}
+	if body.MainContactEmail != nil {
+		if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
+		}
+	}
+	if body.Notes != nil {
+		if utf8.RuneCountInString(*body.Notes) > 5000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyRequestBody runs the validations defined on
+// update_company_request_body
+func ValidateUpdateCompanyRequestBody(body *UpdateCompanyRequestBody) (err error) {
+	if body.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "body"))
+	}
+	if body.OrgName != nil {
+		if utf8.RuneCountInString(*body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", *body.OrgName, utf8.RuneCountInString(*body.OrgName), 200, false))
+		}
+	}
+	if body.AccountID != nil {
+		if utf8.RuneCountInString(*body.AccountID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+		}
+	}
+	if body.OrgID != nil {
+		if utf8.RuneCountInString(*body.OrgID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+		}
+	}
+	if body.Tier != nil {
+		if utf8.RuneCountInString(*body.Tier) > 100 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
+		}
+	}
+	if body.MainContactName != nil {
+		if utf8.RuneCountInString(*body.MainContactName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
+		}
+	}
+	if body.MainContactEmail != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
+	}
+	if body.MainContactEmail != nil {
+		if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
+		}
+	}
+	if body.Notes != nil {
+		if utf8.RuneCountInString(*body.Notes) > 5000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteRequestBody runs the validations defined on
+// put_company_quote_request_body
+func ValidatePutCompanyQuoteRequestBody(body *PutCompanyQuoteRequestBody) (err error) {
+	if body.Status == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("status", "body"))
+	}
+	if body.Status != nil {
+		if !(*body.Status == "not_requested" || *body.Status == "requested" || *body.Status == "in_review" || *body.Status == "approved") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.status", *body.Status, []any{"not_requested", "requested", "in_review", "approved"}))
+		}
+	}
+	if body.QuoteText != nil {
+		if utf8.RuneCountInString(*body.QuoteText) > 5000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.quote_text", *body.QuoteText, utf8.RuneCountInString(*body.QuoteText), 5000, false))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsRequestBody runs the validations defined on
+// put_company_settings_request_body
+func ValidatePutCompanySettingsRequestBody(body *PutCompanySettingsRequestBody) (err error) {
+	if body.QuotesEnabled == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("quotes_enabled", "body"))
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestRequestBody runs the validations defined on
+// create_company_request_request_body
+func ValidateCreateCompanyRequestRequestBody(body *CreateCompanyRequestRequestBody) (err error) {
+	if body.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "body"))
+	}
+	if body.OrgName != nil {
+		if utf8.RuneCountInString(*body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", *body.OrgName, utf8.RuneCountInString(*body.OrgName), 200, false))
+		}
+	}
+	if body.AccountID != nil {
+		if utf8.RuneCountInString(*body.AccountID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+		}
+	}
+	if body.OrgID != nil {
+		if utf8.RuneCountInString(*body.OrgID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+		}
+	}
+	if body.Message != nil {
+		if utf8.RuneCountInString(*body.Message) > 2000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.message", *body.Message, utf8.RuneCountInString(*body.Message), 2000, false))
+		}
+	}
+	return
 }
 
 // ValidateSetItemStatusRequestBody runs the validations defined on

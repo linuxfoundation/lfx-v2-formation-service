@@ -18,6 +18,66 @@ import (
 
 // Client lists the lfx_v2_formation_service service endpoint HTTP clients.
 type Client struct {
+	// ListCompanies Doer is the HTTP client used to make requests to the
+	// list_companies endpoint.
+	ListCompaniesDoer goahttp.Doer
+
+	// CreateCompany Doer is the HTTP client used to make requests to the
+	// create_company endpoint.
+	CreateCompanyDoer goahttp.Doer
+
+	// GetCompany Doer is the HTTP client used to make requests to the get_company
+	// endpoint.
+	GetCompanyDoer goahttp.Doer
+
+	// UpdateCompany Doer is the HTTP client used to make requests to the
+	// update_company endpoint.
+	UpdateCompanyDoer goahttp.Doer
+
+	// DeleteCompany Doer is the HTTP client used to make requests to the
+	// delete_company endpoint.
+	DeleteCompanyDoer goahttp.Doer
+
+	// ListCompanyRequests Doer is the HTTP client used to make requests to the
+	// list_company_requests endpoint.
+	ListCompanyRequestsDoer goahttp.Doer
+
+	// AcceptCompanyRequest Doer is the HTTP client used to make requests to the
+	// accept_company_request endpoint.
+	AcceptCompanyRequestDoer goahttp.Doer
+
+	// DeclineCompanyRequest Doer is the HTTP client used to make requests to the
+	// decline_company_request endpoint.
+	DeclineCompanyRequestDoer goahttp.Doer
+
+	// GetCompanyQuote Doer is the HTTP client used to make requests to the
+	// get_company_quote endpoint.
+	GetCompanyQuoteDoer goahttp.Doer
+
+	// PutCompanyQuote Doer is the HTTP client used to make requests to the
+	// put_company_quote endpoint.
+	PutCompanyQuoteDoer goahttp.Doer
+
+	// GetCompanySettings Doer is the HTTP client used to make requests to the
+	// get_company_settings endpoint.
+	GetCompanySettingsDoer goahttp.Doer
+
+	// PutCompanySettings Doer is the HTTP client used to make requests to the
+	// put_company_settings endpoint.
+	PutCompanySettingsDoer goahttp.Doer
+
+	// CreateCompanyRequest Doer is the HTTP client used to make requests to the
+	// create_company_request endpoint.
+	CreateCompanyRequestDoer goahttp.Doer
+
+	// ListMyCompanyRequests Doer is the HTTP client used to make requests to the
+	// list_my_company_requests endpoint.
+	ListMyCompanyRequestsDoer goahttp.Doer
+
+	// WithdrawCompanyRequest Doer is the HTTP client used to make requests to the
+	// withdraw_company_request endpoint.
+	WithdrawCompanyRequestDoer goahttp.Doer
+
 	// GetFormation Doer is the HTTP client used to make requests to the
 	// get_formation endpoint.
 	GetFormationDoer goahttp.Doer
@@ -113,30 +173,405 @@ func NewClient(
 	restoreBody bool,
 ) *Client {
 	return &Client{
-		GetFormationDoer:         doer,
-		GetFormationActivityDoer: doer,
-		SetItemStatusDoer:        doer,
-		AssignItemDoer:           doer,
-		UpdateItemDoer:           doer,
-		CreateApplicationDoer:    doer,
-		ReviseApplicationDoer:    doer,
-		WithdrawApplicationDoer:  doer,
-		AcceptApplicationDoer:    doer,
-		DenyApplicationDoer:      doer,
-		DeleteApplicationDoer:    doer,
-		ListTemplatesDoer:        doer,
-		GetTemplateDoer:          doer,
-		CreateTemplateDoer:       doer,
-		UpdateTemplateDoer:       doer,
-		PublishTemplateDoer:      doer,
-		ArchiveTemplateDoer:      doer,
-		LivezDoer:                doer,
-		ReadyzDoer:               doer,
-		RestoreResponseBody:      restoreBody,
-		scheme:                   scheme,
-		host:                     host,
-		decoder:                  dec,
-		encoder:                  enc,
+		ListCompaniesDoer:          doer,
+		CreateCompanyDoer:          doer,
+		GetCompanyDoer:             doer,
+		UpdateCompanyDoer:          doer,
+		DeleteCompanyDoer:          doer,
+		ListCompanyRequestsDoer:    doer,
+		AcceptCompanyRequestDoer:   doer,
+		DeclineCompanyRequestDoer:  doer,
+		GetCompanyQuoteDoer:        doer,
+		PutCompanyQuoteDoer:        doer,
+		GetCompanySettingsDoer:     doer,
+		PutCompanySettingsDoer:     doer,
+		CreateCompanyRequestDoer:   doer,
+		ListMyCompanyRequestsDoer:  doer,
+		WithdrawCompanyRequestDoer: doer,
+		GetFormationDoer:           doer,
+		GetFormationActivityDoer:   doer,
+		SetItemStatusDoer:          doer,
+		AssignItemDoer:             doer,
+		UpdateItemDoer:             doer,
+		CreateApplicationDoer:      doer,
+		ReviseApplicationDoer:      doer,
+		WithdrawApplicationDoer:    doer,
+		AcceptApplicationDoer:      doer,
+		DenyApplicationDoer:        doer,
+		DeleteApplicationDoer:      doer,
+		ListTemplatesDoer:          doer,
+		GetTemplateDoer:            doer,
+		CreateTemplateDoer:         doer,
+		UpdateTemplateDoer:         doer,
+		PublishTemplateDoer:        doer,
+		ArchiveTemplateDoer:        doer,
+		LivezDoer:                  doer,
+		ReadyzDoer:                 doer,
+		RestoreResponseBody:        restoreBody,
+		scheme:                     scheme,
+		host:                       host,
+		decoder:                    dec,
+		encoder:                    enc,
+	}
+}
+
+// ListCompanies returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service list_companies server.
+func (c *Client) ListCompanies() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListCompaniesRequest(c.encoder)
+		decodeResponse = DecodeListCompaniesResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListCompaniesRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListCompaniesDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "list_companies", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// CreateCompany returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service create_company server.
+func (c *Client) CreateCompany() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeCreateCompanyRequest(c.encoder)
+		decodeResponse = DecodeCreateCompanyResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildCreateCompanyRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.CreateCompanyDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "create_company", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// GetCompany returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service get_company server.
+func (c *Client) GetCompany() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeGetCompanyRequest(c.encoder)
+		decodeResponse = DecodeGetCompanyResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildGetCompanyRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.GetCompanyDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "get_company", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateCompany returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service update_company server.
+func (c *Client) UpdateCompany() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateCompanyRequest(c.encoder)
+		decodeResponse = DecodeUpdateCompanyResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateCompanyRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateCompanyDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "update_company", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// DeleteCompany returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service delete_company server.
+func (c *Client) DeleteCompany() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeDeleteCompanyRequest(c.encoder)
+		decodeResponse = DecodeDeleteCompanyResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildDeleteCompanyRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.DeleteCompanyDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "delete_company", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ListCompanyRequests returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service list_company_requests server.
+func (c *Client) ListCompanyRequests() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListCompanyRequestsRequest(c.encoder)
+		decodeResponse = DecodeListCompanyRequestsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListCompanyRequestsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListCompanyRequestsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "list_company_requests", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// AcceptCompanyRequest returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service accept_company_request server.
+func (c *Client) AcceptCompanyRequest() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeAcceptCompanyRequestRequest(c.encoder)
+		decodeResponse = DecodeAcceptCompanyRequestResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildAcceptCompanyRequestRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.AcceptCompanyRequestDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "accept_company_request", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// DeclineCompanyRequest returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service decline_company_request server.
+func (c *Client) DeclineCompanyRequest() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeDeclineCompanyRequestRequest(c.encoder)
+		decodeResponse = DecodeDeclineCompanyRequestResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildDeclineCompanyRequestRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.DeclineCompanyRequestDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "decline_company_request", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// GetCompanyQuote returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service get_company_quote server.
+func (c *Client) GetCompanyQuote() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeGetCompanyQuoteRequest(c.encoder)
+		decodeResponse = DecodeGetCompanyQuoteResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildGetCompanyQuoteRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.GetCompanyQuoteDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "get_company_quote", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// PutCompanyQuote returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service put_company_quote server.
+func (c *Client) PutCompanyQuote() goa.Endpoint {
+	var (
+		encodeRequest  = EncodePutCompanyQuoteRequest(c.encoder)
+		decodeResponse = DecodePutCompanyQuoteResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildPutCompanyQuoteRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.PutCompanyQuoteDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "put_company_quote", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// GetCompanySettings returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service get_company_settings server.
+func (c *Client) GetCompanySettings() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeGetCompanySettingsRequest(c.encoder)
+		decodeResponse = DecodeGetCompanySettingsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildGetCompanySettingsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.GetCompanySettingsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "get_company_settings", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// PutCompanySettings returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service put_company_settings server.
+func (c *Client) PutCompanySettings() goa.Endpoint {
+	var (
+		encodeRequest  = EncodePutCompanySettingsRequest(c.encoder)
+		decodeResponse = DecodePutCompanySettingsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildPutCompanySettingsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.PutCompanySettingsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "put_company_settings", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// CreateCompanyRequest returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service create_company_request server.
+func (c *Client) CreateCompanyRequest() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeCreateCompanyRequestRequest(c.encoder)
+		decodeResponse = DecodeCreateCompanyRequestResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildCreateCompanyRequestRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.CreateCompanyRequestDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "create_company_request", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ListMyCompanyRequests returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service list_my_company_requests server.
+func (c *Client) ListMyCompanyRequests() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListMyCompanyRequestsRequest(c.encoder)
+		decodeResponse = DecodeListMyCompanyRequestsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListMyCompanyRequestsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListMyCompanyRequestsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "list_my_company_requests", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// WithdrawCompanyRequest returns an endpoint that makes HTTP requests to the
+// lfx_v2_formation_service service withdraw_company_request server.
+func (c *Client) WithdrawCompanyRequest() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeWithdrawCompanyRequestRequest(c.encoder)
+		decodeResponse = DecodeWithdrawCompanyRequestResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildWithdrawCompanyRequestRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.WithdrawCompanyRequestDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("lfx_v2_formation_service", "withdraw_company_request", err)
+		}
+		return decodeResponse(resp)
 	}
 }
 

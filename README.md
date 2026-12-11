@@ -112,7 +112,7 @@ of a value that could be logged whole.
 | `PGSSLMODE` | `require` | TLS is mandatory; set `disable` for a local container without TLS |
 | `RECONCILE_INTERVAL` | `24h` | period of the reconcile sweep; any `time.ParseDuration` value |
 | `NATS_URL` | `nats://nats:4222` | one connection serves project lookups, the listener, projections, and access grants |
-| `APPLICATION_FORMATION_TEAM` | `formation` | OpenFGA team allowed to review project applications |
+| `APPLICATION_FORMATION_TEAM` | `formation` | OpenFGA team allowed to review project applications. The chart sets it from `app.formationTeamName`, the team the gateway checks on the company routes |
 
 Without NATS the service still serves requests and still creates checklists
 through the CLI, but it cannot list forming projects, cannot receive project

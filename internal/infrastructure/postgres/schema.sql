@@ -5,9 +5,11 @@
 -- lock, so it must stay re-runnable: every statement is CREATE ... IF NOT
 -- EXISTS and the file is applied twice by a test.
 --
--- Four tables. There is deliberately no foreign key to any project table:
--- projects are owned by another service, so project_uid is an opaque
--- reference here.
+-- Ten tables: the checklist set (templates, formations, items, activity), the
+-- application set (applications and their deletion markers), and the company
+-- set at the end of this file (companies, requests, quotes, settings). There is
+-- deliberately no foreign key to any project table: projects are owned by
+-- another service, so project_uid is an opaque reference here.
 
 -- Formation checklist templates. Selection is by priority (lower wins) among
 -- published rows, with the first matching rule taking the checklist. Archived
@@ -256,3 +258,99 @@ UPDATE formation_items
  WHERE item_key       = 'repositories_github_owner'
    AND status_source  = 'platform'
    AND formation_uid IN (SELECT uid FROM formations WHERE lifecycle = 'live');
+
+-- Formation companies: the project is the deal, and a company is a prospect on
+-- it. Everything the formation team sees per company that another service
+-- already holds (committee, meetings, mailing list, membership) is derived by
+-- the reader and has no column here. These four tables hold only what nothing
+-- else does. project_uid is opaque, as everywhere in this file.
+--
+-- Contact emails are PII. They are returned by team-only routes and never
+-- logged.
+
+-- A company on a project. origin says how the row came to exist:
+--   added     the formation team added it by hand (the only origin that may be
+--             deleted),
+--   requested a member's request was accepted,
+--   annotated a company found automatically that the team added a note, tier
+--             or contact to.
+CREATE TABLE IF NOT EXISTS formation_companies (
+    uid                 UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    project_uid         TEXT        NOT NULL,
+    account_id          TEXT,                                 -- Salesforce account id, when known
+    org_id              TEXT,                                 -- CDP organization id, when known
+    org_name            TEXT        NOT NULL,
+    origin              TEXT        NOT NULL CHECK (origin IN ('added', 'requested', 'annotated')),
+    tier                TEXT,
+    main_contact_name   TEXT,
+    main_contact_email  TEXT,                                 -- PII
+    notes               TEXT,
+    revision            BIGINT      NOT NULL DEFAULT 1,
+    created_by          TEXT        NOT NULL,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS formation_companies_project_idx ON formation_companies (project_uid);
+
+-- One row per company per project, matched by account id when there is one and
+-- always by normalised name. The name index is an expression index, which an
+-- inline UNIQUE constraint cannot express.
+CREATE UNIQUE INDEX IF NOT EXISTS formation_companies_account_uq
+    ON formation_companies (project_uid, account_id) WHERE account_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS formation_companies_name_uq
+    ON formation_companies (project_uid, lower(btrim(org_name)));
+
+-- A member company's request to join a formation. Accepting links the request
+-- to a company row (company_uid), creating one with origin 'requested' only
+-- when no matching company exists.
+CREATE TABLE IF NOT EXISTS formation_company_requests (
+    uid           UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    project_uid   TEXT        NOT NULL,
+    account_id    TEXT,
+    org_id        TEXT,
+    org_name      TEXT        NOT NULL,
+    requested_by  TEXT        NOT NULL,                       -- username from the caller's token
+    message       TEXT,
+    status        TEXT        NOT NULL DEFAULT 'pending'
+                  CHECK (status IN ('pending', 'accepted', 'declined', 'withdrawn')),
+    decided_by    TEXT,
+    decided_at    TIMESTAMPTZ,
+    company_uid   UUID        REFERENCES formation_companies(uid) ON DELETE SET NULL,
+    revision      BIGINT      NOT NULL DEFAULT 1,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS formation_company_requests_project_idx ON formation_company_requests (project_uid);
+CREATE INDEX IF NOT EXISTS formation_company_requests_requester_idx
+    ON formation_company_requests (project_uid, requested_by);
+
+-- One pending request per company per project, keyed by account id when there
+-- is one and by normalised name otherwise. Decided and withdrawn requests do
+-- not count, so a company may ask again after a decline or a withdraw.
+CREATE UNIQUE INDEX IF NOT EXISTS formation_company_requests_pending_uq
+    ON formation_company_requests (project_uid, (COALESCE(account_id, lower(btrim(org_name)))))
+    WHERE status = 'pending';
+
+-- Press release quote status, one row per company, created on first write.
+CREATE TABLE IF NOT EXISTS formation_company_quotes (
+    company_uid  UUID        PRIMARY KEY REFERENCES formation_companies(uid) ON DELETE CASCADE,
+    status       TEXT        NOT NULL DEFAULT 'not_requested'
+                 CHECK (status IN ('not_requested', 'requested', 'in_review', 'approved')),
+    quote_text   TEXT,
+    approved_by  TEXT,
+    approved_at  TIMESTAMPTZ,
+    revision     BIGINT      NOT NULL DEFAULT 1,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Per-project switch for the quote workflow, created on first write. No row
+-- means quotes are enabled.
+CREATE TABLE IF NOT EXISTS formation_company_settings (
+    project_uid     TEXT        PRIMARY KEY,
+    quotes_enabled  BOOLEAN     NOT NULL DEFAULT true,
+    revision        BIGINT      NOT NULL DEFAULT 1,
+    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -12,6 +12,81 @@ import (
 	"fmt"
 )
 
+// ListCompaniesLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service list_companies HTTP endpoint.
+func ListCompaniesLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/companies", projectUID)
+}
+
+// CreateCompanyLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service create_company HTTP endpoint.
+func CreateCompanyLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/companies", projectUID)
+}
+
+// GetCompanyLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service get_company HTTP endpoint.
+func GetCompanyLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/companies/%v", projectUID, uid)
+}
+
+// UpdateCompanyLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service update_company HTTP endpoint.
+func UpdateCompanyLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/companies/%v", projectUID, uid)
+}
+
+// DeleteCompanyLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service delete_company HTTP endpoint.
+func DeleteCompanyLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/companies/%v", projectUID, uid)
+}
+
+// ListCompanyRequestsLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service list_company_requests HTTP endpoint.
+func ListCompanyRequestsLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/company-requests", projectUID)
+}
+
+// AcceptCompanyRequestLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service accept_company_request HTTP endpoint.
+func AcceptCompanyRequestLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/company-requests/%v/accept", projectUID, uid)
+}
+
+// DeclineCompanyRequestLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service decline_company_request HTTP endpoint.
+func DeclineCompanyRequestLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/company-requests/%v/decline", projectUID, uid)
+}
+
+// GetCompanyQuoteLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service get_company_quote HTTP endpoint.
+func GetCompanyQuoteLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/companies/%v/quote", projectUID, uid)
+}
+
+// PutCompanyQuoteLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service put_company_quote HTTP endpoint.
+func PutCompanyQuoteLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/companies/%v/quote", projectUID, uid)
+}
+
+// GetCompanySettingsLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service get_company_settings HTTP endpoint.
+func GetCompanySettingsLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/company-settings", projectUID)
+}
+
+// PutCompanySettingsLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service put_company_settings HTTP endpoint.
+func PutCompanySettingsLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/company-settings", projectUID)
+}
+
+// CreateCompanyRequestLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service create_company_request HTTP endpoint.
+func CreateCompanyRequestLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/company-requests", projectUID)
+}
+
+// ListMyCompanyRequestsLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service list_my_company_requests HTTP endpoint.
+func ListMyCompanyRequestsLfxV2FormationServicePath(projectUID string) string {
+	return fmt.Sprintf("/formations/%v/company-requests/mine", projectUID)
+}
+
+// WithdrawCompanyRequestLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service withdraw_company_request HTTP endpoint.
+func WithdrawCompanyRequestLfxV2FormationServicePath(projectUID string, uid string) string {
+	return fmt.Sprintf("/formations/%v/company-requests/%v/withdraw", projectUID, uid)
+}
+
 // GetFormationLfxV2FormationServicePath returns the URL path to the lfx_v2_formation_service service get_formation HTTP endpoint.
 func GetFormationLfxV2FormationServicePath(projectUID string) string {
 	return fmt.Sprintf("/formations/%v", projectUID)

@@ -61,7 +61,9 @@ func testDB(t *testing.T) *bun.DB {
 	}
 	if _, err := pool.Exec(ctx,
 		`TRUNCATE formation_activity, formation_items, formations, formation_templates,
-		          project_application_deletions, project_applications CASCADE`,
+		          project_application_deletions, project_applications,
+		          formation_company_quotes, formation_company_requests,
+		          formation_company_settings, formation_companies CASCADE`,
 	); err != nil {
 		t.Fatalf("truncate tables: %v", err)
 	}
@@ -90,6 +92,10 @@ func TestApplySchemaIsIdempotent(t *testing.T) {
 		"formation_activity",
 		"project_applications",
 		"project_application_deletions",
+		"formation_companies",
+		"formation_company_requests",
+		"formation_company_quotes",
+		"formation_company_settings",
 	} {
 		var count int
 		if err := pool.QueryRow(ctx,

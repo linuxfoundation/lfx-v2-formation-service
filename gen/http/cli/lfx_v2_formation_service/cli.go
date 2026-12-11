@@ -24,13 +24,13 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
-		"lfx-v2-formation-service (get-formation|get-formation-activity|set-item-status|assign-item|update-item|create-application|revise-application|withdraw-application|accept-application|deny-application|delete-application|list-templates|get-template|create-template|update-template|publish-template|archive-template|livez|readyz)",
+		"lfx-v2-formation-service (list-companies|create-company|get-company|update-company|delete-company|list-company-requests|accept-company-request|decline-company-request|get-company-quote|put-company-quote|get-company-settings|put-company-settings|create-company-request|list-my-company-requests|withdraw-company-request|get-formation|get-formation-activity|set-item-status|assign-item|update-item|create-application|revise-application|withdraw-application|accept-application|deny-application|delete-application|list-templates|get-template|create-template|update-template|publish-template|archive-template|livez|readyz)",
 	}
 }
 
 // UsageExamples produces an example of a valid invocation of the CLI tool.
 func UsageExamples() string {
-	return os.Args[0] + " " + "lfx-v2-formation-service get-formation --project-uid \"Explicabo ullam pariatur voluptatum.\" --version \"1\" --bearer-token \"eyJhbGci...\"" + "\n" +
+	return os.Args[0] + " " + "lfx-v2-formation-service list-companies --project-uid \"Sit voluptatem.\" --version \"1\" --bearer-token \"eyJhbGci...\"" + "\n" +
 		""
 }
 
@@ -45,6 +45,101 @@ func ParseEndpoint(
 ) (goa.Endpoint, any, error) {
 	var (
 		lfxV2FormationServiceFlags = flag.NewFlagSet("lfx-v2-formation-service", flag.ContinueOnError)
+
+		lfxV2FormationServiceListCompaniesFlags           = flag.NewFlagSet("list-companies", flag.ExitOnError)
+		lfxV2FormationServiceListCompaniesProjectUIDFlag  = lfxV2FormationServiceListCompaniesFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceListCompaniesVersionFlag     = lfxV2FormationServiceListCompaniesFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceListCompaniesBearerTokenFlag = lfxV2FormationServiceListCompaniesFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceCreateCompanyFlags           = flag.NewFlagSet("create-company", flag.ExitOnError)
+		lfxV2FormationServiceCreateCompanyBodyFlag        = lfxV2FormationServiceCreateCompanyFlags.String("body", "REQUIRED", "")
+		lfxV2FormationServiceCreateCompanyProjectUIDFlag  = lfxV2FormationServiceCreateCompanyFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceCreateCompanyVersionFlag     = lfxV2FormationServiceCreateCompanyFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceCreateCompanyBearerTokenFlag = lfxV2FormationServiceCreateCompanyFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceGetCompanyFlags           = flag.NewFlagSet("get-company", flag.ExitOnError)
+		lfxV2FormationServiceGetCompanyProjectUIDFlag  = lfxV2FormationServiceGetCompanyFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceGetCompanyUIDFlag         = lfxV2FormationServiceGetCompanyFlags.String("uid", "REQUIRED", "The company's unique identifier.")
+		lfxV2FormationServiceGetCompanyVersionFlag     = lfxV2FormationServiceGetCompanyFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceGetCompanyBearerTokenFlag = lfxV2FormationServiceGetCompanyFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceUpdateCompanyFlags           = flag.NewFlagSet("update-company", flag.ExitOnError)
+		lfxV2FormationServiceUpdateCompanyBodyFlag        = lfxV2FormationServiceUpdateCompanyFlags.String("body", "REQUIRED", "")
+		lfxV2FormationServiceUpdateCompanyProjectUIDFlag  = lfxV2FormationServiceUpdateCompanyFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceUpdateCompanyUIDFlag         = lfxV2FormationServiceUpdateCompanyFlags.String("uid", "REQUIRED", "The company's unique identifier.")
+		lfxV2FormationServiceUpdateCompanyVersionFlag     = lfxV2FormationServiceUpdateCompanyFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceUpdateCompanyBearerTokenFlag = lfxV2FormationServiceUpdateCompanyFlags.String("bearer-token", "", "")
+		lfxV2FormationServiceUpdateCompanyIfMatchFlag     = lfxV2FormationServiceUpdateCompanyFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceDeleteCompanyFlags           = flag.NewFlagSet("delete-company", flag.ExitOnError)
+		lfxV2FormationServiceDeleteCompanyProjectUIDFlag  = lfxV2FormationServiceDeleteCompanyFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceDeleteCompanyUIDFlag         = lfxV2FormationServiceDeleteCompanyFlags.String("uid", "REQUIRED", "The company's unique identifier.")
+		lfxV2FormationServiceDeleteCompanyVersionFlag     = lfxV2FormationServiceDeleteCompanyFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceDeleteCompanyBearerTokenFlag = lfxV2FormationServiceDeleteCompanyFlags.String("bearer-token", "", "")
+		lfxV2FormationServiceDeleteCompanyIfMatchFlag     = lfxV2FormationServiceDeleteCompanyFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceListCompanyRequestsFlags           = flag.NewFlagSet("list-company-requests", flag.ExitOnError)
+		lfxV2FormationServiceListCompanyRequestsProjectUIDFlag  = lfxV2FormationServiceListCompanyRequestsFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceListCompanyRequestsVersionFlag     = lfxV2FormationServiceListCompanyRequestsFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceListCompanyRequestsBearerTokenFlag = lfxV2FormationServiceListCompanyRequestsFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceAcceptCompanyRequestFlags           = flag.NewFlagSet("accept-company-request", flag.ExitOnError)
+		lfxV2FormationServiceAcceptCompanyRequestProjectUIDFlag  = lfxV2FormationServiceAcceptCompanyRequestFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceAcceptCompanyRequestUIDFlag         = lfxV2FormationServiceAcceptCompanyRequestFlags.String("uid", "REQUIRED", "The request's unique identifier.")
+		lfxV2FormationServiceAcceptCompanyRequestVersionFlag     = lfxV2FormationServiceAcceptCompanyRequestFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceAcceptCompanyRequestBearerTokenFlag = lfxV2FormationServiceAcceptCompanyRequestFlags.String("bearer-token", "", "")
+		lfxV2FormationServiceAcceptCompanyRequestIfMatchFlag     = lfxV2FormationServiceAcceptCompanyRequestFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceDeclineCompanyRequestFlags           = flag.NewFlagSet("decline-company-request", flag.ExitOnError)
+		lfxV2FormationServiceDeclineCompanyRequestProjectUIDFlag  = lfxV2FormationServiceDeclineCompanyRequestFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceDeclineCompanyRequestUIDFlag         = lfxV2FormationServiceDeclineCompanyRequestFlags.String("uid", "REQUIRED", "The request's unique identifier.")
+		lfxV2FormationServiceDeclineCompanyRequestVersionFlag     = lfxV2FormationServiceDeclineCompanyRequestFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceDeclineCompanyRequestBearerTokenFlag = lfxV2FormationServiceDeclineCompanyRequestFlags.String("bearer-token", "", "")
+		lfxV2FormationServiceDeclineCompanyRequestIfMatchFlag     = lfxV2FormationServiceDeclineCompanyRequestFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceGetCompanyQuoteFlags           = flag.NewFlagSet("get-company-quote", flag.ExitOnError)
+		lfxV2FormationServiceGetCompanyQuoteProjectUIDFlag  = lfxV2FormationServiceGetCompanyQuoteFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceGetCompanyQuoteUIDFlag         = lfxV2FormationServiceGetCompanyQuoteFlags.String("uid", "REQUIRED", "The company's unique identifier.")
+		lfxV2FormationServiceGetCompanyQuoteVersionFlag     = lfxV2FormationServiceGetCompanyQuoteFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceGetCompanyQuoteBearerTokenFlag = lfxV2FormationServiceGetCompanyQuoteFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServicePutCompanyQuoteFlags           = flag.NewFlagSet("put-company-quote", flag.ExitOnError)
+		lfxV2FormationServicePutCompanyQuoteBodyFlag        = lfxV2FormationServicePutCompanyQuoteFlags.String("body", "REQUIRED", "")
+		lfxV2FormationServicePutCompanyQuoteProjectUIDFlag  = lfxV2FormationServicePutCompanyQuoteFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServicePutCompanyQuoteUIDFlag         = lfxV2FormationServicePutCompanyQuoteFlags.String("uid", "REQUIRED", "The company's unique identifier.")
+		lfxV2FormationServicePutCompanyQuoteVersionFlag     = lfxV2FormationServicePutCompanyQuoteFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServicePutCompanyQuoteBearerTokenFlag = lfxV2FormationServicePutCompanyQuoteFlags.String("bearer-token", "", "")
+		lfxV2FormationServicePutCompanyQuoteIfMatchFlag     = lfxV2FormationServicePutCompanyQuoteFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceGetCompanySettingsFlags           = flag.NewFlagSet("get-company-settings", flag.ExitOnError)
+		lfxV2FormationServiceGetCompanySettingsProjectUIDFlag  = lfxV2FormationServiceGetCompanySettingsFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceGetCompanySettingsVersionFlag     = lfxV2FormationServiceGetCompanySettingsFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceGetCompanySettingsBearerTokenFlag = lfxV2FormationServiceGetCompanySettingsFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServicePutCompanySettingsFlags           = flag.NewFlagSet("put-company-settings", flag.ExitOnError)
+		lfxV2FormationServicePutCompanySettingsBodyFlag        = lfxV2FormationServicePutCompanySettingsFlags.String("body", "REQUIRED", "")
+		lfxV2FormationServicePutCompanySettingsProjectUIDFlag  = lfxV2FormationServicePutCompanySettingsFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServicePutCompanySettingsVersionFlag     = lfxV2FormationServicePutCompanySettingsFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServicePutCompanySettingsBearerTokenFlag = lfxV2FormationServicePutCompanySettingsFlags.String("bearer-token", "", "")
+		lfxV2FormationServicePutCompanySettingsIfMatchFlag     = lfxV2FormationServicePutCompanySettingsFlags.String("if-match", "REQUIRED", "")
+
+		lfxV2FormationServiceCreateCompanyRequestFlags           = flag.NewFlagSet("create-company-request", flag.ExitOnError)
+		lfxV2FormationServiceCreateCompanyRequestBodyFlag        = lfxV2FormationServiceCreateCompanyRequestFlags.String("body", "REQUIRED", "")
+		lfxV2FormationServiceCreateCompanyRequestProjectUIDFlag  = lfxV2FormationServiceCreateCompanyRequestFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceCreateCompanyRequestVersionFlag     = lfxV2FormationServiceCreateCompanyRequestFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceCreateCompanyRequestBearerTokenFlag = lfxV2FormationServiceCreateCompanyRequestFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceListMyCompanyRequestsFlags           = flag.NewFlagSet("list-my-company-requests", flag.ExitOnError)
+		lfxV2FormationServiceListMyCompanyRequestsProjectUIDFlag  = lfxV2FormationServiceListMyCompanyRequestsFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceListMyCompanyRequestsVersionFlag     = lfxV2FormationServiceListMyCompanyRequestsFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceListMyCompanyRequestsBearerTokenFlag = lfxV2FormationServiceListMyCompanyRequestsFlags.String("bearer-token", "", "")
+
+		lfxV2FormationServiceWithdrawCompanyRequestFlags           = flag.NewFlagSet("withdraw-company-request", flag.ExitOnError)
+		lfxV2FormationServiceWithdrawCompanyRequestProjectUIDFlag  = lfxV2FormationServiceWithdrawCompanyRequestFlags.String("project-uid", "REQUIRED", "The project the company is on.")
+		lfxV2FormationServiceWithdrawCompanyRequestUIDFlag         = lfxV2FormationServiceWithdrawCompanyRequestFlags.String("uid", "REQUIRED", "The request's unique identifier.")
+		lfxV2FormationServiceWithdrawCompanyRequestVersionFlag     = lfxV2FormationServiceWithdrawCompanyRequestFlags.String("version", "REQUIRED", "")
+		lfxV2FormationServiceWithdrawCompanyRequestBearerTokenFlag = lfxV2FormationServiceWithdrawCompanyRequestFlags.String("bearer-token", "", "")
+		lfxV2FormationServiceWithdrawCompanyRequestIfMatchFlag     = lfxV2FormationServiceWithdrawCompanyRequestFlags.String("if-match", "REQUIRED", "")
 
 		lfxV2FormationServiceGetFormationFlags           = flag.NewFlagSet("get-formation", flag.ExitOnError)
 		lfxV2FormationServiceGetFormationProjectUIDFlag  = lfxV2FormationServiceGetFormationFlags.String("project-uid", "REQUIRED", "The project's UID.")
@@ -154,6 +249,21 @@ func ParseEndpoint(
 		lfxV2FormationServiceReadyzFlags = flag.NewFlagSet("readyz", flag.ExitOnError)
 	)
 	lfxV2FormationServiceFlags.Usage = lfxV2FormationServiceUsage
+	lfxV2FormationServiceListCompaniesFlags.Usage = lfxV2FormationServiceListCompaniesUsage
+	lfxV2FormationServiceCreateCompanyFlags.Usage = lfxV2FormationServiceCreateCompanyUsage
+	lfxV2FormationServiceGetCompanyFlags.Usage = lfxV2FormationServiceGetCompanyUsage
+	lfxV2FormationServiceUpdateCompanyFlags.Usage = lfxV2FormationServiceUpdateCompanyUsage
+	lfxV2FormationServiceDeleteCompanyFlags.Usage = lfxV2FormationServiceDeleteCompanyUsage
+	lfxV2FormationServiceListCompanyRequestsFlags.Usage = lfxV2FormationServiceListCompanyRequestsUsage
+	lfxV2FormationServiceAcceptCompanyRequestFlags.Usage = lfxV2FormationServiceAcceptCompanyRequestUsage
+	lfxV2FormationServiceDeclineCompanyRequestFlags.Usage = lfxV2FormationServiceDeclineCompanyRequestUsage
+	lfxV2FormationServiceGetCompanyQuoteFlags.Usage = lfxV2FormationServiceGetCompanyQuoteUsage
+	lfxV2FormationServicePutCompanyQuoteFlags.Usage = lfxV2FormationServicePutCompanyQuoteUsage
+	lfxV2FormationServiceGetCompanySettingsFlags.Usage = lfxV2FormationServiceGetCompanySettingsUsage
+	lfxV2FormationServicePutCompanySettingsFlags.Usage = lfxV2FormationServicePutCompanySettingsUsage
+	lfxV2FormationServiceCreateCompanyRequestFlags.Usage = lfxV2FormationServiceCreateCompanyRequestUsage
+	lfxV2FormationServiceListMyCompanyRequestsFlags.Usage = lfxV2FormationServiceListMyCompanyRequestsUsage
+	lfxV2FormationServiceWithdrawCompanyRequestFlags.Usage = lfxV2FormationServiceWithdrawCompanyRequestUsage
 	lfxV2FormationServiceGetFormationFlags.Usage = lfxV2FormationServiceGetFormationUsage
 	lfxV2FormationServiceGetFormationActivityFlags.Usage = lfxV2FormationServiceGetFormationActivityUsage
 	lfxV2FormationServiceSetItemStatusFlags.Usage = lfxV2FormationServiceSetItemStatusUsage
@@ -208,6 +318,51 @@ func ParseEndpoint(
 		switch svcn {
 		case "lfx-v2-formation-service":
 			switch epn {
+			case "list-companies":
+				epf = lfxV2FormationServiceListCompaniesFlags
+
+			case "create-company":
+				epf = lfxV2FormationServiceCreateCompanyFlags
+
+			case "get-company":
+				epf = lfxV2FormationServiceGetCompanyFlags
+
+			case "update-company":
+				epf = lfxV2FormationServiceUpdateCompanyFlags
+
+			case "delete-company":
+				epf = lfxV2FormationServiceDeleteCompanyFlags
+
+			case "list-company-requests":
+				epf = lfxV2FormationServiceListCompanyRequestsFlags
+
+			case "accept-company-request":
+				epf = lfxV2FormationServiceAcceptCompanyRequestFlags
+
+			case "decline-company-request":
+				epf = lfxV2FormationServiceDeclineCompanyRequestFlags
+
+			case "get-company-quote":
+				epf = lfxV2FormationServiceGetCompanyQuoteFlags
+
+			case "put-company-quote":
+				epf = lfxV2FormationServicePutCompanyQuoteFlags
+
+			case "get-company-settings":
+				epf = lfxV2FormationServiceGetCompanySettingsFlags
+
+			case "put-company-settings":
+				epf = lfxV2FormationServicePutCompanySettingsFlags
+
+			case "create-company-request":
+				epf = lfxV2FormationServiceCreateCompanyRequestFlags
+
+			case "list-my-company-requests":
+				epf = lfxV2FormationServiceListMyCompanyRequestsFlags
+
+			case "withdraw-company-request":
+				epf = lfxV2FormationServiceWithdrawCompanyRequestFlags
+
 			case "get-formation":
 				epf = lfxV2FormationServiceGetFormationFlags
 
@@ -290,6 +445,51 @@ func ParseEndpoint(
 		case "lfx-v2-formation-service":
 			c := lfxv2formationservicec.NewClient(scheme, host, doer, enc, dec, restore)
 			switch epn {
+			case "list-companies":
+				endpoint = c.ListCompanies()
+				data, err = lfxv2formationservicec.BuildListCompaniesPayload(*lfxV2FormationServiceListCompaniesProjectUIDFlag, *lfxV2FormationServiceListCompaniesVersionFlag, *lfxV2FormationServiceListCompaniesBearerTokenFlag)
+			case "create-company":
+				endpoint = c.CreateCompany()
+				data, err = lfxv2formationservicec.BuildCreateCompanyPayload(*lfxV2FormationServiceCreateCompanyBodyFlag, *lfxV2FormationServiceCreateCompanyProjectUIDFlag, *lfxV2FormationServiceCreateCompanyVersionFlag, *lfxV2FormationServiceCreateCompanyBearerTokenFlag)
+			case "get-company":
+				endpoint = c.GetCompany()
+				data, err = lfxv2formationservicec.BuildGetCompanyPayload(*lfxV2FormationServiceGetCompanyProjectUIDFlag, *lfxV2FormationServiceGetCompanyUIDFlag, *lfxV2FormationServiceGetCompanyVersionFlag, *lfxV2FormationServiceGetCompanyBearerTokenFlag)
+			case "update-company":
+				endpoint = c.UpdateCompany()
+				data, err = lfxv2formationservicec.BuildUpdateCompanyPayload(*lfxV2FormationServiceUpdateCompanyBodyFlag, *lfxV2FormationServiceUpdateCompanyProjectUIDFlag, *lfxV2FormationServiceUpdateCompanyUIDFlag, *lfxV2FormationServiceUpdateCompanyVersionFlag, *lfxV2FormationServiceUpdateCompanyBearerTokenFlag, *lfxV2FormationServiceUpdateCompanyIfMatchFlag)
+			case "delete-company":
+				endpoint = c.DeleteCompany()
+				data, err = lfxv2formationservicec.BuildDeleteCompanyPayload(*lfxV2FormationServiceDeleteCompanyProjectUIDFlag, *lfxV2FormationServiceDeleteCompanyUIDFlag, *lfxV2FormationServiceDeleteCompanyVersionFlag, *lfxV2FormationServiceDeleteCompanyBearerTokenFlag, *lfxV2FormationServiceDeleteCompanyIfMatchFlag)
+			case "list-company-requests":
+				endpoint = c.ListCompanyRequests()
+				data, err = lfxv2formationservicec.BuildListCompanyRequestsPayload(*lfxV2FormationServiceListCompanyRequestsProjectUIDFlag, *lfxV2FormationServiceListCompanyRequestsVersionFlag, *lfxV2FormationServiceListCompanyRequestsBearerTokenFlag)
+			case "accept-company-request":
+				endpoint = c.AcceptCompanyRequest()
+				data, err = lfxv2formationservicec.BuildAcceptCompanyRequestPayload(*lfxV2FormationServiceAcceptCompanyRequestProjectUIDFlag, *lfxV2FormationServiceAcceptCompanyRequestUIDFlag, *lfxV2FormationServiceAcceptCompanyRequestVersionFlag, *lfxV2FormationServiceAcceptCompanyRequestBearerTokenFlag, *lfxV2FormationServiceAcceptCompanyRequestIfMatchFlag)
+			case "decline-company-request":
+				endpoint = c.DeclineCompanyRequest()
+				data, err = lfxv2formationservicec.BuildDeclineCompanyRequestPayload(*lfxV2FormationServiceDeclineCompanyRequestProjectUIDFlag, *lfxV2FormationServiceDeclineCompanyRequestUIDFlag, *lfxV2FormationServiceDeclineCompanyRequestVersionFlag, *lfxV2FormationServiceDeclineCompanyRequestBearerTokenFlag, *lfxV2FormationServiceDeclineCompanyRequestIfMatchFlag)
+			case "get-company-quote":
+				endpoint = c.GetCompanyQuote()
+				data, err = lfxv2formationservicec.BuildGetCompanyQuotePayload(*lfxV2FormationServiceGetCompanyQuoteProjectUIDFlag, *lfxV2FormationServiceGetCompanyQuoteUIDFlag, *lfxV2FormationServiceGetCompanyQuoteVersionFlag, *lfxV2FormationServiceGetCompanyQuoteBearerTokenFlag)
+			case "put-company-quote":
+				endpoint = c.PutCompanyQuote()
+				data, err = lfxv2formationservicec.BuildPutCompanyQuotePayload(*lfxV2FormationServicePutCompanyQuoteBodyFlag, *lfxV2FormationServicePutCompanyQuoteProjectUIDFlag, *lfxV2FormationServicePutCompanyQuoteUIDFlag, *lfxV2FormationServicePutCompanyQuoteVersionFlag, *lfxV2FormationServicePutCompanyQuoteBearerTokenFlag, *lfxV2FormationServicePutCompanyQuoteIfMatchFlag)
+			case "get-company-settings":
+				endpoint = c.GetCompanySettings()
+				data, err = lfxv2formationservicec.BuildGetCompanySettingsPayload(*lfxV2FormationServiceGetCompanySettingsProjectUIDFlag, *lfxV2FormationServiceGetCompanySettingsVersionFlag, *lfxV2FormationServiceGetCompanySettingsBearerTokenFlag)
+			case "put-company-settings":
+				endpoint = c.PutCompanySettings()
+				data, err = lfxv2formationservicec.BuildPutCompanySettingsPayload(*lfxV2FormationServicePutCompanySettingsBodyFlag, *lfxV2FormationServicePutCompanySettingsProjectUIDFlag, *lfxV2FormationServicePutCompanySettingsVersionFlag, *lfxV2FormationServicePutCompanySettingsBearerTokenFlag, *lfxV2FormationServicePutCompanySettingsIfMatchFlag)
+			case "create-company-request":
+				endpoint = c.CreateCompanyRequest()
+				data, err = lfxv2formationservicec.BuildCreateCompanyRequestPayload(*lfxV2FormationServiceCreateCompanyRequestBodyFlag, *lfxV2FormationServiceCreateCompanyRequestProjectUIDFlag, *lfxV2FormationServiceCreateCompanyRequestVersionFlag, *lfxV2FormationServiceCreateCompanyRequestBearerTokenFlag)
+			case "list-my-company-requests":
+				endpoint = c.ListMyCompanyRequests()
+				data, err = lfxv2formationservicec.BuildListMyCompanyRequestsPayload(*lfxV2FormationServiceListMyCompanyRequestsProjectUIDFlag, *lfxV2FormationServiceListMyCompanyRequestsVersionFlag, *lfxV2FormationServiceListMyCompanyRequestsBearerTokenFlag)
+			case "withdraw-company-request":
+				endpoint = c.WithdrawCompanyRequest()
+				data, err = lfxv2formationservicec.BuildWithdrawCompanyRequestPayload(*lfxV2FormationServiceWithdrawCompanyRequestProjectUIDFlag, *lfxV2FormationServiceWithdrawCompanyRequestUIDFlag, *lfxV2FormationServiceWithdrawCompanyRequestVersionFlag, *lfxV2FormationServiceWithdrawCompanyRequestBearerTokenFlag, *lfxV2FormationServiceWithdrawCompanyRequestIfMatchFlag)
 			case "get-formation":
 				endpoint = c.GetFormation()
 				data, err = lfxv2formationservicec.BuildGetFormationPayload(*lfxV2FormationServiceGetFormationProjectUIDFlag, *lfxV2FormationServiceGetFormationVersionFlag, *lfxV2FormationServiceGetFormationBearerTokenFlag)
@@ -361,6 +561,21 @@ func lfxV2FormationServiceUsage() {
 	fmt.Fprintln(os.Stderr, `LFX V2 Formation Service`)
 	fmt.Fprintf(os.Stderr, "Usage:\n    %s [globalflags] lfx-v2-formation-service COMMAND [flags]\n\n", os.Args[0])
 	fmt.Fprintln(os.Stderr, "COMMAND:")
+	fmt.Fprintln(os.Stderr, `    list-companies: List the companies on a project. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    create-company: Add a company to a project, usually with no contact yet. origin is added (a company the team found) or annotated (a company Self Serve found automatically that the team is adding a note, tier or contact to). Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    get-company: Read one company. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    update-company: Replace a company's editable fields. A replacement, not a merge: omitting a field clears it. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    delete-company: Delete a company the team added by hand (origin added). Any other origin is a 409. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    list-company-requests: List every member request on a project. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    accept-company-request: Accept a pending request. Links it to the project's matching company, or creates one with origin requested when none matches. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    decline-company-request: Decline a pending request, recording who and when. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    get-company-quote: Read a company's quote status. A company with no quote row reads as not_requested at revision 0. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    put-company-quote: Set a company's quote status and text. Any status to any status. If-Match 0 creates the row. Approving records who and when; any other status clears them. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    get-company-settings: Read a project's company settings. A project with no row reads as quotes_enabled true at revision 0. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    put-company-settings: Switch the quote workflow on or off for a project. If-Match 0 creates the row. Formation team only.`)
+	fmt.Fprintln(os.Stderr, `    create-company-request: Ask to join a formation. The requester is the caller; it is never taken from the payload. The project must be in a formation stage, and a company may have one pending request per project. Whether the company is a Gold or Platinum member is checked by Self Serve before this is called.`)
+	fmt.Fprintln(os.Stderr, `    list-my-company-requests: List the caller's own requests on a project.`)
+	fmt.Fprintln(os.Stderr, `    withdraw-company-request: Withdraw the caller's own pending request. Anyone else's request is a 403.`)
 	fmt.Fprintln(os.Stderr, `    get-formation: Return the whole checklist for a project in one response — sections, items, progress and readiness. Items are never fetched individually.`)
 	fmt.Fprintln(os.Stderr, `    get-formation-activity: Return the formation's activity feed, newest first, with ULID cursor paging. The feed covers checklist changes only — status changes, assignment, notes, links, skip reasons and template work. Permission changes never appear here: nothing keeps a history of them, since each save overwrites the previous state. Pass item_uid to narrow the feed to one item's history. A cursor belongs to the sequence that produced it, not to the feed generally: a next_cursor from a filtered read is only valid when replayed with the same item_uid, and one from an unfiltered read only without one. Mixing them is not rejected and does not error — it returns a correct page of a different sequence, which is the dangerous outcome, so a caller must carry the filter alongside the cursor.`)
 	fmt.Fprintln(os.Stderr, `    set-item-status: Move one checklist item to a new status — in progress, blocked, done, skipped, or back to not started — or set the status of its sub-items. At least one of status and sub_items is required; both may travel together. If-Match is required and must equal the item's current version — a stale value means re-read and retry. The response returns the new version as ETag. Blocking, skipping and sending an item back each require a reason; the other transitions ignore one if sent.`)
@@ -384,6 +599,376 @@ func lfxV2FormationServiceUsage() {
 	fmt.Fprintln(os.Stderr, "Additional help:")
 	fmt.Fprintf(os.Stderr, "    %s lfx-v2-formation-service COMMAND --help\n", os.Args[0])
 }
+func lfxV2FormationServiceListCompaniesUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service list-companies", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `List the companies on a project. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service list-companies --project-uid \"Sit voluptatem.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceCreateCompanyUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service create-company", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Add a company to a project, usually with no contact yet. origin is added (a company the team found) or annotated (a company Self Serve found automatically that the team is adding a note, tier or contact to). Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-company --body '{\n      \"account_id\": \"kt4\",\n      \"main_contact_email\": \"fnb\",\n      \"main_contact_name\": \"0sd\",\n      \"notes\": \"t07\",\n      \"org_id\": \"0jx\",\n      \"org_name\": \"4tu\",\n      \"origin\": \"annotated\",\n      \"tier\": \"zol\"\n   }' --project-uid \"Aperiam qui eos nam odit velit.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceGetCompanyUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service get-company", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Read one company. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The company's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-company --project-uid \"Velit necessitatibus exercitationem magni quae.\" --uid \"ad8e8fa8-c0c0-4bc2-9ae3-6b5e401f4180\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceUpdateCompanyUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service update-company", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Replace a company's editable fields. A replacement, not a merge: omitting a field clears it. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The company's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service update-company --body '{\n      \"account_id\": \"ynk\",\n      \"main_contact_email\": \"92z\",\n      \"main_contact_name\": \"9p5\",\n      \"notes\": \"cnl\",\n      \"org_id\": \"0lq\",\n      \"org_name\": \"m27\",\n      \"tier\": \"s38\"\n   }' --project-uid \"Quam autem vel commodi odit.\" --uid \"5f97f482-70a9-48cd-9dd6-323ca7972b42\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 7334026445657164463")
+}
+
+func lfxV2FormationServiceDeleteCompanyUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service delete-company", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Delete a company the team added by hand (origin added). Any other origin is a 409. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The company's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service delete-company --project-uid \"Non dolorem ut est.\" --uid \"80522596-cb8c-45ec-9e50-20172e8b8449\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 1070355996460676373")
+}
+
+func lfxV2FormationServiceListCompanyRequestsUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service list-company-requests", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `List every member request on a project. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service list-company-requests --project-uid \"Velit eum.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceAcceptCompanyRequestUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service accept-company-request", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Accept a pending request. Links it to the project's matching company, or creates one with origin requested when none matches. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The request's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service accept-company-request --project-uid \"Eveniet totam perferendis odit ad dolorem.\" --uid \"44e89f1c-1ee6-460f-a355-a663843f1e1c\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 4919142918409474331")
+}
+
+func lfxV2FormationServiceDeclineCompanyRequestUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service decline-company-request", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Decline a pending request, recording who and when. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The request's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service decline-company-request --project-uid \"Voluptates magni ut nostrum ut.\" --uid \"81d8c51e-a345-44df-9dc8-c63ca30d79da\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 3787549961478921111")
+}
+
+func lfxV2FormationServiceGetCompanyQuoteUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service get-company-quote", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Read a company's quote status. A company with no quote row reads as not_requested at revision 0. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The company's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-company-quote --project-uid \"Autem vero doloribus et consequuntur eligendi delectus.\" --uid \"8864cc86-0cd7-4512-987d-83b7bec8ffc2\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServicePutCompanyQuoteUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service put-company-quote", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Set a company's quote status and text. Any status to any status. If-Match 0 creates the row. Approving records who and when; any other status clears them. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The company's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service put-company-quote --body '{\n      \"quote_text\": \"m3t\",\n      \"status\": \"requested\"\n   }' --project-uid \"Quaerat rerum delectus aut id minima.\" --uid \"2b2bc696-7953-49ae-aac2-77a20dcc2892\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 4165618448684677492")
+}
+
+func lfxV2FormationServiceGetCompanySettingsUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service get-company-settings", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Read a project's company settings. A project with no row reads as quotes_enabled true at revision 0. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-company-settings --project-uid \"Beatae laudantium fuga consequuntur odio quod.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServicePutCompanySettingsUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service put-company-settings", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Switch the quote workflow on or off for a project. If-Match 0 creates the row. Formation team only.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service put-company-settings --body '{\n      \"quotes_enabled\": true\n   }' --project-uid \"Molestiae at ratione et atque vel.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 7464092893180213999")
+}
+
+func lfxV2FormationServiceCreateCompanyRequestUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service create-company-request", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Ask to join a formation. The requester is the caller; it is never taken from the payload. The project must be in a formation stage, and a company may have one pending request per project. Whether the company is a Gold or Platinum member is checked by Self Serve before this is called.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-company-request --body '{\n      \"account_id\": \"pzh\",\n      \"message\": \"w4e\",\n      \"org_id\": \"w11\",\n      \"org_name\": \"ngf\"\n   }' --project-uid \"Nostrum fuga.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceListMyCompanyRequestsUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service list-my-company-requests", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `List the caller's own requests on a project.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service list-my-company-requests --project-uid \"Officiis sint numquam dolorum temporibus voluptatum aliquam.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+}
+
+func lfxV2FormationServiceWithdrawCompanyRequestUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service withdraw-company-request", os.Args[0])
+	fmt.Fprint(os.Stderr, " -project-uid STRING")
+	fmt.Fprint(os.Stderr, " -uid STRING")
+	fmt.Fprint(os.Stderr, " -version STRING")
+	fmt.Fprint(os.Stderr, " -bearer-token STRING")
+	fmt.Fprint(os.Stderr, " -if-match INT64")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Withdraw the caller's own pending request. Anyone else's request is a 403.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -project-uid STRING: The project the company is on.`)
+	fmt.Fprintln(os.Stderr, `    -uid STRING: The request's unique identifier.`)
+	fmt.Fprintln(os.Stderr, `    -version STRING: `)
+	fmt.Fprintln(os.Stderr, `    -bearer-token STRING: `)
+	fmt.Fprintln(os.Stderr, `    -if-match INT64: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service withdraw-company-request --project-uid \"Sapiente praesentium rem nihil iure temporibus.\" --uid \"f0cc665d-1ec4-4f21-8d78-5298a808311e\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 6383496886853825947")
+}
+
 func lfxV2FormationServiceGetFormationUsage() {
 	// Header with flags
 	fmt.Fprintf(os.Stderr, "%s [flags] lfx-v2-formation-service get-formation", os.Args[0])
@@ -403,7 +988,7 @@ func lfxV2FormationServiceGetFormationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-formation --project-uid \"Explicabo ullam pariatur voluptatum.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-formation --project-uid \"Qui labore maiores quod qui.\" --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceGetFormationActivityUsage() {
@@ -431,7 +1016,7 @@ func lfxV2FormationServiceGetFormationActivityUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-formation-activity --project-uid \"Sint commodi maiores ad.\" --version \"1\" --cursor \"Sunt quam vitae nesciunt.\" --item-uid \"fa320872-5485-423c-b939-e8b3de58a8d7\" --limit 73 --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-formation-activity --project-uid \"A qui non sint odio ea quasi.\" --version \"1\" --cursor \"Illum cum minus assumenda autem voluptate.\" --item-uid \"3b0afba6-75a8-4305-b67f-9a8091a044a3\" --limit 93 --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceSetItemStatusUsage() {
@@ -459,7 +1044,7 @@ func lfxV2FormationServiceSetItemStatusUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service set-item-status --body '{\n      \"reason\": \"At est pariatur ab ducimus autem qui.\",\n      \"status\": \"not_started\",\n      \"sub_items\": [\n         {\n            \"key\": \"Repellat saepe accusamus.\",\n            \"status\": \"not_started\"\n         },\n         {\n            \"key\": \"Repellat saepe accusamus.\",\n            \"status\": \"not_started\"\n         }\n      ]\n   }' --project-uid \"Commodi minima qui est.\" --item-key \"Neque nihil.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 5795642650695807191")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service set-item-status --body '{\n      \"reason\": \"Ut iste explicabo.\",\n      \"status\": \"skipped\",\n      \"sub_items\": [\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         },\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         }\n      ]\n   }' --project-uid \"Delectus nam sed rerum.\" --item-key \"Qui earum impedit quos fugiat nostrum rem.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 3626817351320250264")
 }
 
 func lfxV2FormationServiceAssignItemUsage() {
@@ -487,7 +1072,7 @@ func lfxV2FormationServiceAssignItemUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service assign-item --body '{\n      \"assignee\": \"Quis et eligendi non sunt non.\",\n      \"due_date\": \"2026-03-31\"\n   }' --project-uid \"Est dolores fugit veritatis reprehenderit.\" --item-key \"Nesciunt ab ea.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 7611268324475067265")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service assign-item --body '{\n      \"assignee\": \"Odio qui nam autem non hic quaerat.\",\n      \"due_date\": \"2026-03-31\"\n   }' --project-uid \"Facere vel qui.\" --item-key \"Omnis magni deserunt.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 6887287008381617296")
 }
 
 func lfxV2FormationServiceUpdateItemUsage() {
@@ -515,7 +1100,7 @@ func lfxV2FormationServiceUpdateItemUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service update-item --body '{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Facere vel asperiores officiis repellat neque.\"\n   }' --project-uid \"Sint fugit ea voluptatem occaecati.\" --item-key \"Veniam repellendus provident commodi ut veritatis.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 8454593398069572322")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service update-item --body '{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Quia nostrum.\"\n   }' --project-uid \"Aut voluptates quibusdam repellendus quod.\" --item-key \"Dolores hic.\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 2980378131308883637")
 }
 
 func lfxV2FormationServiceCreateApplicationUsage() {
@@ -537,7 +1122,7 @@ func lfxV2FormationServiceCreateApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-application --body '{\n      \"application\": {\n         \"Odit facilis quod deleniti dolor eos.\": \"Aut expedita molestiae.\",\n         \"Qui in minus magni.\": \"Illo est.\",\n         \"Sit nulla in architecto.\": \"Mollitia sequi eos sed laudantium eveniet.\"\n      },\n      \"submitter_email\": \"briana@weber.com\",\n      \"submitter_name\": \"Molestiae voluptatem.\",\n      \"submitter_username\": \"Magnam itaque libero excepturi ullam.\",\n      \"target_parent_uid\": \"Est et amet quos.\"\n   }' --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-application --body '{\n      \"application\": {\n         \"Cumque modi eos itaque et totam eum.\": \"Quis eos fuga dolorem laudantium ut reprehenderit.\",\n         \"Non hic.\": \"Est commodi labore omnis quia.\",\n         \"Veniam nihil ut atque dignissimos molestiae.\": \"Culpa autem labore molestias aperiam.\"\n      },\n      \"submitter_email\": \"celestino_pagac@kub.name\",\n      \"submitter_name\": \"Aliquam ex repellat consequatur.\",\n      \"submitter_username\": \"Nam id et ratione.\",\n      \"target_parent_uid\": \"Tempora qui.\"\n   }' --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceReviseApplicationUsage() {
@@ -563,7 +1148,7 @@ func lfxV2FormationServiceReviseApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service revise-application --body '{\n      \"application\": {\n         \"Est facere est beatae.\": \"Quisquam quasi.\",\n         \"Ut illo voluptatem voluptatem rerum.\": \"Consequatur voluptatem tenetur.\",\n         \"Velit et.\": \"Porro vero.\"\n      }\n   }' --uid \"505898ff-6ab1-4ba3-a38e-1b0bd5790a78\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 8933156913656184920")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service revise-application --body '{\n      \"application\": {\n         \"Enim non et sunt.\": \"Et explicabo.\",\n         \"Quis tempore vitae.\": \"Totam deleniti quis.\",\n         \"Voluptas sequi et praesentium ut.\": \"Sapiente ut distinctio rerum praesentium.\"\n      }\n   }' --uid \"b4c35ccb-4191-4377-8883-3648cb701987\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 3771740983677399748")
 }
 
 func lfxV2FormationServiceWithdrawApplicationUsage() {
@@ -587,7 +1172,7 @@ func lfxV2FormationServiceWithdrawApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service withdraw-application --uid \"72c250c7-e54d-402a-8963-4bb8f0969b9d\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 4564093667916022570")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service withdraw-application --uid \"7f44cb6e-4b1e-4e15-b883-73705bac3dbd\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 6398184035132831460")
 }
 
 func lfxV2FormationServiceAcceptApplicationUsage() {
@@ -611,7 +1196,7 @@ func lfxV2FormationServiceAcceptApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service accept-application --uid \"d724fa52-e2d3-4625-9248-2c094691bb99\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 52712079001594565")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service accept-application --uid \"582b4a10-1735-4c18-9ee9-1e103eaba997\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 1219829637014747314")
 }
 
 func lfxV2FormationServiceDenyApplicationUsage() {
@@ -635,7 +1220,7 @@ func lfxV2FormationServiceDenyApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service deny-application --uid \"2f54652d-99cb-4f83-92bb-7d796e9ebbbf\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 5338029708696433160")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service deny-application --uid \"23208719-9dc4-40ae-98cd-e0f11c7a5d28\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 1620241267403803988")
 }
 
 func lfxV2FormationServiceDeleteApplicationUsage() {
@@ -659,7 +1244,7 @@ func lfxV2FormationServiceDeleteApplicationUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service delete-application --uid \"0bcbe339-dd25-49c2-89f0-96c3d79804b8\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 5918772476373949336")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service delete-application --uid \"7581798c-05e8-4c00-b7fb-38d07bfd4244\" --version \"1\" --bearer-token \"eyJhbGci...\" --if-match 4987166339415948527")
 }
 
 func lfxV2FormationServiceListTemplatesUsage() {
@@ -701,7 +1286,7 @@ func lfxV2FormationServiceGetTemplateUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-template --uid \"3d6a573b-b428-49a0-a45e-764c5f1d91ca\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service get-template --uid \"900d5f41-1b29-4947-9202-631d051f41f0\" --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceCreateTemplateUsage() {
@@ -723,7 +1308,7 @@ func lfxV2FormationServiceCreateTemplateUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-template --body '{\n      \"author\": \"Sunt ad aspernatur voluptatum in atque.\",\n      \"match\": \"always\",\n      \"name\": \"Sit voluptas nihil tempora.\",\n      \"priority\": 6627545437241440200,\n      \"sections\": \"Et at soluta sapiente.\",\n      \"template_version\": 4195446033145011004\n   }' --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service create-template --body '{\n      \"author\": \"Optio omnis vel ut ipsum.\",\n      \"match\": \"always\",\n      \"name\": \"Sequi inventore perspiciatis numquam quo est eos.\",\n      \"priority\": 9047307891452633837,\n      \"sections\": \"Recusandae et.\",\n      \"template_version\": 5187584751795281931\n   }' --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceUpdateTemplateUsage() {
@@ -747,7 +1332,7 @@ func lfxV2FormationServiceUpdateTemplateUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service update-template --body '{\n      \"author\": \"Tempore occaecati molestiae magni vel molestiae deleniti.\",\n      \"match\": \"always\",\n      \"priority\": 1856138796763192435,\n      \"sections\": \"Voluptas rem sunt sed quam ea nesciunt.\"\n   }' --uid \"86dc8ec9-ee95-4104-a454-abf7b48ca7a7\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service update-template --body '{\n      \"author\": \"Commodi amet eos est.\",\n      \"match\": \"always\",\n      \"priority\": 4388350845800638819,\n      \"sections\": \"Est ut.\"\n   }' --uid \"e22f3150-dfdd-4d1b-80bc-d2d6c3498d36\" --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServicePublishTemplateUsage() {
@@ -769,7 +1354,7 @@ func lfxV2FormationServicePublishTemplateUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service publish-template --uid \"d2de4743-c451-47cc-bb3e-e868d141da2f\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service publish-template --uid \"e9436c99-7075-4946-8c4f-e910d770c4f2\" --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceArchiveTemplateUsage() {
@@ -791,7 +1376,7 @@ func lfxV2FormationServiceArchiveTemplateUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service archive-template --uid \"7a058e41-dac5-43af-bbfe-133d64761feb\" --version \"1\" --bearer-token \"eyJhbGci...\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "lfx-v2-formation-service archive-template --uid \"2d6cf7f7-c130-452f-be05-341f3015f742\" --version \"1\" --bearer-token \"eyJhbGci...\"")
 }
 
 func lfxV2FormationServiceLivezUsage() {

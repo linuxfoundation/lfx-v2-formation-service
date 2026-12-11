@@ -19,26 +19,41 @@ import (
 
 // Server lists the lfx_v2_formation_service service endpoint HTTP handlers.
 type Server struct {
-	Mounts               []*MountPoint
-	GetFormation         http.Handler
-	GetFormationActivity http.Handler
-	SetItemStatus        http.Handler
-	AssignItem           http.Handler
-	UpdateItem           http.Handler
-	CreateApplication    http.Handler
-	ReviseApplication    http.Handler
-	WithdrawApplication  http.Handler
-	AcceptApplication    http.Handler
-	DenyApplication      http.Handler
-	DeleteApplication    http.Handler
-	ListTemplates        http.Handler
-	GetTemplate          http.Handler
-	CreateTemplate       http.Handler
-	UpdateTemplate       http.Handler
-	PublishTemplate      http.Handler
-	ArchiveTemplate      http.Handler
-	Livez                http.Handler
-	Readyz               http.Handler
+	Mounts                 []*MountPoint
+	ListCompanies          http.Handler
+	CreateCompany          http.Handler
+	GetCompany             http.Handler
+	UpdateCompany          http.Handler
+	DeleteCompany          http.Handler
+	ListCompanyRequests    http.Handler
+	AcceptCompanyRequest   http.Handler
+	DeclineCompanyRequest  http.Handler
+	GetCompanyQuote        http.Handler
+	PutCompanyQuote        http.Handler
+	GetCompanySettings     http.Handler
+	PutCompanySettings     http.Handler
+	CreateCompanyRequest   http.Handler
+	ListMyCompanyRequests  http.Handler
+	WithdrawCompanyRequest http.Handler
+	GetFormation           http.Handler
+	GetFormationActivity   http.Handler
+	SetItemStatus          http.Handler
+	AssignItem             http.Handler
+	UpdateItem             http.Handler
+	CreateApplication      http.Handler
+	ReviseApplication      http.Handler
+	WithdrawApplication    http.Handler
+	AcceptApplication      http.Handler
+	DenyApplication        http.Handler
+	DeleteApplication      http.Handler
+	ListTemplates          http.Handler
+	GetTemplate            http.Handler
+	CreateTemplate         http.Handler
+	UpdateTemplate         http.Handler
+	PublishTemplate        http.Handler
+	ArchiveTemplate        http.Handler
+	Livez                  http.Handler
+	Readyz                 http.Handler
 }
 
 // MountPoint holds information about the mounted endpoints.
@@ -68,6 +83,21 @@ func New(
 ) *Server {
 	return &Server{
 		Mounts: []*MountPoint{
+			{"ListCompanies", "GET", "/formations/{project_uid}/companies"},
+			{"CreateCompany", "POST", "/formations/{project_uid}/companies"},
+			{"GetCompany", "GET", "/formations/{project_uid}/companies/{uid}"},
+			{"UpdateCompany", "PUT", "/formations/{project_uid}/companies/{uid}"},
+			{"DeleteCompany", "DELETE", "/formations/{project_uid}/companies/{uid}"},
+			{"ListCompanyRequests", "GET", "/formations/{project_uid}/company-requests"},
+			{"AcceptCompanyRequest", "POST", "/formations/{project_uid}/company-requests/{uid}/accept"},
+			{"DeclineCompanyRequest", "POST", "/formations/{project_uid}/company-requests/{uid}/decline"},
+			{"GetCompanyQuote", "GET", "/formations/{project_uid}/companies/{uid}/quote"},
+			{"PutCompanyQuote", "PUT", "/formations/{project_uid}/companies/{uid}/quote"},
+			{"GetCompanySettings", "GET", "/formations/{project_uid}/company-settings"},
+			{"PutCompanySettings", "PUT", "/formations/{project_uid}/company-settings"},
+			{"CreateCompanyRequest", "POST", "/formations/{project_uid}/company-requests"},
+			{"ListMyCompanyRequests", "GET", "/formations/{project_uid}/company-requests/mine"},
+			{"WithdrawCompanyRequest", "POST", "/formations/{project_uid}/company-requests/{uid}/withdraw"},
 			{"GetFormation", "GET", "/formations/{project_uid}"},
 			{"GetFormationActivity", "GET", "/formations/{project_uid}/activity"},
 			{"SetItemStatus", "POST", "/formations/{project_uid}/items/{item_key}/status"},
@@ -88,25 +118,40 @@ func New(
 			{"Livez", "GET", "/livez"},
 			{"Readyz", "GET", "/readyz"},
 		},
-		GetFormation:         NewGetFormationHandler(e.GetFormation, mux, decoder, encoder, errhandler, formatter),
-		GetFormationActivity: NewGetFormationActivityHandler(e.GetFormationActivity, mux, decoder, encoder, errhandler, formatter),
-		SetItemStatus:        NewSetItemStatusHandler(e.SetItemStatus, mux, decoder, encoder, errhandler, formatter),
-		AssignItem:           NewAssignItemHandler(e.AssignItem, mux, decoder, encoder, errhandler, formatter),
-		UpdateItem:           NewUpdateItemHandler(e.UpdateItem, mux, decoder, encoder, errhandler, formatter),
-		CreateApplication:    NewCreateApplicationHandler(e.CreateApplication, mux, decoder, encoder, errhandler, formatter),
-		ReviseApplication:    NewReviseApplicationHandler(e.ReviseApplication, mux, decoder, encoder, errhandler, formatter),
-		WithdrawApplication:  NewWithdrawApplicationHandler(e.WithdrawApplication, mux, decoder, encoder, errhandler, formatter),
-		AcceptApplication:    NewAcceptApplicationHandler(e.AcceptApplication, mux, decoder, encoder, errhandler, formatter),
-		DenyApplication:      NewDenyApplicationHandler(e.DenyApplication, mux, decoder, encoder, errhandler, formatter),
-		DeleteApplication:    NewDeleteApplicationHandler(e.DeleteApplication, mux, decoder, encoder, errhandler, formatter),
-		ListTemplates:        NewListTemplatesHandler(e.ListTemplates, mux, decoder, encoder, errhandler, formatter),
-		GetTemplate:          NewGetTemplateHandler(e.GetTemplate, mux, decoder, encoder, errhandler, formatter),
-		CreateTemplate:       NewCreateTemplateHandler(e.CreateTemplate, mux, decoder, encoder, errhandler, formatter),
-		UpdateTemplate:       NewUpdateTemplateHandler(e.UpdateTemplate, mux, decoder, encoder, errhandler, formatter),
-		PublishTemplate:      NewPublishTemplateHandler(e.PublishTemplate, mux, decoder, encoder, errhandler, formatter),
-		ArchiveTemplate:      NewArchiveTemplateHandler(e.ArchiveTemplate, mux, decoder, encoder, errhandler, formatter),
-		Livez:                NewLivezHandler(e.Livez, mux, decoder, encoder, errhandler, formatter),
-		Readyz:               NewReadyzHandler(e.Readyz, mux, decoder, encoder, errhandler, formatter),
+		ListCompanies:          NewListCompaniesHandler(e.ListCompanies, mux, decoder, encoder, errhandler, formatter),
+		CreateCompany:          NewCreateCompanyHandler(e.CreateCompany, mux, decoder, encoder, errhandler, formatter),
+		GetCompany:             NewGetCompanyHandler(e.GetCompany, mux, decoder, encoder, errhandler, formatter),
+		UpdateCompany:          NewUpdateCompanyHandler(e.UpdateCompany, mux, decoder, encoder, errhandler, formatter),
+		DeleteCompany:          NewDeleteCompanyHandler(e.DeleteCompany, mux, decoder, encoder, errhandler, formatter),
+		ListCompanyRequests:    NewListCompanyRequestsHandler(e.ListCompanyRequests, mux, decoder, encoder, errhandler, formatter),
+		AcceptCompanyRequest:   NewAcceptCompanyRequestHandler(e.AcceptCompanyRequest, mux, decoder, encoder, errhandler, formatter),
+		DeclineCompanyRequest:  NewDeclineCompanyRequestHandler(e.DeclineCompanyRequest, mux, decoder, encoder, errhandler, formatter),
+		GetCompanyQuote:        NewGetCompanyQuoteHandler(e.GetCompanyQuote, mux, decoder, encoder, errhandler, formatter),
+		PutCompanyQuote:        NewPutCompanyQuoteHandler(e.PutCompanyQuote, mux, decoder, encoder, errhandler, formatter),
+		GetCompanySettings:     NewGetCompanySettingsHandler(e.GetCompanySettings, mux, decoder, encoder, errhandler, formatter),
+		PutCompanySettings:     NewPutCompanySettingsHandler(e.PutCompanySettings, mux, decoder, encoder, errhandler, formatter),
+		CreateCompanyRequest:   NewCreateCompanyRequestHandler(e.CreateCompanyRequest, mux, decoder, encoder, errhandler, formatter),
+		ListMyCompanyRequests:  NewListMyCompanyRequestsHandler(e.ListMyCompanyRequests, mux, decoder, encoder, errhandler, formatter),
+		WithdrawCompanyRequest: NewWithdrawCompanyRequestHandler(e.WithdrawCompanyRequest, mux, decoder, encoder, errhandler, formatter),
+		GetFormation:           NewGetFormationHandler(e.GetFormation, mux, decoder, encoder, errhandler, formatter),
+		GetFormationActivity:   NewGetFormationActivityHandler(e.GetFormationActivity, mux, decoder, encoder, errhandler, formatter),
+		SetItemStatus:          NewSetItemStatusHandler(e.SetItemStatus, mux, decoder, encoder, errhandler, formatter),
+		AssignItem:             NewAssignItemHandler(e.AssignItem, mux, decoder, encoder, errhandler, formatter),
+		UpdateItem:             NewUpdateItemHandler(e.UpdateItem, mux, decoder, encoder, errhandler, formatter),
+		CreateApplication:      NewCreateApplicationHandler(e.CreateApplication, mux, decoder, encoder, errhandler, formatter),
+		ReviseApplication:      NewReviseApplicationHandler(e.ReviseApplication, mux, decoder, encoder, errhandler, formatter),
+		WithdrawApplication:    NewWithdrawApplicationHandler(e.WithdrawApplication, mux, decoder, encoder, errhandler, formatter),
+		AcceptApplication:      NewAcceptApplicationHandler(e.AcceptApplication, mux, decoder, encoder, errhandler, formatter),
+		DenyApplication:        NewDenyApplicationHandler(e.DenyApplication, mux, decoder, encoder, errhandler, formatter),
+		DeleteApplication:      NewDeleteApplicationHandler(e.DeleteApplication, mux, decoder, encoder, errhandler, formatter),
+		ListTemplates:          NewListTemplatesHandler(e.ListTemplates, mux, decoder, encoder, errhandler, formatter),
+		GetTemplate:            NewGetTemplateHandler(e.GetTemplate, mux, decoder, encoder, errhandler, formatter),
+		CreateTemplate:         NewCreateTemplateHandler(e.CreateTemplate, mux, decoder, encoder, errhandler, formatter),
+		UpdateTemplate:         NewUpdateTemplateHandler(e.UpdateTemplate, mux, decoder, encoder, errhandler, formatter),
+		PublishTemplate:        NewPublishTemplateHandler(e.PublishTemplate, mux, decoder, encoder, errhandler, formatter),
+		ArchiveTemplate:        NewArchiveTemplateHandler(e.ArchiveTemplate, mux, decoder, encoder, errhandler, formatter),
+		Livez:                  NewLivezHandler(e.Livez, mux, decoder, encoder, errhandler, formatter),
+		Readyz:                 NewReadyzHandler(e.Readyz, mux, decoder, encoder, errhandler, formatter),
 	}
 }
 
@@ -115,6 +160,21 @@ func (s *Server) Service() string { return "lfx_v2_formation_service" }
 
 // Use wraps the server handlers with the given middleware.
 func (s *Server) Use(m func(http.Handler) http.Handler) {
+	s.ListCompanies = m(s.ListCompanies)
+	s.CreateCompany = m(s.CreateCompany)
+	s.GetCompany = m(s.GetCompany)
+	s.UpdateCompany = m(s.UpdateCompany)
+	s.DeleteCompany = m(s.DeleteCompany)
+	s.ListCompanyRequests = m(s.ListCompanyRequests)
+	s.AcceptCompanyRequest = m(s.AcceptCompanyRequest)
+	s.DeclineCompanyRequest = m(s.DeclineCompanyRequest)
+	s.GetCompanyQuote = m(s.GetCompanyQuote)
+	s.PutCompanyQuote = m(s.PutCompanyQuote)
+	s.GetCompanySettings = m(s.GetCompanySettings)
+	s.PutCompanySettings = m(s.PutCompanySettings)
+	s.CreateCompanyRequest = m(s.CreateCompanyRequest)
+	s.ListMyCompanyRequests = m(s.ListMyCompanyRequests)
+	s.WithdrawCompanyRequest = m(s.WithdrawCompanyRequest)
 	s.GetFormation = m(s.GetFormation)
 	s.GetFormationActivity = m(s.GetFormationActivity)
 	s.SetItemStatus = m(s.SetItemStatus)
@@ -141,6 +201,21 @@ func (s *Server) MethodNames() []string { return lfxv2formationservice.MethodNam
 
 // Mount configures the mux to serve the lfx_v2_formation_service endpoints.
 func Mount(mux goahttp.Muxer, h *Server) {
+	MountListCompaniesHandler(mux, h.ListCompanies)
+	MountCreateCompanyHandler(mux, h.CreateCompany)
+	MountGetCompanyHandler(mux, h.GetCompany)
+	MountUpdateCompanyHandler(mux, h.UpdateCompany)
+	MountDeleteCompanyHandler(mux, h.DeleteCompany)
+	MountListCompanyRequestsHandler(mux, h.ListCompanyRequests)
+	MountAcceptCompanyRequestHandler(mux, h.AcceptCompanyRequest)
+	MountDeclineCompanyRequestHandler(mux, h.DeclineCompanyRequest)
+	MountGetCompanyQuoteHandler(mux, h.GetCompanyQuote)
+	MountPutCompanyQuoteHandler(mux, h.PutCompanyQuote)
+	MountGetCompanySettingsHandler(mux, h.GetCompanySettings)
+	MountPutCompanySettingsHandler(mux, h.PutCompanySettings)
+	MountCreateCompanyRequestHandler(mux, h.CreateCompanyRequest)
+	MountListMyCompanyRequestsHandler(mux, h.ListMyCompanyRequests)
+	MountWithdrawCompanyRequestHandler(mux, h.WithdrawCompanyRequest)
 	MountGetFormationHandler(mux, h.GetFormation)
 	MountGetFormationActivityHandler(mux, h.GetFormationActivity)
 	MountSetItemStatusHandler(mux, h.SetItemStatus)
@@ -165,6 +240,811 @@ func Mount(mux goahttp.Muxer, h *Server) {
 // Mount configures the mux to serve the lfx_v2_formation_service endpoints.
 func (s *Server) Mount(mux goahttp.Muxer) {
 	Mount(mux, s)
+}
+
+// MountListCompaniesHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "list_companies" endpoint.
+func MountListCompaniesHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/companies", f)
+}
+
+// NewListCompaniesHandler creates a HTTP handler which loads the HTTP request
+// and calls the "lfx_v2_formation_service" service "list_companies" endpoint.
+func NewListCompaniesHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeListCompaniesRequest(mux, decoder)
+		encodeResponse = EncodeListCompaniesResponse(encoder)
+		encodeError    = EncodeListCompaniesError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "list_companies")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountCreateCompanyHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "create_company" endpoint.
+func MountCreateCompanyHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/formations/{project_uid}/companies", f)
+}
+
+// NewCreateCompanyHandler creates a HTTP handler which loads the HTTP request
+// and calls the "lfx_v2_formation_service" service "create_company" endpoint.
+func NewCreateCompanyHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeCreateCompanyRequest(mux, decoder)
+		encodeResponse = EncodeCreateCompanyResponse(encoder)
+		encodeError    = EncodeCreateCompanyError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "create_company")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountGetCompanyHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "get_company" endpoint.
+func MountGetCompanyHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/companies/{uid}", f)
+}
+
+// NewGetCompanyHandler creates a HTTP handler which loads the HTTP request and
+// calls the "lfx_v2_formation_service" service "get_company" endpoint.
+func NewGetCompanyHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeGetCompanyRequest(mux, decoder)
+		encodeResponse = EncodeGetCompanyResponse(encoder)
+		encodeError    = EncodeGetCompanyError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "get_company")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountUpdateCompanyHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "update_company" endpoint.
+func MountUpdateCompanyHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("PUT", "/formations/{project_uid}/companies/{uid}", f)
+}
+
+// NewUpdateCompanyHandler creates a HTTP handler which loads the HTTP request
+// and calls the "lfx_v2_formation_service" service "update_company" endpoint.
+func NewUpdateCompanyHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeUpdateCompanyRequest(mux, decoder)
+		encodeResponse = EncodeUpdateCompanyResponse(encoder)
+		encodeError    = EncodeUpdateCompanyError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "update_company")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountDeleteCompanyHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "delete_company" endpoint.
+func MountDeleteCompanyHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("DELETE", "/formations/{project_uid}/companies/{uid}", f)
+}
+
+// NewDeleteCompanyHandler creates a HTTP handler which loads the HTTP request
+// and calls the "lfx_v2_formation_service" service "delete_company" endpoint.
+func NewDeleteCompanyHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeDeleteCompanyRequest(mux, decoder)
+		encodeResponse = EncodeDeleteCompanyResponse(encoder)
+		encodeError    = EncodeDeleteCompanyError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "delete_company")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountListCompanyRequestsHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint.
+func MountListCompanyRequestsHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/company-requests", f)
+}
+
+// NewListCompanyRequestsHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "list_company_requests" endpoint.
+func NewListCompanyRequestsHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeListCompanyRequestsRequest(mux, decoder)
+		encodeResponse = EncodeListCompanyRequestsResponse(encoder)
+		encodeError    = EncodeListCompanyRequestsError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "list_company_requests")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountAcceptCompanyRequestHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint.
+func MountAcceptCompanyRequestHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/formations/{project_uid}/company-requests/{uid}/accept", f)
+}
+
+// NewAcceptCompanyRequestHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "accept_company_request" endpoint.
+func NewAcceptCompanyRequestHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeAcceptCompanyRequestRequest(mux, decoder)
+		encodeResponse = EncodeAcceptCompanyRequestResponse(encoder)
+		encodeError    = EncodeAcceptCompanyRequestError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "accept_company_request")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountDeclineCompanyRequestHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint.
+func MountDeclineCompanyRequestHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/formations/{project_uid}/company-requests/{uid}/decline", f)
+}
+
+// NewDeclineCompanyRequestHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "decline_company_request" endpoint.
+func NewDeclineCompanyRequestHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeDeclineCompanyRequestRequest(mux, decoder)
+		encodeResponse = EncodeDeclineCompanyRequestResponse(encoder)
+		encodeError    = EncodeDeclineCompanyRequestError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "decline_company_request")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountGetCompanyQuoteHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint.
+func MountGetCompanyQuoteHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/companies/{uid}/quote", f)
+}
+
+// NewGetCompanyQuoteHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service "get_company_quote"
+// endpoint.
+func NewGetCompanyQuoteHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeGetCompanyQuoteRequest(mux, decoder)
+		encodeResponse = EncodeGetCompanyQuoteResponse(encoder)
+		encodeError    = EncodeGetCompanyQuoteError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "get_company_quote")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountPutCompanyQuoteHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint.
+func MountPutCompanyQuoteHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("PUT", "/formations/{project_uid}/companies/{uid}/quote", f)
+}
+
+// NewPutCompanyQuoteHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service "put_company_quote"
+// endpoint.
+func NewPutCompanyQuoteHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodePutCompanyQuoteRequest(mux, decoder)
+		encodeResponse = EncodePutCompanyQuoteResponse(encoder)
+		encodeError    = EncodePutCompanyQuoteError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "put_company_quote")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountGetCompanySettingsHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint.
+func MountGetCompanySettingsHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/company-settings", f)
+}
+
+// NewGetCompanySettingsHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "get_company_settings" endpoint.
+func NewGetCompanySettingsHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeGetCompanySettingsRequest(mux, decoder)
+		encodeResponse = EncodeGetCompanySettingsResponse(encoder)
+		encodeError    = EncodeGetCompanySettingsError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "get_company_settings")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountPutCompanySettingsHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint.
+func MountPutCompanySettingsHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("PUT", "/formations/{project_uid}/company-settings", f)
+}
+
+// NewPutCompanySettingsHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "put_company_settings" endpoint.
+func NewPutCompanySettingsHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodePutCompanySettingsRequest(mux, decoder)
+		encodeResponse = EncodePutCompanySettingsResponse(encoder)
+		encodeError    = EncodePutCompanySettingsError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "put_company_settings")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountCreateCompanyRequestHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "create_company_request" endpoint.
+func MountCreateCompanyRequestHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/formations/{project_uid}/company-requests", f)
+}
+
+// NewCreateCompanyRequestHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "create_company_request" endpoint.
+func NewCreateCompanyRequestHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeCreateCompanyRequestRequest(mux, decoder)
+		encodeResponse = EncodeCreateCompanyRequestResponse(encoder)
+		encodeError    = EncodeCreateCompanyRequestError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "create_company_request")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountListMyCompanyRequestsHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint.
+func MountListMyCompanyRequestsHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/formations/{project_uid}/company-requests/mine", f)
+}
+
+// NewListMyCompanyRequestsHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "list_my_company_requests" endpoint.
+func NewListMyCompanyRequestsHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeListMyCompanyRequestsRequest(mux, decoder)
+		encodeResponse = EncodeListMyCompanyRequestsResponse(encoder)
+		encodeError    = EncodeListMyCompanyRequestsError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "list_my_company_requests")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountWithdrawCompanyRequestHandler configures the mux to serve the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint.
+func MountWithdrawCompanyRequestHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/formations/{project_uid}/company-requests/{uid}/withdraw", f)
+}
+
+// NewWithdrawCompanyRequestHandler creates a HTTP handler which loads the HTTP
+// request and calls the "lfx_v2_formation_service" service
+// "withdraw_company_request" endpoint.
+func NewWithdrawCompanyRequestHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeWithdrawCompanyRequestRequest(mux, decoder)
+		encodeResponse = EncodeWithdrawCompanyRequestResponse(encoder)
+		encodeError    = EncodeWithdrawCompanyRequestError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "withdraw_company_request")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "lfx_v2_formation_service")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
 }
 
 // MountGetFormationHandler configures the mux to serve the

@@ -24,6 +24,2887 @@ import (
 	goa "goa.design/goa/v3/pkg"
 )
 
+// BuildListCompaniesRequest instantiates a HTTP request object with method and
+// path set to call the "lfx_v2_formation_service" service "list_companies"
+// endpoint
+func (c *Client) BuildListCompaniesRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.ListCompaniesPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "list_companies", "*lfxv2formationservice.ListCompaniesPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListCompaniesLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "list_companies", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListCompaniesRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service list_companies server.
+func EncodeListCompaniesRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.ListCompaniesPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "list_companies", "*lfxv2formationservice.ListCompaniesPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListCompaniesResponse returns a decoder for responses returned by the
+// lfx_v2_formation_service list_companies endpoint. restoreBody controls
+// whether the response body should be restored after having been read.
+// DecodeListCompaniesResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeListCompaniesResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ListCompaniesResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			p := NewListCompaniesFormationCompanyListOK(&body)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyList{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyList(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyList(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListCompaniesBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body ListCompaniesForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body ListCompaniesNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body ListCompaniesConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ListCompaniesVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body ListCompaniesUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_companies", err)
+			}
+			err = ValidateListCompaniesUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_companies", err)
+			}
+			return nil, NewListCompaniesUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "list_companies", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildCreateCompanyRequest instantiates a HTTP request object with method and
+// path set to call the "lfx_v2_formation_service" service "create_company"
+// endpoint
+func (c *Client) BuildCreateCompanyRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.CreateCompanyPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "create_company", "*lfxv2formationservice.CreateCompanyPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateCompanyLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "create_company", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeCreateCompanyRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service create_company server.
+func EncodeCreateCompanyRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.CreateCompanyPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "create_company", "*lfxv2formationservice.CreateCompanyPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		body := NewCreateCompanyRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("lfx_v2_formation_service", "create_company", err)
+		}
+		return nil
+	}
+}
+
+// DecodeCreateCompanyResponse returns a decoder for responses returned by the
+// lfx_v2_formation_service create_company endpoint. restoreBody controls
+// whether the response body should be restored after having been read.
+// DecodeCreateCompanyResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeCreateCompanyResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusCreated:
+			var (
+				body CreateCompanyResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewCreateCompanyFormationCompanyResultCreated(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body CreateCompanyBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body CreateCompanyForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body CreateCompanyNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body CreateCompanyConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body CreateCompanyVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body CreateCompanyUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company", err)
+			}
+			err = ValidateCreateCompanyUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company", err)
+			}
+			return nil, NewCreateCompanyUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "create_company", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildGetCompanyRequest instantiates a HTTP request object with method and
+// path set to call the "lfx_v2_formation_service" service "get_company"
+// endpoint
+func (c *Client) BuildGetCompanyRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.GetCompanyPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company", "*lfxv2formationservice.GetCompanyPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GetCompanyLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "get_company", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeGetCompanyRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service get_company server.
+func EncodeGetCompanyRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.GetCompanyPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company", "*lfxv2formationservice.GetCompanyPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeGetCompanyResponse returns a decoder for responses returned by the
+// lfx_v2_formation_service get_company endpoint. restoreBody controls whether
+// the response body should be restored after having been read.
+// DecodeGetCompanyResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeGetCompanyResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body GetCompanyResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewGetCompanyFormationCompanyResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body GetCompanyBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body GetCompanyForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body GetCompanyNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body GetCompanyConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body GetCompanyVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body GetCompanyUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company", err)
+			}
+			err = ValidateGetCompanyUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company", err)
+			}
+			return nil, NewGetCompanyUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "get_company", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateCompanyRequest instantiates a HTTP request object with method and
+// path set to call the "lfx_v2_formation_service" service "update_company"
+// endpoint
+func (c *Client) BuildUpdateCompanyRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.UpdateCompanyPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "update_company", "*lfxv2formationservice.UpdateCompanyPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateCompanyLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("PUT", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "update_company", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateCompanyRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service update_company server.
+func EncodeUpdateCompanyRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.UpdateCompanyPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "update_company", "*lfxv2formationservice.UpdateCompanyPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		body := NewUpdateCompanyRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("lfx_v2_formation_service", "update_company", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateCompanyResponse returns a decoder for responses returned by the
+// lfx_v2_formation_service update_company endpoint. restoreBody controls
+// whether the response body should be restored after having been read.
+// DecodeUpdateCompanyResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeUpdateCompanyResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateCompanyResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewUpdateCompanyFormationCompanyResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateCompanyBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body UpdateCompanyForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body UpdateCompanyNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body UpdateCompanyConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateCompanyVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body UpdateCompanyUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "update_company", err)
+			}
+			err = ValidateUpdateCompanyUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "update_company", err)
+			}
+			return nil, NewUpdateCompanyUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "update_company", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildDeleteCompanyRequest instantiates a HTTP request object with method and
+// path set to call the "lfx_v2_formation_service" service "delete_company"
+// endpoint
+func (c *Client) BuildDeleteCompanyRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.DeleteCompanyPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "delete_company", "*lfxv2formationservice.DeleteCompanyPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeleteCompanyLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "delete_company", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeDeleteCompanyRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service delete_company server.
+func EncodeDeleteCompanyRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.DeleteCompanyPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "delete_company", "*lfxv2formationservice.DeleteCompanyPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeDeleteCompanyResponse returns a decoder for responses returned by the
+// lfx_v2_formation_service delete_company endpoint. restoreBody controls
+// whether the response body should be restored after having been read.
+// DecodeDeleteCompanyResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeDeleteCompanyResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusNoContent:
+			return nil, nil
+		case http.StatusBadRequest:
+			var (
+				body DeleteCompanyBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body DeleteCompanyForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body DeleteCompanyNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body DeleteCompanyConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body DeleteCompanyVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body DeleteCompanyUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "delete_company", err)
+			}
+			err = ValidateDeleteCompanyUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "delete_company", err)
+			}
+			return nil, NewDeleteCompanyUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "delete_company", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildListCompanyRequestsRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "list_company_requests" endpoint
+func (c *Client) BuildListCompanyRequestsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.ListCompanyRequestsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "list_company_requests", "*lfxv2formationservice.ListCompanyRequestsPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListCompanyRequestsLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "list_company_requests", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListCompanyRequestsRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service list_company_requests server.
+func EncodeListCompanyRequestsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.ListCompanyRequestsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "list_company_requests", "*lfxv2formationservice.ListCompanyRequestsPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListCompanyRequestsResponse returns a decoder for responses returned
+// by the lfx_v2_formation_service list_company_requests endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeListCompanyRequestsResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeListCompanyRequestsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ListCompanyRequestsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			p := NewListCompanyRequestsFormationCompanyRequestListOK(&body)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestList{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestList(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestList(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListCompanyRequestsBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body ListCompanyRequestsForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body ListCompanyRequestsNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body ListCompanyRequestsConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ListCompanyRequestsVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body ListCompanyRequestsUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			err = ValidateListCompanyRequestsUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_company_requests", err)
+			}
+			return nil, NewListCompanyRequestsUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "list_company_requests", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildAcceptCompanyRequestRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "accept_company_request" endpoint
+func (c *Client) BuildAcceptCompanyRequestRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.AcceptCompanyRequestPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "accept_company_request", "*lfxv2formationservice.AcceptCompanyRequestPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AcceptCompanyRequestLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "accept_company_request", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeAcceptCompanyRequestRequest returns an encoder for requests sent to
+// the lfx_v2_formation_service accept_company_request server.
+func EncodeAcceptCompanyRequestRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.AcceptCompanyRequestPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "accept_company_request", "*lfxv2formationservice.AcceptCompanyRequestPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeAcceptCompanyRequestResponse returns a decoder for responses returned
+// by the lfx_v2_formation_service accept_company_request endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeAcceptCompanyRequestResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeAcceptCompanyRequestResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body AcceptCompanyRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewAcceptCompanyRequestFormationCompanyRequestResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body AcceptCompanyRequestBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body AcceptCompanyRequestForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body AcceptCompanyRequestNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body AcceptCompanyRequestConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body AcceptCompanyRequestVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body AcceptCompanyRequestUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			err = ValidateAcceptCompanyRequestUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "accept_company_request", err)
+			}
+			return nil, NewAcceptCompanyRequestUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "accept_company_request", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildDeclineCompanyRequestRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "decline_company_request" endpoint
+func (c *Client) BuildDeclineCompanyRequestRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.DeclineCompanyRequestPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "decline_company_request", "*lfxv2formationservice.DeclineCompanyRequestPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: DeclineCompanyRequestLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "decline_company_request", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeDeclineCompanyRequestRequest returns an encoder for requests sent to
+// the lfx_v2_formation_service decline_company_request server.
+func EncodeDeclineCompanyRequestRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.DeclineCompanyRequestPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "decline_company_request", "*lfxv2formationservice.DeclineCompanyRequestPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeDeclineCompanyRequestResponse returns a decoder for responses returned
+// by the lfx_v2_formation_service decline_company_request endpoint.
+// restoreBody controls whether the response body should be restored after
+// having been read.
+// DecodeDeclineCompanyRequestResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeDeclineCompanyRequestResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body DeclineCompanyRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewDeclineCompanyRequestFormationCompanyRequestResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body DeclineCompanyRequestBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body DeclineCompanyRequestForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body DeclineCompanyRequestNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body DeclineCompanyRequestConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body DeclineCompanyRequestVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body DeclineCompanyRequestUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			err = ValidateDeclineCompanyRequestUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "decline_company_request", err)
+			}
+			return nil, NewDeclineCompanyRequestUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "decline_company_request", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildGetCompanyQuoteRequest instantiates a HTTP request object with method
+// and path set to call the "lfx_v2_formation_service" service
+// "get_company_quote" endpoint
+func (c *Client) BuildGetCompanyQuoteRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.GetCompanyQuotePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company_quote", "*lfxv2formationservice.GetCompanyQuotePayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GetCompanyQuoteLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "get_company_quote", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeGetCompanyQuoteRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service get_company_quote server.
+func EncodeGetCompanyQuoteRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.GetCompanyQuotePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company_quote", "*lfxv2formationservice.GetCompanyQuotePayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeGetCompanyQuoteResponse returns a decoder for responses returned by
+// the lfx_v2_formation_service get_company_quote endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeGetCompanyQuoteResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeGetCompanyQuoteResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body GetCompanyQuoteResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewGetCompanyQuoteFormationCompanyQuoteResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyQuoteResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyQuoteResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyQuoteResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body GetCompanyQuoteBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body GetCompanyQuoteForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body GetCompanyQuoteNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body GetCompanyQuoteConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body GetCompanyQuoteVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body GetCompanyQuoteUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			err = ValidateGetCompanyQuoteUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_quote", err)
+			}
+			return nil, NewGetCompanyQuoteUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "get_company_quote", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildPutCompanyQuoteRequest instantiates a HTTP request object with method
+// and path set to call the "lfx_v2_formation_service" service
+// "put_company_quote" endpoint
+func (c *Client) BuildPutCompanyQuoteRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.PutCompanyQuotePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "put_company_quote", "*lfxv2formationservice.PutCompanyQuotePayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: PutCompanyQuoteLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("PUT", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "put_company_quote", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodePutCompanyQuoteRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service put_company_quote server.
+func EncodePutCompanyQuoteRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.PutCompanyQuotePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "put_company_quote", "*lfxv2formationservice.PutCompanyQuotePayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		body := NewPutCompanyQuoteRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("lfx_v2_formation_service", "put_company_quote", err)
+		}
+		return nil
+	}
+}
+
+// DecodePutCompanyQuoteResponse returns a decoder for responses returned by
+// the lfx_v2_formation_service put_company_quote endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodePutCompanyQuoteResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodePutCompanyQuoteResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body PutCompanyQuoteResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewPutCompanyQuoteFormationCompanyQuoteResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyQuoteResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyQuoteResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyQuoteResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body PutCompanyQuoteBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body PutCompanyQuoteForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body PutCompanyQuoteNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body PutCompanyQuoteConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body PutCompanyQuoteVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body PutCompanyQuoteUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			err = ValidatePutCompanyQuoteUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_quote", err)
+			}
+			return nil, NewPutCompanyQuoteUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "put_company_quote", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildGetCompanySettingsRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "get_company_settings" endpoint
+func (c *Client) BuildGetCompanySettingsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.GetCompanySettingsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company_settings", "*lfxv2formationservice.GetCompanySettingsPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: GetCompanySettingsLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "get_company_settings", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeGetCompanySettingsRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service get_company_settings server.
+func EncodeGetCompanySettingsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.GetCompanySettingsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "get_company_settings", "*lfxv2formationservice.GetCompanySettingsPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeGetCompanySettingsResponse returns a decoder for responses returned by
+// the lfx_v2_formation_service get_company_settings endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeGetCompanySettingsResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeGetCompanySettingsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body GetCompanySettingsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewGetCompanySettingsFormationCompanySettingsResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanySettingsResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanySettingsResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanySettingsResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body GetCompanySettingsBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body GetCompanySettingsForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body GetCompanySettingsNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body GetCompanySettingsConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body GetCompanySettingsVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body GetCompanySettingsUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			err = ValidateGetCompanySettingsUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "get_company_settings", err)
+			}
+			return nil, NewGetCompanySettingsUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "get_company_settings", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildPutCompanySettingsRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "put_company_settings" endpoint
+func (c *Client) BuildPutCompanySettingsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.PutCompanySettingsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "put_company_settings", "*lfxv2formationservice.PutCompanySettingsPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: PutCompanySettingsLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("PUT", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "put_company_settings", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodePutCompanySettingsRequest returns an encoder for requests sent to the
+// lfx_v2_formation_service put_company_settings server.
+func EncodePutCompanySettingsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.PutCompanySettingsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "put_company_settings", "*lfxv2formationservice.PutCompanySettingsPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		body := NewPutCompanySettingsRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("lfx_v2_formation_service", "put_company_settings", err)
+		}
+		return nil
+	}
+}
+
+// DecodePutCompanySettingsResponse returns a decoder for responses returned by
+// the lfx_v2_formation_service put_company_settings endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodePutCompanySettingsResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodePutCompanySettingsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body PutCompanySettingsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewPutCompanySettingsFormationCompanySettingsResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanySettingsResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanySettingsResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanySettingsResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body PutCompanySettingsBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body PutCompanySettingsForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body PutCompanySettingsNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body PutCompanySettingsConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body PutCompanySettingsVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body PutCompanySettingsUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			err = ValidatePutCompanySettingsUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "put_company_settings", err)
+			}
+			return nil, NewPutCompanySettingsUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "put_company_settings", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildCreateCompanyRequestRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "create_company_request" endpoint
+func (c *Client) BuildCreateCompanyRequestRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.CreateCompanyRequestPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "create_company_request", "*lfxv2formationservice.CreateCompanyRequestPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: CreateCompanyRequestLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "create_company_request", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeCreateCompanyRequestRequest returns an encoder for requests sent to
+// the lfx_v2_formation_service create_company_request server.
+func EncodeCreateCompanyRequestRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.CreateCompanyRequestPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "create_company_request", "*lfxv2formationservice.CreateCompanyRequestPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		body := NewCreateCompanyRequestRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("lfx_v2_formation_service", "create_company_request", err)
+		}
+		return nil
+	}
+}
+
+// DecodeCreateCompanyRequestResponse returns a decoder for responses returned
+// by the lfx_v2_formation_service create_company_request endpoint. restoreBody
+// controls whether the response body should be restored after having been read.
+// DecodeCreateCompanyRequestResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeCreateCompanyRequestResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusCreated:
+			var (
+				body CreateCompanyRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewCreateCompanyRequestFormationCompanyRequestResultCreated(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body CreateCompanyRequestBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body CreateCompanyRequestForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body CreateCompanyRequestNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body CreateCompanyRequestConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body CreateCompanyRequestVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body CreateCompanyRequestUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			err = ValidateCreateCompanyRequestUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "create_company_request", err)
+			}
+			return nil, NewCreateCompanyRequestUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "create_company_request", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildListMyCompanyRequestsRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "list_my_company_requests" endpoint
+func (c *Client) BuildListMyCompanyRequestsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.ListMyCompanyRequestsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "list_my_company_requests", "*lfxv2formationservice.ListMyCompanyRequestsPayload", v)
+		}
+		projectUID = p.ProjectUID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListMyCompanyRequestsLfxV2FormationServicePath(projectUID)}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "list_my_company_requests", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListMyCompanyRequestsRequest returns an encoder for requests sent to
+// the lfx_v2_formation_service list_my_company_requests server.
+func EncodeListMyCompanyRequestsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.ListMyCompanyRequestsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "list_my_company_requests", "*lfxv2formationservice.ListMyCompanyRequestsPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListMyCompanyRequestsResponse returns a decoder for responses returned
+// by the lfx_v2_formation_service list_my_company_requests endpoint.
+// restoreBody controls whether the response body should be restored after
+// having been read.
+// DecodeListMyCompanyRequestsResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeListMyCompanyRequestsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ListMyCompanyRequestsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			p := NewListMyCompanyRequestsFormationCompanyRequestListOK(&body)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestList{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestList(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestList(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListMyCompanyRequestsBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body ListMyCompanyRequestsForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body ListMyCompanyRequestsNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body ListMyCompanyRequestsConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ListMyCompanyRequestsVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body ListMyCompanyRequestsUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			err = ValidateListMyCompanyRequestsUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "list_my_company_requests", err)
+			}
+			return nil, NewListMyCompanyRequestsUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "list_my_company_requests", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildWithdrawCompanyRequestRequest instantiates a HTTP request object with
+// method and path set to call the "lfx_v2_formation_service" service
+// "withdraw_company_request" endpoint
+func (c *Client) BuildWithdrawCompanyRequestRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		projectUID string
+		uid        string
+	)
+	{
+		p, ok := v.(*lfxv2formationservice.WithdrawCompanyRequestPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("lfx_v2_formation_service", "withdraw_company_request", "*lfxv2formationservice.WithdrawCompanyRequestPayload", v)
+		}
+		projectUID = p.ProjectUID
+		uid = p.UID
+	}
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: WithdrawCompanyRequestLfxV2FormationServicePath(projectUID, uid)}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("lfx_v2_formation_service", "withdraw_company_request", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeWithdrawCompanyRequestRequest returns an encoder for requests sent to
+// the lfx_v2_formation_service withdraw_company_request server.
+func EncodeWithdrawCompanyRequestRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*lfxv2formationservice.WithdrawCompanyRequestPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("lfx_v2_formation_service", "withdraw_company_request", "*lfxv2formationservice.WithdrawCompanyRequestPayload", v)
+		}
+		if p.BearerToken != nil {
+			head := *p.BearerToken
+			if !strings.Contains(head, " ") {
+				req.Header.Set("Authorization", "Bearer "+head)
+			} else {
+				req.Header.Set("Authorization", head)
+			}
+		}
+		{
+			head := p.IfMatch
+			headStr := strconv.FormatInt(head, 10)
+			req.Header.Set("If-Match", headStr)
+		}
+		values := req.URL.Query()
+		values.Add("v", p.Version)
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeWithdrawCompanyRequestResponse returns a decoder for responses
+// returned by the lfx_v2_formation_service withdraw_company_request endpoint.
+// restoreBody controls whether the response body should be restored after
+// having been read.
+// DecodeWithdrawCompanyRequestResponse may return the following errors:
+//   - "BadRequest" (type *lfxv2formationservice.CompanyError): http.StatusBadRequest
+//   - "Forbidden" (type *lfxv2formationservice.CompanyError): http.StatusForbidden
+//   - "NotFound" (type *lfxv2formationservice.CompanyError): http.StatusNotFound
+//   - "Conflict" (type *lfxv2formationservice.CompanyError): http.StatusConflict
+//   - "VersionMismatch" (type *lfxv2formationservice.CompanyError): http.StatusPreconditionFailed
+//   - "Unauthorized" (type *lfxv2formationservice.UnauthorizedError): http.StatusUnauthorized
+//   - error: internal error
+func DecodeWithdrawCompanyRequestResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (any, error) {
+		if restoreBody {
+			b, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, err
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer resp.Body.Close()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body WithdrawCompanyRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			var (
+				etag *string
+			)
+			etagRaw := resp.Header.Get("Etag")
+			if etagRaw != "" {
+				etag = &etagRaw
+			}
+			p := NewWithdrawCompanyRequestFormationCompanyRequestResultOK(&body, etag)
+			view := "default"
+			vres := &lfxv2formationserviceviews.FormationCompanyRequestResult{Projected: p, View: view}
+			if err = lfxv2formationserviceviews.ValidateFormationCompanyRequestResult(vres); err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			res := lfxv2formationservice.NewFormationCompanyRequestResult(vres)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body WithdrawCompanyRequestBadRequestResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestBadRequestResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestBadRequest(&body)
+		case http.StatusForbidden:
+			var (
+				body WithdrawCompanyRequestForbiddenResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestForbiddenResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestForbidden(&body)
+		case http.StatusNotFound:
+			var (
+				body WithdrawCompanyRequestNotFoundResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestNotFoundResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestNotFound(&body)
+		case http.StatusConflict:
+			var (
+				body WithdrawCompanyRequestConflictResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestConflictResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestConflict(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body WithdrawCompanyRequestVersionMismatchResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestVersionMismatchResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestVersionMismatch(&body)
+		case http.StatusUnauthorized:
+			var (
+				body WithdrawCompanyRequestUnauthorizedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			err = ValidateWithdrawCompanyRequestUnauthorizedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("lfx_v2_formation_service", "withdraw_company_request", err)
+			}
+			return nil, NewWithdrawCompanyRequestUnauthorized(&body)
+		default:
+			body, _ := io.ReadAll(resp.Body)
+			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "withdraw_company_request", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildGetFormationRequest instantiates a HTTP request object with method and
 // path set to call the "lfx_v2_formation_service" service "get_formation"
 // endpoint
@@ -2598,6 +5479,55 @@ func DecodeReadyzResponse(decoder func(*http.Response) goahttp.Decoder, restoreB
 			return nil, goahttp.ErrInvalidResponse("lfx_v2_formation_service", "readyz", resp.StatusCode, string(body))
 		}
 	}
+}
+
+// unmarshalFormationCompanyResponseBodyToLfxv2formationserviceviewsFormationCompanyView
+// builds a value of type *lfxv2formationserviceviews.FormationCompanyView from
+// a value of type *FormationCompanyResponseBody.
+func unmarshalFormationCompanyResponseBodyToLfxv2formationserviceviewsFormationCompanyView(v *FormationCompanyResponseBody) *lfxv2formationserviceviews.FormationCompanyView {
+	res := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              v.UID,
+		ProjectUID:       v.ProjectUID,
+		Origin:           v.Origin,
+		Revision:         v.Revision,
+		CreatedBy:        v.CreatedBy,
+		CreatedAt:        v.CreatedAt,
+		UpdatedAt:        v.UpdatedAt,
+		OrgName:          v.OrgName,
+		AccountID:        v.AccountID,
+		OrgID:            v.OrgID,
+		Tier:             v.Tier,
+		MainContactName:  v.MainContactName,
+		MainContactEmail: v.MainContactEmail,
+		Notes:            v.Notes,
+	}
+
+	return res
+}
+
+// unmarshalFormationCompanyRequestResponseBodyToLfxv2formationserviceviewsFormationCompanyRequestView
+// builds a value of type
+// *lfxv2formationserviceviews.FormationCompanyRequestView from a value of type
+// *FormationCompanyRequestResponseBody.
+func unmarshalFormationCompanyRequestResponseBodyToLfxv2formationserviceviewsFormationCompanyRequestView(v *FormationCompanyRequestResponseBody) *lfxv2formationserviceviews.FormationCompanyRequestView {
+	res := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         v.UID,
+		ProjectUID:  v.ProjectUID,
+		OrgName:     v.OrgName,
+		AccountID:   v.AccountID,
+		OrgID:       v.OrgID,
+		RequestedBy: v.RequestedBy,
+		Message:     v.Message,
+		Status:      v.Status,
+		DecidedBy:   v.DecidedBy,
+		DecidedAt:   v.DecidedAt,
+		CompanyUID:  v.CompanyUID,
+		Revision:    v.Revision,
+		CreatedAt:   v.CreatedAt,
+		UpdatedAt:   v.UpdatedAt,
+	}
+
+	return res
 }
 
 // unmarshalFormationSectionResponseBodyToLfxv2formationserviceviewsFormationSectionView

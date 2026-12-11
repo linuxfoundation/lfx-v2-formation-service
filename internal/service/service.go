@@ -71,6 +71,10 @@ type Service struct {
 	// application created here.
 	applicationTeam string
 
+	// companies stores the formation company set (companies, requests,
+	// quotes, settings). Nil fails every company route as a 500.
+	companies port.CompanyRepository
+
 	// uow runs an item mutation and its activity entry as one transaction.
 	// UpdateItem fails closed (a plain error, not a declared error type,
 	// so it falls through as a 500) when this is nil rather than writing

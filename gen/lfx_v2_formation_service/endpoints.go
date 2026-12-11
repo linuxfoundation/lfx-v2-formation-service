@@ -17,25 +17,40 @@ import (
 
 // Endpoints wraps the "lfx_v2_formation_service" service endpoints.
 type Endpoints struct {
-	GetFormation         goa.Endpoint
-	GetFormationActivity goa.Endpoint
-	SetItemStatus        goa.Endpoint
-	AssignItem           goa.Endpoint
-	UpdateItem           goa.Endpoint
-	CreateApplication    goa.Endpoint
-	ReviseApplication    goa.Endpoint
-	WithdrawApplication  goa.Endpoint
-	AcceptApplication    goa.Endpoint
-	DenyApplication      goa.Endpoint
-	DeleteApplication    goa.Endpoint
-	ListTemplates        goa.Endpoint
-	GetTemplate          goa.Endpoint
-	CreateTemplate       goa.Endpoint
-	UpdateTemplate       goa.Endpoint
-	PublishTemplate      goa.Endpoint
-	ArchiveTemplate      goa.Endpoint
-	Livez                goa.Endpoint
-	Readyz               goa.Endpoint
+	ListCompanies          goa.Endpoint
+	CreateCompany          goa.Endpoint
+	GetCompany             goa.Endpoint
+	UpdateCompany          goa.Endpoint
+	DeleteCompany          goa.Endpoint
+	ListCompanyRequests    goa.Endpoint
+	AcceptCompanyRequest   goa.Endpoint
+	DeclineCompanyRequest  goa.Endpoint
+	GetCompanyQuote        goa.Endpoint
+	PutCompanyQuote        goa.Endpoint
+	GetCompanySettings     goa.Endpoint
+	PutCompanySettings     goa.Endpoint
+	CreateCompanyRequest   goa.Endpoint
+	ListMyCompanyRequests  goa.Endpoint
+	WithdrawCompanyRequest goa.Endpoint
+	GetFormation           goa.Endpoint
+	GetFormationActivity   goa.Endpoint
+	SetItemStatus          goa.Endpoint
+	AssignItem             goa.Endpoint
+	UpdateItem             goa.Endpoint
+	CreateApplication      goa.Endpoint
+	ReviseApplication      goa.Endpoint
+	WithdrawApplication    goa.Endpoint
+	AcceptApplication      goa.Endpoint
+	DenyApplication        goa.Endpoint
+	DeleteApplication      goa.Endpoint
+	ListTemplates          goa.Endpoint
+	GetTemplate            goa.Endpoint
+	CreateTemplate         goa.Endpoint
+	UpdateTemplate         goa.Endpoint
+	PublishTemplate        goa.Endpoint
+	ArchiveTemplate        goa.Endpoint
+	Livez                  goa.Endpoint
+	Readyz                 goa.Endpoint
 }
 
 // NewEndpoints wraps the methods of the "lfx_v2_formation_service" service
@@ -44,31 +59,61 @@ func NewEndpoints(s Service) *Endpoints {
 	// Casting service to Auther interface
 	a := s.(Auther)
 	return &Endpoints{
-		GetFormation:         NewGetFormationEndpoint(s, a.JWTAuth),
-		GetFormationActivity: NewGetFormationActivityEndpoint(s, a.JWTAuth),
-		SetItemStatus:        NewSetItemStatusEndpoint(s, a.JWTAuth),
-		AssignItem:           NewAssignItemEndpoint(s, a.JWTAuth),
-		UpdateItem:           NewUpdateItemEndpoint(s, a.JWTAuth),
-		CreateApplication:    NewCreateApplicationEndpoint(s, a.JWTAuth),
-		ReviseApplication:    NewReviseApplicationEndpoint(s, a.JWTAuth),
-		WithdrawApplication:  NewWithdrawApplicationEndpoint(s, a.JWTAuth),
-		AcceptApplication:    NewAcceptApplicationEndpoint(s, a.JWTAuth),
-		DenyApplication:      NewDenyApplicationEndpoint(s, a.JWTAuth),
-		DeleteApplication:    NewDeleteApplicationEndpoint(s, a.JWTAuth),
-		ListTemplates:        NewListTemplatesEndpoint(s, a.JWTAuth),
-		GetTemplate:          NewGetTemplateEndpoint(s, a.JWTAuth),
-		CreateTemplate:       NewCreateTemplateEndpoint(s, a.JWTAuth),
-		UpdateTemplate:       NewUpdateTemplateEndpoint(s, a.JWTAuth),
-		PublishTemplate:      NewPublishTemplateEndpoint(s, a.JWTAuth),
-		ArchiveTemplate:      NewArchiveTemplateEndpoint(s, a.JWTAuth),
-		Livez:                NewLivezEndpoint(s),
-		Readyz:               NewReadyzEndpoint(s),
+		ListCompanies:          NewListCompaniesEndpoint(s, a.JWTAuth),
+		CreateCompany:          NewCreateCompanyEndpoint(s, a.JWTAuth),
+		GetCompany:             NewGetCompanyEndpoint(s, a.JWTAuth),
+		UpdateCompany:          NewUpdateCompanyEndpoint(s, a.JWTAuth),
+		DeleteCompany:          NewDeleteCompanyEndpoint(s, a.JWTAuth),
+		ListCompanyRequests:    NewListCompanyRequestsEndpoint(s, a.JWTAuth),
+		AcceptCompanyRequest:   NewAcceptCompanyRequestEndpoint(s, a.JWTAuth),
+		DeclineCompanyRequest:  NewDeclineCompanyRequestEndpoint(s, a.JWTAuth),
+		GetCompanyQuote:        NewGetCompanyQuoteEndpoint(s, a.JWTAuth),
+		PutCompanyQuote:        NewPutCompanyQuoteEndpoint(s, a.JWTAuth),
+		GetCompanySettings:     NewGetCompanySettingsEndpoint(s, a.JWTAuth),
+		PutCompanySettings:     NewPutCompanySettingsEndpoint(s, a.JWTAuth),
+		CreateCompanyRequest:   NewCreateCompanyRequestEndpoint(s, a.JWTAuth),
+		ListMyCompanyRequests:  NewListMyCompanyRequestsEndpoint(s, a.JWTAuth),
+		WithdrawCompanyRequest: NewWithdrawCompanyRequestEndpoint(s, a.JWTAuth),
+		GetFormation:           NewGetFormationEndpoint(s, a.JWTAuth),
+		GetFormationActivity:   NewGetFormationActivityEndpoint(s, a.JWTAuth),
+		SetItemStatus:          NewSetItemStatusEndpoint(s, a.JWTAuth),
+		AssignItem:             NewAssignItemEndpoint(s, a.JWTAuth),
+		UpdateItem:             NewUpdateItemEndpoint(s, a.JWTAuth),
+		CreateApplication:      NewCreateApplicationEndpoint(s, a.JWTAuth),
+		ReviseApplication:      NewReviseApplicationEndpoint(s, a.JWTAuth),
+		WithdrawApplication:    NewWithdrawApplicationEndpoint(s, a.JWTAuth),
+		AcceptApplication:      NewAcceptApplicationEndpoint(s, a.JWTAuth),
+		DenyApplication:        NewDenyApplicationEndpoint(s, a.JWTAuth),
+		DeleteApplication:      NewDeleteApplicationEndpoint(s, a.JWTAuth),
+		ListTemplates:          NewListTemplatesEndpoint(s, a.JWTAuth),
+		GetTemplate:            NewGetTemplateEndpoint(s, a.JWTAuth),
+		CreateTemplate:         NewCreateTemplateEndpoint(s, a.JWTAuth),
+		UpdateTemplate:         NewUpdateTemplateEndpoint(s, a.JWTAuth),
+		PublishTemplate:        NewPublishTemplateEndpoint(s, a.JWTAuth),
+		ArchiveTemplate:        NewArchiveTemplateEndpoint(s, a.JWTAuth),
+		Livez:                  NewLivezEndpoint(s),
+		Readyz:                 NewReadyzEndpoint(s),
 	}
 }
 
 // Use applies the given middleware to all the "lfx_v2_formation_service"
 // service endpoints.
 func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
+	e.ListCompanies = m(e.ListCompanies)
+	e.CreateCompany = m(e.CreateCompany)
+	e.GetCompany = m(e.GetCompany)
+	e.UpdateCompany = m(e.UpdateCompany)
+	e.DeleteCompany = m(e.DeleteCompany)
+	e.ListCompanyRequests = m(e.ListCompanyRequests)
+	e.AcceptCompanyRequest = m(e.AcceptCompanyRequest)
+	e.DeclineCompanyRequest = m(e.DeclineCompanyRequest)
+	e.GetCompanyQuote = m(e.GetCompanyQuote)
+	e.PutCompanyQuote = m(e.PutCompanyQuote)
+	e.GetCompanySettings = m(e.GetCompanySettings)
+	e.PutCompanySettings = m(e.PutCompanySettings)
+	e.CreateCompanyRequest = m(e.CreateCompanyRequest)
+	e.ListMyCompanyRequests = m(e.ListMyCompanyRequests)
+	e.WithdrawCompanyRequest = m(e.WithdrawCompanyRequest)
 	e.GetFormation = m(e.GetFormation)
 	e.GetFormationActivity = m(e.GetFormationActivity)
 	e.SetItemStatus = m(e.SetItemStatus)
@@ -88,6 +133,421 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.ArchiveTemplate = m(e.ArchiveTemplate)
 	e.Livez = m(e.Livez)
 	e.Readyz = m(e.Readyz)
+}
+
+// NewListCompaniesEndpoint returns an endpoint function that calls the method
+// "list_companies" of service "lfx_v2_formation_service".
+func NewListCompaniesEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListCompaniesPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.ListCompanies(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyList(res, "default")
+		return vres, nil
+	}
+}
+
+// NewCreateCompanyEndpoint returns an endpoint function that calls the method
+// "create_company" of service "lfx_v2_formation_service".
+func NewCreateCompanyEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*CreateCompanyPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.CreateCompany(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewGetCompanyEndpoint returns an endpoint function that calls the method
+// "get_company" of service "lfx_v2_formation_service".
+func NewGetCompanyEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*GetCompanyPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.GetCompany(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewUpdateCompanyEndpoint returns an endpoint function that calls the method
+// "update_company" of service "lfx_v2_formation_service".
+func NewUpdateCompanyEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateCompanyPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.UpdateCompany(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewDeleteCompanyEndpoint returns an endpoint function that calls the method
+// "delete_company" of service "lfx_v2_formation_service".
+func NewDeleteCompanyEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*DeleteCompanyPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		return nil, s.DeleteCompany(ctx, p)
+	}
+}
+
+// NewListCompanyRequestsEndpoint returns an endpoint function that calls the
+// method "list_company_requests" of service "lfx_v2_formation_service".
+func NewListCompanyRequestsEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListCompanyRequestsPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.ListCompanyRequests(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestList(res, "default")
+		return vres, nil
+	}
+}
+
+// NewAcceptCompanyRequestEndpoint returns an endpoint function that calls the
+// method "accept_company_request" of service "lfx_v2_formation_service".
+func NewAcceptCompanyRequestEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*AcceptCompanyRequestPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.AcceptCompanyRequest(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewDeclineCompanyRequestEndpoint returns an endpoint function that calls the
+// method "decline_company_request" of service "lfx_v2_formation_service".
+func NewDeclineCompanyRequestEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*DeclineCompanyRequestPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.DeclineCompanyRequest(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewGetCompanyQuoteEndpoint returns an endpoint function that calls the
+// method "get_company_quote" of service "lfx_v2_formation_service".
+func NewGetCompanyQuoteEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*GetCompanyQuotePayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.GetCompanyQuote(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyQuoteResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewPutCompanyQuoteEndpoint returns an endpoint function that calls the
+// method "put_company_quote" of service "lfx_v2_formation_service".
+func NewPutCompanyQuoteEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*PutCompanyQuotePayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.PutCompanyQuote(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyQuoteResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewGetCompanySettingsEndpoint returns an endpoint function that calls the
+// method "get_company_settings" of service "lfx_v2_formation_service".
+func NewGetCompanySettingsEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*GetCompanySettingsPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.GetCompanySettings(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanySettingsResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewPutCompanySettingsEndpoint returns an endpoint function that calls the
+// method "put_company_settings" of service "lfx_v2_formation_service".
+func NewPutCompanySettingsEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*PutCompanySettingsPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.PutCompanySettings(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanySettingsResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewCreateCompanyRequestEndpoint returns an endpoint function that calls the
+// method "create_company_request" of service "lfx_v2_formation_service".
+func NewCreateCompanyRequestEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*CreateCompanyRequestPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.CreateCompanyRequest(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestResult(res, "default")
+		return vres, nil
+	}
+}
+
+// NewListMyCompanyRequestsEndpoint returns an endpoint function that calls the
+// method "list_my_company_requests" of service "lfx_v2_formation_service".
+func NewListMyCompanyRequestsEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListMyCompanyRequestsPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.ListMyCompanyRequests(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestList(res, "default")
+		return vres, nil
+	}
+}
+
+// NewWithdrawCompanyRequestEndpoint returns an endpoint function that calls
+// the method "withdraw_company_request" of service "lfx_v2_formation_service".
+func NewWithdrawCompanyRequestEndpoint(s Service, authJWTFn security.AuthJWTFunc) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*WithdrawCompanyRequestPayload)
+		var err error
+		sc := security.JWTScheme{
+			Name:           "jwt",
+			Scopes:         []string{},
+			RequiredScopes: []string{},
+		}
+		var token string
+		if p.BearerToken != nil {
+			token = *p.BearerToken
+		}
+		ctx, err = authJWTFn(ctx, token, &sc)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.WithdrawCompanyRequest(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		vres := NewViewedFormationCompanyRequestResult(res, "default")
+		return vres, nil
+	}
 }
 
 // NewGetFormationEndpoint returns an endpoint function that calls the method

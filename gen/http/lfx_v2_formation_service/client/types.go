@@ -9,10 +9,75 @@
 package client
 
 import (
+	"unicode/utf8"
+
 	lfxv2formationservice "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service"
 	lfxv2formationserviceviews "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service/views"
 	goa "goa.design/goa/v3/pkg"
 )
+
+// CreateCompanyRequestBody is the type of the "lfx_v2_formation_service"
+// service "create_company" endpoint HTTP request body.
+type CreateCompanyRequestBody struct {
+	// added (default) or annotated. requested is set only by accepting a request.
+	Origin string `form:"origin" json:"origin" xml:"origin"`
+	// The company's name.
+	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// UpdateCompanyRequestBody is the type of the "lfx_v2_formation_service"
+// service "update_company" endpoint HTTP request body.
+type UpdateCompanyRequestBody struct {
+	// The company's name.
+	OrgName string `form:"org_name" json:"org_name" xml:"org_name"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// PutCompanyQuoteRequestBody is the type of the "lfx_v2_formation_service"
+// service "put_company_quote" endpoint HTTP request body.
+type PutCompanyQuoteRequestBody struct {
+	Status    string  `form:"status" json:"status" xml:"status"`
+	QuoteText *string `form:"quote_text,omitempty" json:"quote_text,omitempty" xml:"quote_text,omitempty"`
+}
+
+// PutCompanySettingsRequestBody is the type of the "lfx_v2_formation_service"
+// service "put_company_settings" endpoint HTTP request body.
+type PutCompanySettingsRequestBody struct {
+	QuotesEnabled bool `form:"quotes_enabled" json:"quotes_enabled" xml:"quotes_enabled"`
+}
+
+// CreateCompanyRequestRequestBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// request body.
+type CreateCompanyRequestRequestBody struct {
+	OrgName   string  `form:"org_name" json:"org_name" xml:"org_name"`
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	OrgID     *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	Message   *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
 
 // SetItemStatusRequestBody is the type of the "lfx_v2_formation_service"
 // service "set_item_status" endpoint HTTP request body.
@@ -119,6 +184,74 @@ type UpdateTemplateRequestBody struct {
 	Sections any     `form:"sections,omitempty" json:"sections,omitempty" xml:"sections,omitempty"`
 	Author   *string `form:"author,omitempty" json:"author,omitempty" xml:"author,omitempty"`
 }
+
+// ListCompaniesResponseBody is the type of the "lfx_v2_formation_service"
+// service "list_companies" endpoint HTTP response body.
+type ListCompaniesResponseBody struct {
+	Companies []*FormationCompanyResponseBody `form:"companies,omitempty" json:"companies,omitempty" xml:"companies,omitempty"`
+}
+
+// CreateCompanyResponseBody is the type of the "lfx_v2_formation_service"
+// service "create_company" endpoint HTTP response body.
+type CreateCompanyResponseBody FormationCompanyResponseBody
+
+// GetCompanyResponseBody is the type of the "lfx_v2_formation_service" service
+// "get_company" endpoint HTTP response body.
+type GetCompanyResponseBody FormationCompanyResponseBody
+
+// UpdateCompanyResponseBody is the type of the "lfx_v2_formation_service"
+// service "update_company" endpoint HTTP response body.
+type UpdateCompanyResponseBody FormationCompanyResponseBody
+
+// ListCompanyRequestsResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body.
+type ListCompanyRequestsResponseBody struct {
+	Requests []*FormationCompanyRequestResponseBody `form:"requests,omitempty" json:"requests,omitempty" xml:"requests,omitempty"`
+}
+
+// AcceptCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body.
+type AcceptCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// DeclineCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body.
+type DeclineCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// GetCompanyQuoteResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company_quote" endpoint HTTP response body.
+type GetCompanyQuoteResponseBody FormationCompanyQuoteResponseBody
+
+// PutCompanyQuoteResponseBody is the type of the "lfx_v2_formation_service"
+// service "put_company_quote" endpoint HTTP response body.
+type PutCompanyQuoteResponseBody FormationCompanyQuoteResponseBody
+
+// GetCompanySettingsResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company_settings" endpoint HTTP response body.
+type GetCompanySettingsResponseBody FormationCompanySettingsResponseBody
+
+// PutCompanySettingsResponseBody is the type of the "lfx_v2_formation_service"
+// service "put_company_settings" endpoint HTTP response body.
+type PutCompanySettingsResponseBody FormationCompanySettingsResponseBody
+
+// CreateCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body.
+type CreateCompanyRequestResponseBody FormationCompanyRequestResponseBody
+
+// ListMyCompanyRequestsResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body.
+type ListMyCompanyRequestsResponseBody struct {
+	Requests []*FormationCompanyRequestResponseBody `form:"requests,omitempty" json:"requests,omitempty" xml:"requests,omitempty"`
+}
+
+// WithdrawCompanyRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body.
+type WithdrawCompanyRequestResponseBody FormationCompanyRequestResponseBody
 
 // GetFormationResponseBody is the type of the "lfx_v2_formation_service"
 // service "get_formation" endpoint HTTP response body.
@@ -299,6 +432,1279 @@ type ArchiveTemplateResponseBody struct {
 	CreatedAt   *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
 	UpdatedAt   *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
 	PublishedAt *string `form:"published_at,omitempty" json:"published_at,omitempty" xml:"published_at,omitempty"`
+}
+
+// ListCompaniesBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "BadRequest" error.
+type ListCompaniesBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompaniesForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Forbidden" error.
+type ListCompaniesForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompaniesNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "NotFound" error.
+type ListCompaniesNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompaniesConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Conflict" error.
+type ListCompaniesConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompaniesVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type ListCompaniesVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompaniesUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_companies" endpoint HTTP response
+// body for the "Unauthorized" error.
+type ListCompaniesUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// CreateCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type CreateCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type CreateCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "NotFound" error.
+type CreateCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Conflict" error.
+type CreateCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type CreateCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type CreateCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// GetCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "BadRequest" error.
+type GetCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "Forbidden" error.
+type GetCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyNotFoundResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company" endpoint HTTP response body for the "NotFound" error.
+type GetCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyConflictResponseBody is the type of the "lfx_v2_formation_service"
+// service "get_company" endpoint HTTP response body for the "Conflict" error.
+type GetCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "VersionMismatch" error.
+type GetCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company" endpoint HTTP response body
+// for the "Unauthorized" error.
+type GetCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// UpdateCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type UpdateCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// UpdateCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type UpdateCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// UpdateCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "NotFound" error.
+type UpdateCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// UpdateCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Conflict" error.
+type UpdateCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// UpdateCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type UpdateCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// UpdateCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "update_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type UpdateCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeleteCompanyBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "BadRequest" error.
+type DeleteCompanyBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeleteCompanyForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Forbidden" error.
+type DeleteCompanyForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeleteCompanyNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "NotFound" error.
+type DeleteCompanyNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeleteCompanyConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Conflict" error.
+type DeleteCompanyConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeleteCompanyVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "VersionMismatch" error.
+type DeleteCompanyVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeleteCompanyUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "delete_company" endpoint HTTP response
+// body for the "Unauthorized" error.
+type DeleteCompanyUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// ListCompanyRequestsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "BadRequest" error.
+type ListCompanyRequestsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompanyRequestsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Forbidden" error.
+type ListCompanyRequestsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompanyRequestsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "NotFound" error.
+type ListCompanyRequestsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompanyRequestsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Conflict" error.
+type ListCompanyRequestsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompanyRequestsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type ListCompanyRequestsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListCompanyRequestsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_company_requests" endpoint HTTP
+// response body for the "Unauthorized" error.
+type ListCompanyRequestsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// AcceptCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type AcceptCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// AcceptCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type AcceptCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// AcceptCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type AcceptCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// AcceptCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type AcceptCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// AcceptCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type AcceptCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// AcceptCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "accept_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type AcceptCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// DeclineCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type DeclineCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeclineCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type DeclineCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeclineCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type DeclineCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeclineCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type DeclineCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeclineCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type DeclineCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// DeclineCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "decline_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type DeclineCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// GetCompanyQuoteBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "BadRequest" error.
+type GetCompanyQuoteBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyQuoteForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Forbidden" error.
+type GetCompanyQuoteForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyQuoteNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "NotFound" error.
+type GetCompanyQuoteNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyQuoteConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Conflict" error.
+type GetCompanyQuoteConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyQuoteVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type GetCompanyQuoteVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanyQuoteUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_quote" endpoint HTTP
+// response body for the "Unauthorized" error.
+type GetCompanyQuoteUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// PutCompanyQuoteBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "BadRequest" error.
+type PutCompanyQuoteBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanyQuoteForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Forbidden" error.
+type PutCompanyQuoteForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanyQuoteNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "NotFound" error.
+type PutCompanyQuoteNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanyQuoteConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Conflict" error.
+type PutCompanyQuoteConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanyQuoteVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type PutCompanyQuoteVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanyQuoteUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_quote" endpoint HTTP
+// response body for the "Unauthorized" error.
+type PutCompanyQuoteUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// GetCompanySettingsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "BadRequest" error.
+type GetCompanySettingsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanySettingsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Forbidden" error.
+type GetCompanySettingsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanySettingsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "NotFound" error.
+type GetCompanySettingsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanySettingsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Conflict" error.
+type GetCompanySettingsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanySettingsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type GetCompanySettingsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// GetCompanySettingsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "get_company_settings" endpoint HTTP
+// response body for the "Unauthorized" error.
+type GetCompanySettingsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// PutCompanySettingsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "BadRequest" error.
+type PutCompanySettingsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanySettingsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Forbidden" error.
+type PutCompanySettingsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanySettingsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "NotFound" error.
+type PutCompanySettingsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanySettingsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Conflict" error.
+type PutCompanySettingsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanySettingsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type PutCompanySettingsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// PutCompanySettingsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "put_company_settings" endpoint HTTP
+// response body for the "Unauthorized" error.
+type PutCompanySettingsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// CreateCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type CreateCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type CreateCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type CreateCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type CreateCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type CreateCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// CreateCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "create_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type CreateCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// ListMyCompanyRequestsBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "BadRequest" error.
+type ListMyCompanyRequestsBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListMyCompanyRequestsForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Forbidden" error.
+type ListMyCompanyRequestsForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListMyCompanyRequestsNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "NotFound" error.
+type ListMyCompanyRequestsNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListMyCompanyRequestsConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Conflict" error.
+type ListMyCompanyRequestsConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListMyCompanyRequestsVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type ListMyCompanyRequestsVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// ListMyCompanyRequestsUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint HTTP
+// response body for the "Unauthorized" error.
+type ListMyCompanyRequestsUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+}
+
+// WithdrawCompanyRequestBadRequestResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "BadRequest" error.
+type WithdrawCompanyRequestBadRequestResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// WithdrawCompanyRequestForbiddenResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Forbidden" error.
+type WithdrawCompanyRequestForbiddenResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// WithdrawCompanyRequestNotFoundResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "NotFound" error.
+type WithdrawCompanyRequestNotFoundResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// WithdrawCompanyRequestConflictResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Conflict" error.
+type WithdrawCompanyRequestConflictResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// WithdrawCompanyRequestVersionMismatchResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "VersionMismatch" error.
+type WithdrawCompanyRequestVersionMismatchResponseBody struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Human-readable message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Machine-readable; switch on this, not on status.
+	Reason *string `form:"reason,omitempty" json:"reason,omitempty" xml:"reason,omitempty"`
+}
+
+// WithdrawCompanyRequestUnauthorizedResponseBody is the type of the
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint HTTP
+// response body for the "Unauthorized" error.
+type WithdrawCompanyRequestUnauthorizedResponseBody struct {
+	// HTTP status code
+	Code *string `form:"code,omitempty" json:"code,omitempty" xml:"code,omitempty"`
+	// Error message
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
 // GetFormationNotFoundResponseBody is the type of the
@@ -1007,6 +2413,81 @@ type ReadyzServiceUnavailableResponseBody struct {
 	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
 }
 
+// FormationCompanyResponseBody is used to define fields on response body types.
+type FormationCompanyResponseBody struct {
+	UID        *string `form:"uid,omitempty" json:"uid,omitempty" xml:"uid,omitempty"`
+	ProjectUID *string `form:"project_uid,omitempty" json:"project_uid,omitempty" xml:"project_uid,omitempty"`
+	// How the row came to exist. Only added companies can be deleted.
+	Origin *string `form:"origin,omitempty" json:"origin,omitempty" xml:"origin,omitempty"`
+	// Echo as If-Match on every mutation.
+	Revision  *int64  `form:"revision,omitempty" json:"revision,omitempty" xml:"revision,omitempty"`
+	CreatedBy *string `form:"created_by,omitempty" json:"created_by,omitempty" xml:"created_by,omitempty"`
+	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+	// The company's name.
+	OrgName *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
+	// Salesforce account id, when known.
+	AccountID *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	// CDP organization id, when known.
+	OrgID *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string `form:"tier,omitempty" json:"tier,omitempty" xml:"tier,omitempty"`
+	// The main contact's name.
+	MainContactName *string `form:"main_contact_name,omitempty" json:"main_contact_name,omitempty" xml:"main_contact_name,omitempty"`
+	// The main contact's email address. PII.
+	MainContactEmail *string `form:"main_contact_email,omitempty" json:"main_contact_email,omitempty" xml:"main_contact_email,omitempty"`
+	// Free-text notes.
+	Notes *string `form:"notes,omitempty" json:"notes,omitempty" xml:"notes,omitempty"`
+}
+
+// FormationCompanyRequestResponseBody is used to define fields on response
+// body types.
+type FormationCompanyRequestResponseBody struct {
+	UID        *string `form:"uid,omitempty" json:"uid,omitempty" xml:"uid,omitempty"`
+	ProjectUID *string `form:"project_uid,omitempty" json:"project_uid,omitempty" xml:"project_uid,omitempty"`
+	OrgName    *string `form:"org_name,omitempty" json:"org_name,omitempty" xml:"org_name,omitempty"`
+	AccountID  *string `form:"account_id,omitempty" json:"account_id,omitempty" xml:"account_id,omitempty"`
+	OrgID      *string `form:"org_id,omitempty" json:"org_id,omitempty" xml:"org_id,omitempty"`
+	// Username from the requester's token.
+	RequestedBy *string `form:"requested_by,omitempty" json:"requested_by,omitempty" xml:"requested_by,omitempty"`
+	Message     *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	Status      *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
+	// Who accepted or declined. Present on team routes only; a withdrawal records
+	// the requester.
+	DecidedBy *string `form:"decided_by,omitempty" json:"decided_by,omitempty" xml:"decided_by,omitempty"`
+	DecidedAt *string `form:"decided_at,omitempty" json:"decided_at,omitempty" xml:"decided_at,omitempty"`
+	// The company this request was linked to on accept.
+	CompanyUID *string `form:"company_uid,omitempty" json:"company_uid,omitempty" xml:"company_uid,omitempty"`
+	// Echo as If-Match on every mutation.
+	Revision  *int64  `form:"revision,omitempty" json:"revision,omitempty" xml:"revision,omitempty"`
+	CreatedAt *string `form:"created_at,omitempty" json:"created_at,omitempty" xml:"created_at,omitempty"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+}
+
+// FormationCompanyQuoteResponseBody is used to define fields on response body
+// types.
+type FormationCompanyQuoteResponseBody struct {
+	CompanyUID *string `form:"company_uid,omitempty" json:"company_uid,omitempty" xml:"company_uid,omitempty"`
+	Status     *string `form:"status,omitempty" json:"status,omitempty" xml:"status,omitempty"`
+	QuoteText  *string `form:"quote_text,omitempty" json:"quote_text,omitempty" xml:"quote_text,omitempty"`
+	ApprovedBy *string `form:"approved_by,omitempty" json:"approved_by,omitempty" xml:"approved_by,omitempty"`
+	ApprovedAt *string `form:"approved_at,omitempty" json:"approved_at,omitempty" xml:"approved_at,omitempty"`
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  *int64  `form:"revision,omitempty" json:"revision,omitempty" xml:"revision,omitempty"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+}
+
+// FormationCompanySettingsResponseBody is used to define fields on response
+// body types.
+type FormationCompanySettingsResponseBody struct {
+	ProjectUID *string `form:"project_uid,omitempty" json:"project_uid,omitempty" xml:"project_uid,omitempty"`
+	// Whether the quote workflow is on for this project. Defaults to true.
+	QuotesEnabled *bool `form:"quotes_enabled,omitempty" json:"quotes_enabled,omitempty" xml:"quotes_enabled,omitempty"`
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  *int64  `form:"revision,omitempty" json:"revision,omitempty" xml:"revision,omitempty"`
+	UpdatedAt *string `form:"updated_at,omitempty" json:"updated_at,omitempty" xml:"updated_at,omitempty"`
+}
+
 // FormationSectionResponseBody is used to define fields on response body types.
 type FormationSectionResponseBody struct {
 	Key      *string `form:"key,omitempty" json:"key,omitempty" xml:"key,omitempty"`
@@ -1172,6 +2653,77 @@ type AdminTemplateResponse struct {
 	PublishedAt *string `form:"published_at,omitempty" json:"published_at,omitempty" xml:"published_at,omitempty"`
 }
 
+// NewCreateCompanyRequestBody builds the HTTP request body from the payload of
+// the "create_company" endpoint of the "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestBody(p *lfxv2formationservice.CreateCompanyPayload) *CreateCompanyRequestBody {
+	body := &CreateCompanyRequestBody{
+		Origin:           p.Origin,
+		OrgName:          p.OrgName,
+		AccountID:        p.AccountID,
+		OrgID:            p.OrgID,
+		Tier:             p.Tier,
+		MainContactName:  p.MainContactName,
+		MainContactEmail: p.MainContactEmail,
+		Notes:            p.Notes,
+	}
+	{
+		var zero string
+		if body.Origin == zero {
+			body.Origin = "added"
+		}
+	}
+	return body
+}
+
+// NewUpdateCompanyRequestBody builds the HTTP request body from the payload of
+// the "update_company" endpoint of the "lfx_v2_formation_service" service.
+func NewUpdateCompanyRequestBody(p *lfxv2formationservice.UpdateCompanyPayload) *UpdateCompanyRequestBody {
+	body := &UpdateCompanyRequestBody{
+		OrgName:          p.OrgName,
+		AccountID:        p.AccountID,
+		OrgID:            p.OrgID,
+		Tier:             p.Tier,
+		MainContactName:  p.MainContactName,
+		MainContactEmail: p.MainContactEmail,
+		Notes:            p.Notes,
+	}
+	return body
+}
+
+// NewPutCompanyQuoteRequestBody builds the HTTP request body from the payload
+// of the "put_company_quote" endpoint of the "lfx_v2_formation_service"
+// service.
+func NewPutCompanyQuoteRequestBody(p *lfxv2formationservice.PutCompanyQuotePayload) *PutCompanyQuoteRequestBody {
+	body := &PutCompanyQuoteRequestBody{
+		Status:    p.Status,
+		QuoteText: p.QuoteText,
+	}
+	return body
+}
+
+// NewPutCompanySettingsRequestBody builds the HTTP request body from the
+// payload of the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewPutCompanySettingsRequestBody(p *lfxv2formationservice.PutCompanySettingsPayload) *PutCompanySettingsRequestBody {
+	body := &PutCompanySettingsRequestBody{
+		QuotesEnabled: p.QuotesEnabled,
+	}
+	return body
+}
+
+// NewCreateCompanyRequestRequestBody builds the HTTP request body from the
+// payload of the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+func NewCreateCompanyRequestRequestBody(p *lfxv2formationservice.CreateCompanyRequestPayload) *CreateCompanyRequestRequestBody {
+	body := &CreateCompanyRequestRequestBody{
+		OrgName:   p.OrgName,
+		AccountID: p.AccountID,
+		OrgID:     p.OrgID,
+		Message:   p.Message,
+	}
+	return body
+}
+
 // NewSetItemStatusRequestBody builds the HTTP request body from the payload of
 // the "set_item_status" endpoint of the "lfx_v2_formation_service" service.
 func NewSetItemStatusRequestBody(p *lfxv2formationservice.SetItemStatusPayload) *SetItemStatusRequestBody {
@@ -1273,6 +2825,1468 @@ func NewUpdateTemplateRequestBody(p *lfxv2formationservice.UpdateTemplatePayload
 		Author:   p.Author,
 	}
 	return body
+}
+
+// NewListCompaniesFormationCompanyListOK builds a "lfx_v2_formation_service"
+// service "list_companies" endpoint result from a HTTP "OK" response.
+func NewListCompaniesFormationCompanyListOK(body *ListCompaniesResponseBody) *lfxv2formationserviceviews.FormationCompanyListView {
+	v := &lfxv2formationserviceviews.FormationCompanyListView{}
+	v.Companies = make([]*lfxv2formationserviceviews.FormationCompanyView, len(body.Companies))
+	for i, val := range body.Companies {
+		if val == nil {
+			v.Companies[i] = nil
+			continue
+		}
+		v.Companies[i] = unmarshalFormationCompanyResponseBodyToLfxv2formationserviceviewsFormationCompanyView(val)
+	}
+
+	return v
+}
+
+// NewListCompaniesBadRequest builds a lfx_v2_formation_service service
+// list_companies endpoint BadRequest error.
+func NewListCompaniesBadRequest(body *ListCompaniesBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompaniesForbidden builds a lfx_v2_formation_service service
+// list_companies endpoint Forbidden error.
+func NewListCompaniesForbidden(body *ListCompaniesForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompaniesNotFound builds a lfx_v2_formation_service service
+// list_companies endpoint NotFound error.
+func NewListCompaniesNotFound(body *ListCompaniesNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompaniesConflict builds a lfx_v2_formation_service service
+// list_companies endpoint Conflict error.
+func NewListCompaniesConflict(body *ListCompaniesConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompaniesVersionMismatch builds a lfx_v2_formation_service service
+// list_companies endpoint VersionMismatch error.
+func NewListCompaniesVersionMismatch(body *ListCompaniesVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompaniesUnauthorized builds a lfx_v2_formation_service service
+// list_companies endpoint Unauthorized error.
+func NewListCompaniesUnauthorized(body *ListCompaniesUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewCreateCompanyFormationCompanyResultCreated builds a
+// "lfx_v2_formation_service" service "create_company" endpoint result from a
+// HTTP "Created" response.
+func NewCreateCompanyFormationCompanyResultCreated(body *CreateCompanyResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              body.UID,
+		ProjectUID:       body.ProjectUID,
+		Origin:           body.Origin,
+		Revision:         body.Revision,
+		CreatedBy:        body.CreatedBy,
+		CreatedAt:        body.CreatedAt,
+		UpdatedAt:        body.UpdatedAt,
+		OrgName:          body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyResultView{
+		Company: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewCreateCompanyBadRequest builds a lfx_v2_formation_service service
+// create_company endpoint BadRequest error.
+func NewCreateCompanyBadRequest(body *CreateCompanyBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyForbidden builds a lfx_v2_formation_service service
+// create_company endpoint Forbidden error.
+func NewCreateCompanyForbidden(body *CreateCompanyForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyNotFound builds a lfx_v2_formation_service service
+// create_company endpoint NotFound error.
+func NewCreateCompanyNotFound(body *CreateCompanyNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyConflict builds a lfx_v2_formation_service service
+// create_company endpoint Conflict error.
+func NewCreateCompanyConflict(body *CreateCompanyConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyVersionMismatch builds a lfx_v2_formation_service service
+// create_company endpoint VersionMismatch error.
+func NewCreateCompanyVersionMismatch(body *CreateCompanyVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyUnauthorized builds a lfx_v2_formation_service service
+// create_company endpoint Unauthorized error.
+func NewCreateCompanyUnauthorized(body *CreateCompanyUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewGetCompanyFormationCompanyResultOK builds a "lfx_v2_formation_service"
+// service "get_company" endpoint result from a HTTP "OK" response.
+func NewGetCompanyFormationCompanyResultOK(body *GetCompanyResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              body.UID,
+		ProjectUID:       body.ProjectUID,
+		Origin:           body.Origin,
+		Revision:         body.Revision,
+		CreatedBy:        body.CreatedBy,
+		CreatedAt:        body.CreatedAt,
+		UpdatedAt:        body.UpdatedAt,
+		OrgName:          body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyResultView{
+		Company: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewGetCompanyBadRequest builds a lfx_v2_formation_service service
+// get_company endpoint BadRequest error.
+func NewGetCompanyBadRequest(body *GetCompanyBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyForbidden builds a lfx_v2_formation_service service get_company
+// endpoint Forbidden error.
+func NewGetCompanyForbidden(body *GetCompanyForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyNotFound builds a lfx_v2_formation_service service get_company
+// endpoint NotFound error.
+func NewGetCompanyNotFound(body *GetCompanyNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyConflict builds a lfx_v2_formation_service service get_company
+// endpoint Conflict error.
+func NewGetCompanyConflict(body *GetCompanyConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyVersionMismatch builds a lfx_v2_formation_service service
+// get_company endpoint VersionMismatch error.
+func NewGetCompanyVersionMismatch(body *GetCompanyVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyUnauthorized builds a lfx_v2_formation_service service
+// get_company endpoint Unauthorized error.
+func NewGetCompanyUnauthorized(body *GetCompanyUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyFormationCompanyResultOK builds a "lfx_v2_formation_service"
+// service "update_company" endpoint result from a HTTP "OK" response.
+func NewUpdateCompanyFormationCompanyResultOK(body *UpdateCompanyResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              body.UID,
+		ProjectUID:       body.ProjectUID,
+		Origin:           body.Origin,
+		Revision:         body.Revision,
+		CreatedBy:        body.CreatedBy,
+		CreatedAt:        body.CreatedAt,
+		UpdatedAt:        body.UpdatedAt,
+		OrgName:          body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyResultView{
+		Company: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewUpdateCompanyBadRequest builds a lfx_v2_formation_service service
+// update_company endpoint BadRequest error.
+func NewUpdateCompanyBadRequest(body *UpdateCompanyBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyForbidden builds a lfx_v2_formation_service service
+// update_company endpoint Forbidden error.
+func NewUpdateCompanyForbidden(body *UpdateCompanyForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyNotFound builds a lfx_v2_formation_service service
+// update_company endpoint NotFound error.
+func NewUpdateCompanyNotFound(body *UpdateCompanyNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyConflict builds a lfx_v2_formation_service service
+// update_company endpoint Conflict error.
+func NewUpdateCompanyConflict(body *UpdateCompanyConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyVersionMismatch builds a lfx_v2_formation_service service
+// update_company endpoint VersionMismatch error.
+func NewUpdateCompanyVersionMismatch(body *UpdateCompanyVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewUpdateCompanyUnauthorized builds a lfx_v2_formation_service service
+// update_company endpoint Unauthorized error.
+func NewUpdateCompanyUnauthorized(body *UpdateCompanyUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyBadRequest builds a lfx_v2_formation_service service
+// delete_company endpoint BadRequest error.
+func NewDeleteCompanyBadRequest(body *DeleteCompanyBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyForbidden builds a lfx_v2_formation_service service
+// delete_company endpoint Forbidden error.
+func NewDeleteCompanyForbidden(body *DeleteCompanyForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyNotFound builds a lfx_v2_formation_service service
+// delete_company endpoint NotFound error.
+func NewDeleteCompanyNotFound(body *DeleteCompanyNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyConflict builds a lfx_v2_formation_service service
+// delete_company endpoint Conflict error.
+func NewDeleteCompanyConflict(body *DeleteCompanyConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyVersionMismatch builds a lfx_v2_formation_service service
+// delete_company endpoint VersionMismatch error.
+func NewDeleteCompanyVersionMismatch(body *DeleteCompanyVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeleteCompanyUnauthorized builds a lfx_v2_formation_service service
+// delete_company endpoint Unauthorized error.
+func NewDeleteCompanyUnauthorized(body *DeleteCompanyUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsFormationCompanyRequestListOK builds a
+// "lfx_v2_formation_service" service "list_company_requests" endpoint result
+// from a HTTP "OK" response.
+func NewListCompanyRequestsFormationCompanyRequestListOK(body *ListCompanyRequestsResponseBody) *lfxv2formationserviceviews.FormationCompanyRequestListView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestListView{}
+	v.Requests = make([]*lfxv2formationserviceviews.FormationCompanyRequestView, len(body.Requests))
+	for i, val := range body.Requests {
+		if val == nil {
+			v.Requests[i] = nil
+			continue
+		}
+		v.Requests[i] = unmarshalFormationCompanyRequestResponseBodyToLfxv2formationserviceviewsFormationCompanyRequestView(val)
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsBadRequest builds a lfx_v2_formation_service service
+// list_company_requests endpoint BadRequest error.
+func NewListCompanyRequestsBadRequest(body *ListCompanyRequestsBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsForbidden builds a lfx_v2_formation_service service
+// list_company_requests endpoint Forbidden error.
+func NewListCompanyRequestsForbidden(body *ListCompanyRequestsForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsNotFound builds a lfx_v2_formation_service service
+// list_company_requests endpoint NotFound error.
+func NewListCompanyRequestsNotFound(body *ListCompanyRequestsNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsConflict builds a lfx_v2_formation_service service
+// list_company_requests endpoint Conflict error.
+func NewListCompanyRequestsConflict(body *ListCompanyRequestsConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsVersionMismatch builds a lfx_v2_formation_service
+// service list_company_requests endpoint VersionMismatch error.
+func NewListCompanyRequestsVersionMismatch(body *ListCompanyRequestsVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListCompanyRequestsUnauthorized builds a lfx_v2_formation_service service
+// list_company_requests endpoint Unauthorized error.
+func NewListCompanyRequestsUnauthorized(body *ListCompanyRequestsUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestFormationCompanyRequestResultOK builds a
+// "lfx_v2_formation_service" service "accept_company_request" endpoint result
+// from a HTTP "OK" response.
+func NewAcceptCompanyRequestFormationCompanyRequestResultOK(body *AcceptCompanyRequestResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyRequestResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         body.UID,
+		ProjectUID:  body.ProjectUID,
+		OrgName:     body.OrgName,
+		AccountID:   body.AccountID,
+		OrgID:       body.OrgID,
+		RequestedBy: body.RequestedBy,
+		Message:     body.Message,
+		Status:      body.Status,
+		DecidedBy:   body.DecidedBy,
+		DecidedAt:   body.DecidedAt,
+		CompanyUID:  body.CompanyUID,
+		Revision:    body.Revision,
+		CreatedAt:   body.CreatedAt,
+		UpdatedAt:   body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyRequestResultView{
+		Request: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewAcceptCompanyRequestBadRequest builds a lfx_v2_formation_service service
+// accept_company_request endpoint BadRequest error.
+func NewAcceptCompanyRequestBadRequest(body *AcceptCompanyRequestBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestForbidden builds a lfx_v2_formation_service service
+// accept_company_request endpoint Forbidden error.
+func NewAcceptCompanyRequestForbidden(body *AcceptCompanyRequestForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestNotFound builds a lfx_v2_formation_service service
+// accept_company_request endpoint NotFound error.
+func NewAcceptCompanyRequestNotFound(body *AcceptCompanyRequestNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestConflict builds a lfx_v2_formation_service service
+// accept_company_request endpoint Conflict error.
+func NewAcceptCompanyRequestConflict(body *AcceptCompanyRequestConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestVersionMismatch builds a lfx_v2_formation_service
+// service accept_company_request endpoint VersionMismatch error.
+func NewAcceptCompanyRequestVersionMismatch(body *AcceptCompanyRequestVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewAcceptCompanyRequestUnauthorized builds a lfx_v2_formation_service
+// service accept_company_request endpoint Unauthorized error.
+func NewAcceptCompanyRequestUnauthorized(body *AcceptCompanyRequestUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestFormationCompanyRequestResultOK builds a
+// "lfx_v2_formation_service" service "decline_company_request" endpoint result
+// from a HTTP "OK" response.
+func NewDeclineCompanyRequestFormationCompanyRequestResultOK(body *DeclineCompanyRequestResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyRequestResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         body.UID,
+		ProjectUID:  body.ProjectUID,
+		OrgName:     body.OrgName,
+		AccountID:   body.AccountID,
+		OrgID:       body.OrgID,
+		RequestedBy: body.RequestedBy,
+		Message:     body.Message,
+		Status:      body.Status,
+		DecidedBy:   body.DecidedBy,
+		DecidedAt:   body.DecidedAt,
+		CompanyUID:  body.CompanyUID,
+		Revision:    body.Revision,
+		CreatedAt:   body.CreatedAt,
+		UpdatedAt:   body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyRequestResultView{
+		Request: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewDeclineCompanyRequestBadRequest builds a lfx_v2_formation_service service
+// decline_company_request endpoint BadRequest error.
+func NewDeclineCompanyRequestBadRequest(body *DeclineCompanyRequestBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestForbidden builds a lfx_v2_formation_service service
+// decline_company_request endpoint Forbidden error.
+func NewDeclineCompanyRequestForbidden(body *DeclineCompanyRequestForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestNotFound builds a lfx_v2_formation_service service
+// decline_company_request endpoint NotFound error.
+func NewDeclineCompanyRequestNotFound(body *DeclineCompanyRequestNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestConflict builds a lfx_v2_formation_service service
+// decline_company_request endpoint Conflict error.
+func NewDeclineCompanyRequestConflict(body *DeclineCompanyRequestConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestVersionMismatch builds a lfx_v2_formation_service
+// service decline_company_request endpoint VersionMismatch error.
+func NewDeclineCompanyRequestVersionMismatch(body *DeclineCompanyRequestVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewDeclineCompanyRequestUnauthorized builds a lfx_v2_formation_service
+// service decline_company_request endpoint Unauthorized error.
+func NewDeclineCompanyRequestUnauthorized(body *DeclineCompanyRequestUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteFormationCompanyQuoteResultOK builds a
+// "lfx_v2_formation_service" service "get_company_quote" endpoint result from
+// a HTTP "OK" response.
+func NewGetCompanyQuoteFormationCompanyQuoteResultOK(body *GetCompanyQuoteResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyQuoteResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyQuoteView{
+		CompanyUID: body.CompanyUID,
+		Status:     body.Status,
+		QuoteText:  body.QuoteText,
+		ApprovedBy: body.ApprovedBy,
+		ApprovedAt: body.ApprovedAt,
+		Revision:   body.Revision,
+		UpdatedAt:  body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyQuoteResultView{
+		Quote: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewGetCompanyQuoteBadRequest builds a lfx_v2_formation_service service
+// get_company_quote endpoint BadRequest error.
+func NewGetCompanyQuoteBadRequest(body *GetCompanyQuoteBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteForbidden builds a lfx_v2_formation_service service
+// get_company_quote endpoint Forbidden error.
+func NewGetCompanyQuoteForbidden(body *GetCompanyQuoteForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteNotFound builds a lfx_v2_formation_service service
+// get_company_quote endpoint NotFound error.
+func NewGetCompanyQuoteNotFound(body *GetCompanyQuoteNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteConflict builds a lfx_v2_formation_service service
+// get_company_quote endpoint Conflict error.
+func NewGetCompanyQuoteConflict(body *GetCompanyQuoteConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteVersionMismatch builds a lfx_v2_formation_service service
+// get_company_quote endpoint VersionMismatch error.
+func NewGetCompanyQuoteVersionMismatch(body *GetCompanyQuoteVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanyQuoteUnauthorized builds a lfx_v2_formation_service service
+// get_company_quote endpoint Unauthorized error.
+func NewGetCompanyQuoteUnauthorized(body *GetCompanyQuoteUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteFormationCompanyQuoteResultOK builds a
+// "lfx_v2_formation_service" service "put_company_quote" endpoint result from
+// a HTTP "OK" response.
+func NewPutCompanyQuoteFormationCompanyQuoteResultOK(body *PutCompanyQuoteResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyQuoteResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyQuoteView{
+		CompanyUID: body.CompanyUID,
+		Status:     body.Status,
+		QuoteText:  body.QuoteText,
+		ApprovedBy: body.ApprovedBy,
+		ApprovedAt: body.ApprovedAt,
+		Revision:   body.Revision,
+		UpdatedAt:  body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyQuoteResultView{
+		Quote: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewPutCompanyQuoteBadRequest builds a lfx_v2_formation_service service
+// put_company_quote endpoint BadRequest error.
+func NewPutCompanyQuoteBadRequest(body *PutCompanyQuoteBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteForbidden builds a lfx_v2_formation_service service
+// put_company_quote endpoint Forbidden error.
+func NewPutCompanyQuoteForbidden(body *PutCompanyQuoteForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteNotFound builds a lfx_v2_formation_service service
+// put_company_quote endpoint NotFound error.
+func NewPutCompanyQuoteNotFound(body *PutCompanyQuoteNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteConflict builds a lfx_v2_formation_service service
+// put_company_quote endpoint Conflict error.
+func NewPutCompanyQuoteConflict(body *PutCompanyQuoteConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteVersionMismatch builds a lfx_v2_formation_service service
+// put_company_quote endpoint VersionMismatch error.
+func NewPutCompanyQuoteVersionMismatch(body *PutCompanyQuoteVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanyQuoteUnauthorized builds a lfx_v2_formation_service service
+// put_company_quote endpoint Unauthorized error.
+func NewPutCompanyQuoteUnauthorized(body *PutCompanyQuoteUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsFormationCompanySettingsResultOK builds a
+// "lfx_v2_formation_service" service "get_company_settings" endpoint result
+// from a HTTP "OK" response.
+func NewGetCompanySettingsFormationCompanySettingsResultOK(body *GetCompanySettingsResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanySettingsResultView {
+	v := &lfxv2formationserviceviews.FormationCompanySettingsView{
+		ProjectUID:    body.ProjectUID,
+		QuotesEnabled: body.QuotesEnabled,
+		Revision:      body.Revision,
+		UpdatedAt:     body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanySettingsResultView{
+		Settings: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewGetCompanySettingsBadRequest builds a lfx_v2_formation_service service
+// get_company_settings endpoint BadRequest error.
+func NewGetCompanySettingsBadRequest(body *GetCompanySettingsBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsForbidden builds a lfx_v2_formation_service service
+// get_company_settings endpoint Forbidden error.
+func NewGetCompanySettingsForbidden(body *GetCompanySettingsForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsNotFound builds a lfx_v2_formation_service service
+// get_company_settings endpoint NotFound error.
+func NewGetCompanySettingsNotFound(body *GetCompanySettingsNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsConflict builds a lfx_v2_formation_service service
+// get_company_settings endpoint Conflict error.
+func NewGetCompanySettingsConflict(body *GetCompanySettingsConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsVersionMismatch builds a lfx_v2_formation_service
+// service get_company_settings endpoint VersionMismatch error.
+func NewGetCompanySettingsVersionMismatch(body *GetCompanySettingsVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewGetCompanySettingsUnauthorized builds a lfx_v2_formation_service service
+// get_company_settings endpoint Unauthorized error.
+func NewGetCompanySettingsUnauthorized(body *GetCompanySettingsUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsFormationCompanySettingsResultOK builds a
+// "lfx_v2_formation_service" service "put_company_settings" endpoint result
+// from a HTTP "OK" response.
+func NewPutCompanySettingsFormationCompanySettingsResultOK(body *PutCompanySettingsResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanySettingsResultView {
+	v := &lfxv2formationserviceviews.FormationCompanySettingsView{
+		ProjectUID:    body.ProjectUID,
+		QuotesEnabled: body.QuotesEnabled,
+		Revision:      body.Revision,
+		UpdatedAt:     body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanySettingsResultView{
+		Settings: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewPutCompanySettingsBadRequest builds a lfx_v2_formation_service service
+// put_company_settings endpoint BadRequest error.
+func NewPutCompanySettingsBadRequest(body *PutCompanySettingsBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsForbidden builds a lfx_v2_formation_service service
+// put_company_settings endpoint Forbidden error.
+func NewPutCompanySettingsForbidden(body *PutCompanySettingsForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsNotFound builds a lfx_v2_formation_service service
+// put_company_settings endpoint NotFound error.
+func NewPutCompanySettingsNotFound(body *PutCompanySettingsNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsConflict builds a lfx_v2_formation_service service
+// put_company_settings endpoint Conflict error.
+func NewPutCompanySettingsConflict(body *PutCompanySettingsConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsVersionMismatch builds a lfx_v2_formation_service
+// service put_company_settings endpoint VersionMismatch error.
+func NewPutCompanySettingsVersionMismatch(body *PutCompanySettingsVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewPutCompanySettingsUnauthorized builds a lfx_v2_formation_service service
+// put_company_settings endpoint Unauthorized error.
+func NewPutCompanySettingsUnauthorized(body *PutCompanySettingsUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestFormationCompanyRequestResultCreated builds a
+// "lfx_v2_formation_service" service "create_company_request" endpoint result
+// from a HTTP "Created" response.
+func NewCreateCompanyRequestFormationCompanyRequestResultCreated(body *CreateCompanyRequestResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyRequestResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         body.UID,
+		ProjectUID:  body.ProjectUID,
+		OrgName:     body.OrgName,
+		AccountID:   body.AccountID,
+		OrgID:       body.OrgID,
+		RequestedBy: body.RequestedBy,
+		Message:     body.Message,
+		Status:      body.Status,
+		DecidedBy:   body.DecidedBy,
+		DecidedAt:   body.DecidedAt,
+		CompanyUID:  body.CompanyUID,
+		Revision:    body.Revision,
+		CreatedAt:   body.CreatedAt,
+		UpdatedAt:   body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyRequestResultView{
+		Request: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewCreateCompanyRequestBadRequest builds a lfx_v2_formation_service service
+// create_company_request endpoint BadRequest error.
+func NewCreateCompanyRequestBadRequest(body *CreateCompanyRequestBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestForbidden builds a lfx_v2_formation_service service
+// create_company_request endpoint Forbidden error.
+func NewCreateCompanyRequestForbidden(body *CreateCompanyRequestForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestNotFound builds a lfx_v2_formation_service service
+// create_company_request endpoint NotFound error.
+func NewCreateCompanyRequestNotFound(body *CreateCompanyRequestNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestConflict builds a lfx_v2_formation_service service
+// create_company_request endpoint Conflict error.
+func NewCreateCompanyRequestConflict(body *CreateCompanyRequestConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestVersionMismatch builds a lfx_v2_formation_service
+// service create_company_request endpoint VersionMismatch error.
+func NewCreateCompanyRequestVersionMismatch(body *CreateCompanyRequestVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewCreateCompanyRequestUnauthorized builds a lfx_v2_formation_service
+// service create_company_request endpoint Unauthorized error.
+func NewCreateCompanyRequestUnauthorized(body *CreateCompanyRequestUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsFormationCompanyRequestListOK builds a
+// "lfx_v2_formation_service" service "list_my_company_requests" endpoint
+// result from a HTTP "OK" response.
+func NewListMyCompanyRequestsFormationCompanyRequestListOK(body *ListMyCompanyRequestsResponseBody) *lfxv2formationserviceviews.FormationCompanyRequestListView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestListView{}
+	v.Requests = make([]*lfxv2formationserviceviews.FormationCompanyRequestView, len(body.Requests))
+	for i, val := range body.Requests {
+		if val == nil {
+			v.Requests[i] = nil
+			continue
+		}
+		v.Requests[i] = unmarshalFormationCompanyRequestResponseBodyToLfxv2formationserviceviewsFormationCompanyRequestView(val)
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsBadRequest builds a lfx_v2_formation_service service
+// list_my_company_requests endpoint BadRequest error.
+func NewListMyCompanyRequestsBadRequest(body *ListMyCompanyRequestsBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsForbidden builds a lfx_v2_formation_service service
+// list_my_company_requests endpoint Forbidden error.
+func NewListMyCompanyRequestsForbidden(body *ListMyCompanyRequestsForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsNotFound builds a lfx_v2_formation_service service
+// list_my_company_requests endpoint NotFound error.
+func NewListMyCompanyRequestsNotFound(body *ListMyCompanyRequestsNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsConflict builds a lfx_v2_formation_service service
+// list_my_company_requests endpoint Conflict error.
+func NewListMyCompanyRequestsConflict(body *ListMyCompanyRequestsConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsVersionMismatch builds a lfx_v2_formation_service
+// service list_my_company_requests endpoint VersionMismatch error.
+func NewListMyCompanyRequestsVersionMismatch(body *ListMyCompanyRequestsVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewListMyCompanyRequestsUnauthorized builds a lfx_v2_formation_service
+// service list_my_company_requests endpoint Unauthorized error.
+func NewListMyCompanyRequestsUnauthorized(body *ListMyCompanyRequestsUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestFormationCompanyRequestResultOK builds a
+// "lfx_v2_formation_service" service "withdraw_company_request" endpoint
+// result from a HTTP "OK" response.
+func NewWithdrawCompanyRequestFormationCompanyRequestResultOK(body *WithdrawCompanyRequestResponseBody, etag *string) *lfxv2formationserviceviews.FormationCompanyRequestResultView {
+	v := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         body.UID,
+		ProjectUID:  body.ProjectUID,
+		OrgName:     body.OrgName,
+		AccountID:   body.AccountID,
+		OrgID:       body.OrgID,
+		RequestedBy: body.RequestedBy,
+		Message:     body.Message,
+		Status:      body.Status,
+		DecidedBy:   body.DecidedBy,
+		DecidedAt:   body.DecidedAt,
+		CompanyUID:  body.CompanyUID,
+		Revision:    body.Revision,
+		CreatedAt:   body.CreatedAt,
+		UpdatedAt:   body.UpdatedAt,
+	}
+	res := &lfxv2formationserviceviews.FormationCompanyRequestResultView{
+		Request: v,
+	}
+	res.Etag = etag
+
+	return res
+}
+
+// NewWithdrawCompanyRequestBadRequest builds a lfx_v2_formation_service
+// service withdraw_company_request endpoint BadRequest error.
+func NewWithdrawCompanyRequestBadRequest(body *WithdrawCompanyRequestBadRequestResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestForbidden builds a lfx_v2_formation_service service
+// withdraw_company_request endpoint Forbidden error.
+func NewWithdrawCompanyRequestForbidden(body *WithdrawCompanyRequestForbiddenResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestNotFound builds a lfx_v2_formation_service service
+// withdraw_company_request endpoint NotFound error.
+func NewWithdrawCompanyRequestNotFound(body *WithdrawCompanyRequestNotFoundResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestConflict builds a lfx_v2_formation_service service
+// withdraw_company_request endpoint Conflict error.
+func NewWithdrawCompanyRequestConflict(body *WithdrawCompanyRequestConflictResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestVersionMismatch builds a lfx_v2_formation_service
+// service withdraw_company_request endpoint VersionMismatch error.
+func NewWithdrawCompanyRequestVersionMismatch(body *WithdrawCompanyRequestVersionMismatchResponseBody) *lfxv2formationservice.CompanyError {
+	v := &lfxv2formationservice.CompanyError{
+		Name:    *body.Name,
+		Code:    *body.Code,
+		Message: *body.Message,
+		Reason:  *body.Reason,
+	}
+
+	return v
+}
+
+// NewWithdrawCompanyRequestUnauthorized builds a lfx_v2_formation_service
+// service withdraw_company_request endpoint Unauthorized error.
+func NewWithdrawCompanyRequestUnauthorized(body *WithdrawCompanyRequestUnauthorizedResponseBody) *lfxv2formationservice.UnauthorizedError {
+	v := &lfxv2formationservice.UnauthorizedError{
+		Code:    *body.Code,
+		Message: *body.Message,
+	}
+
+	return v
 }
 
 // NewGetFormationFormationChecklistOK builds a "lfx_v2_formation_service"
@@ -2642,6 +5656,1911 @@ func ValidateUpdateItemResponseBody(body *UpdateItemResponseBody) (err error) {
 	return
 }
 
+// ValidateListCompaniesBadRequestResponseBody runs the validations defined on
+// list_companies_BadRequest_response_body
+func ValidateListCompaniesBadRequestResponseBody(body *ListCompaniesBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompaniesForbiddenResponseBody runs the validations defined on
+// list_companies_Forbidden_response_body
+func ValidateListCompaniesForbiddenResponseBody(body *ListCompaniesForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompaniesNotFoundResponseBody runs the validations defined on
+// list_companies_NotFound_response_body
+func ValidateListCompaniesNotFoundResponseBody(body *ListCompaniesNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompaniesConflictResponseBody runs the validations defined on
+// list_companies_Conflict_response_body
+func ValidateListCompaniesConflictResponseBody(body *ListCompaniesConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompaniesVersionMismatchResponseBody runs the validations
+// defined on list_companies_VersionMismatch_response_body
+func ValidateListCompaniesVersionMismatchResponseBody(body *ListCompaniesVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompaniesUnauthorizedResponseBody runs the validations defined
+// on list_companies_Unauthorized_response_body
+func ValidateListCompaniesUnauthorizedResponseBody(body *ListCompaniesUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateCreateCompanyBadRequestResponseBody runs the validations defined on
+// create_company_BadRequest_response_body
+func ValidateCreateCompanyBadRequestResponseBody(body *CreateCompanyBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyForbiddenResponseBody runs the validations defined on
+// create_company_Forbidden_response_body
+func ValidateCreateCompanyForbiddenResponseBody(body *CreateCompanyForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyNotFoundResponseBody runs the validations defined on
+// create_company_NotFound_response_body
+func ValidateCreateCompanyNotFoundResponseBody(body *CreateCompanyNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyConflictResponseBody runs the validations defined on
+// create_company_Conflict_response_body
+func ValidateCreateCompanyConflictResponseBody(body *CreateCompanyConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyVersionMismatchResponseBody runs the validations
+// defined on create_company_VersionMismatch_response_body
+func ValidateCreateCompanyVersionMismatchResponseBody(body *CreateCompanyVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyUnauthorizedResponseBody runs the validations defined
+// on create_company_Unauthorized_response_body
+func ValidateCreateCompanyUnauthorizedResponseBody(body *CreateCompanyUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateGetCompanyBadRequestResponseBody runs the validations defined on
+// get_company_BadRequest_response_body
+func ValidateGetCompanyBadRequestResponseBody(body *GetCompanyBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyForbiddenResponseBody runs the validations defined on
+// get_company_Forbidden_response_body
+func ValidateGetCompanyForbiddenResponseBody(body *GetCompanyForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyNotFoundResponseBody runs the validations defined on
+// get_company_NotFound_response_body
+func ValidateGetCompanyNotFoundResponseBody(body *GetCompanyNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyConflictResponseBody runs the validations defined on
+// get_company_Conflict_response_body
+func ValidateGetCompanyConflictResponseBody(body *GetCompanyConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyVersionMismatchResponseBody runs the validations defined
+// on get_company_VersionMismatch_response_body
+func ValidateGetCompanyVersionMismatchResponseBody(body *GetCompanyVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyUnauthorizedResponseBody runs the validations defined on
+// get_company_Unauthorized_response_body
+func ValidateGetCompanyUnauthorizedResponseBody(body *GetCompanyUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateUpdateCompanyBadRequestResponseBody runs the validations defined on
+// update_company_BadRequest_response_body
+func ValidateUpdateCompanyBadRequestResponseBody(body *UpdateCompanyBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyForbiddenResponseBody runs the validations defined on
+// update_company_Forbidden_response_body
+func ValidateUpdateCompanyForbiddenResponseBody(body *UpdateCompanyForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyNotFoundResponseBody runs the validations defined on
+// update_company_NotFound_response_body
+func ValidateUpdateCompanyNotFoundResponseBody(body *UpdateCompanyNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyConflictResponseBody runs the validations defined on
+// update_company_Conflict_response_body
+func ValidateUpdateCompanyConflictResponseBody(body *UpdateCompanyConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyVersionMismatchResponseBody runs the validations
+// defined on update_company_VersionMismatch_response_body
+func ValidateUpdateCompanyVersionMismatchResponseBody(body *UpdateCompanyVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateUpdateCompanyUnauthorizedResponseBody runs the validations defined
+// on update_company_Unauthorized_response_body
+func ValidateUpdateCompanyUnauthorizedResponseBody(body *UpdateCompanyUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeleteCompanyBadRequestResponseBody runs the validations defined on
+// delete_company_BadRequest_response_body
+func ValidateDeleteCompanyBadRequestResponseBody(body *DeleteCompanyBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeleteCompanyForbiddenResponseBody runs the validations defined on
+// delete_company_Forbidden_response_body
+func ValidateDeleteCompanyForbiddenResponseBody(body *DeleteCompanyForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeleteCompanyNotFoundResponseBody runs the validations defined on
+// delete_company_NotFound_response_body
+func ValidateDeleteCompanyNotFoundResponseBody(body *DeleteCompanyNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeleteCompanyConflictResponseBody runs the validations defined on
+// delete_company_Conflict_response_body
+func ValidateDeleteCompanyConflictResponseBody(body *DeleteCompanyConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeleteCompanyVersionMismatchResponseBody runs the validations
+// defined on delete_company_VersionMismatch_response_body
+func ValidateDeleteCompanyVersionMismatchResponseBody(body *DeleteCompanyVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeleteCompanyUnauthorizedResponseBody runs the validations defined
+// on delete_company_Unauthorized_response_body
+func ValidateDeleteCompanyUnauthorizedResponseBody(body *DeleteCompanyUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateListCompanyRequestsBadRequestResponseBody runs the validations
+// defined on list_company_requests_BadRequest_response_body
+func ValidateListCompanyRequestsBadRequestResponseBody(body *ListCompanyRequestsBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompanyRequestsForbiddenResponseBody runs the validations
+// defined on list_company_requests_Forbidden_response_body
+func ValidateListCompanyRequestsForbiddenResponseBody(body *ListCompanyRequestsForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompanyRequestsNotFoundResponseBody runs the validations defined
+// on list_company_requests_NotFound_response_body
+func ValidateListCompanyRequestsNotFoundResponseBody(body *ListCompanyRequestsNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompanyRequestsConflictResponseBody runs the validations defined
+// on list_company_requests_Conflict_response_body
+func ValidateListCompanyRequestsConflictResponseBody(body *ListCompanyRequestsConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompanyRequestsVersionMismatchResponseBody runs the validations
+// defined on list_company_requests_VersionMismatch_response_body
+func ValidateListCompanyRequestsVersionMismatchResponseBody(body *ListCompanyRequestsVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListCompanyRequestsUnauthorizedResponseBody runs the validations
+// defined on list_company_requests_Unauthorized_response_body
+func ValidateListCompanyRequestsUnauthorizedResponseBody(body *ListCompanyRequestsUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestBadRequestResponseBody runs the validations
+// defined on accept_company_request_BadRequest_response_body
+func ValidateAcceptCompanyRequestBadRequestResponseBody(body *AcceptCompanyRequestBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestForbiddenResponseBody runs the validations
+// defined on accept_company_request_Forbidden_response_body
+func ValidateAcceptCompanyRequestForbiddenResponseBody(body *AcceptCompanyRequestForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestNotFoundResponseBody runs the validations
+// defined on accept_company_request_NotFound_response_body
+func ValidateAcceptCompanyRequestNotFoundResponseBody(body *AcceptCompanyRequestNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestConflictResponseBody runs the validations
+// defined on accept_company_request_Conflict_response_body
+func ValidateAcceptCompanyRequestConflictResponseBody(body *AcceptCompanyRequestConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestVersionMismatchResponseBody runs the validations
+// defined on accept_company_request_VersionMismatch_response_body
+func ValidateAcceptCompanyRequestVersionMismatchResponseBody(body *AcceptCompanyRequestVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateAcceptCompanyRequestUnauthorizedResponseBody runs the validations
+// defined on accept_company_request_Unauthorized_response_body
+func ValidateAcceptCompanyRequestUnauthorizedResponseBody(body *AcceptCompanyRequestUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestBadRequestResponseBody runs the validations
+// defined on decline_company_request_BadRequest_response_body
+func ValidateDeclineCompanyRequestBadRequestResponseBody(body *DeclineCompanyRequestBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestForbiddenResponseBody runs the validations
+// defined on decline_company_request_Forbidden_response_body
+func ValidateDeclineCompanyRequestForbiddenResponseBody(body *DeclineCompanyRequestForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestNotFoundResponseBody runs the validations
+// defined on decline_company_request_NotFound_response_body
+func ValidateDeclineCompanyRequestNotFoundResponseBody(body *DeclineCompanyRequestNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestConflictResponseBody runs the validations
+// defined on decline_company_request_Conflict_response_body
+func ValidateDeclineCompanyRequestConflictResponseBody(body *DeclineCompanyRequestConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestVersionMismatchResponseBody runs the
+// validations defined on decline_company_request_VersionMismatch_response_body
+func ValidateDeclineCompanyRequestVersionMismatchResponseBody(body *DeclineCompanyRequestVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateDeclineCompanyRequestUnauthorizedResponseBody runs the validations
+// defined on decline_company_request_Unauthorized_response_body
+func ValidateDeclineCompanyRequestUnauthorizedResponseBody(body *DeclineCompanyRequestUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteBadRequestResponseBody runs the validations defined
+// on get_company_quote_BadRequest_response_body
+func ValidateGetCompanyQuoteBadRequestResponseBody(body *GetCompanyQuoteBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteForbiddenResponseBody runs the validations defined on
+// get_company_quote_Forbidden_response_body
+func ValidateGetCompanyQuoteForbiddenResponseBody(body *GetCompanyQuoteForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteNotFoundResponseBody runs the validations defined on
+// get_company_quote_NotFound_response_body
+func ValidateGetCompanyQuoteNotFoundResponseBody(body *GetCompanyQuoteNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteConflictResponseBody runs the validations defined on
+// get_company_quote_Conflict_response_body
+func ValidateGetCompanyQuoteConflictResponseBody(body *GetCompanyQuoteConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteVersionMismatchResponseBody runs the validations
+// defined on get_company_quote_VersionMismatch_response_body
+func ValidateGetCompanyQuoteVersionMismatchResponseBody(body *GetCompanyQuoteVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanyQuoteUnauthorizedResponseBody runs the validations defined
+// on get_company_quote_Unauthorized_response_body
+func ValidateGetCompanyQuoteUnauthorizedResponseBody(body *GetCompanyQuoteUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteBadRequestResponseBody runs the validations defined
+// on put_company_quote_BadRequest_response_body
+func ValidatePutCompanyQuoteBadRequestResponseBody(body *PutCompanyQuoteBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteForbiddenResponseBody runs the validations defined on
+// put_company_quote_Forbidden_response_body
+func ValidatePutCompanyQuoteForbiddenResponseBody(body *PutCompanyQuoteForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteNotFoundResponseBody runs the validations defined on
+// put_company_quote_NotFound_response_body
+func ValidatePutCompanyQuoteNotFoundResponseBody(body *PutCompanyQuoteNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteConflictResponseBody runs the validations defined on
+// put_company_quote_Conflict_response_body
+func ValidatePutCompanyQuoteConflictResponseBody(body *PutCompanyQuoteConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteVersionMismatchResponseBody runs the validations
+// defined on put_company_quote_VersionMismatch_response_body
+func ValidatePutCompanyQuoteVersionMismatchResponseBody(body *PutCompanyQuoteVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanyQuoteUnauthorizedResponseBody runs the validations defined
+// on put_company_quote_Unauthorized_response_body
+func ValidatePutCompanyQuoteUnauthorizedResponseBody(body *PutCompanyQuoteUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateGetCompanySettingsBadRequestResponseBody runs the validations
+// defined on get_company_settings_BadRequest_response_body
+func ValidateGetCompanySettingsBadRequestResponseBody(body *GetCompanySettingsBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanySettingsForbiddenResponseBody runs the validations defined
+// on get_company_settings_Forbidden_response_body
+func ValidateGetCompanySettingsForbiddenResponseBody(body *GetCompanySettingsForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanySettingsNotFoundResponseBody runs the validations defined
+// on get_company_settings_NotFound_response_body
+func ValidateGetCompanySettingsNotFoundResponseBody(body *GetCompanySettingsNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanySettingsConflictResponseBody runs the validations defined
+// on get_company_settings_Conflict_response_body
+func ValidateGetCompanySettingsConflictResponseBody(body *GetCompanySettingsConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanySettingsVersionMismatchResponseBody runs the validations
+// defined on get_company_settings_VersionMismatch_response_body
+func ValidateGetCompanySettingsVersionMismatchResponseBody(body *GetCompanySettingsVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateGetCompanySettingsUnauthorizedResponseBody runs the validations
+// defined on get_company_settings_Unauthorized_response_body
+func ValidateGetCompanySettingsUnauthorizedResponseBody(body *GetCompanySettingsUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidatePutCompanySettingsBadRequestResponseBody runs the validations
+// defined on put_company_settings_BadRequest_response_body
+func ValidatePutCompanySettingsBadRequestResponseBody(body *PutCompanySettingsBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsForbiddenResponseBody runs the validations defined
+// on put_company_settings_Forbidden_response_body
+func ValidatePutCompanySettingsForbiddenResponseBody(body *PutCompanySettingsForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsNotFoundResponseBody runs the validations defined
+// on put_company_settings_NotFound_response_body
+func ValidatePutCompanySettingsNotFoundResponseBody(body *PutCompanySettingsNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsConflictResponseBody runs the validations defined
+// on put_company_settings_Conflict_response_body
+func ValidatePutCompanySettingsConflictResponseBody(body *PutCompanySettingsConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsVersionMismatchResponseBody runs the validations
+// defined on put_company_settings_VersionMismatch_response_body
+func ValidatePutCompanySettingsVersionMismatchResponseBody(body *PutCompanySettingsVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidatePutCompanySettingsUnauthorizedResponseBody runs the validations
+// defined on put_company_settings_Unauthorized_response_body
+func ValidatePutCompanySettingsUnauthorizedResponseBody(body *PutCompanySettingsUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestBadRequestResponseBody runs the validations
+// defined on create_company_request_BadRequest_response_body
+func ValidateCreateCompanyRequestBadRequestResponseBody(body *CreateCompanyRequestBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestForbiddenResponseBody runs the validations
+// defined on create_company_request_Forbidden_response_body
+func ValidateCreateCompanyRequestForbiddenResponseBody(body *CreateCompanyRequestForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestNotFoundResponseBody runs the validations
+// defined on create_company_request_NotFound_response_body
+func ValidateCreateCompanyRequestNotFoundResponseBody(body *CreateCompanyRequestNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestConflictResponseBody runs the validations
+// defined on create_company_request_Conflict_response_body
+func ValidateCreateCompanyRequestConflictResponseBody(body *CreateCompanyRequestConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestVersionMismatchResponseBody runs the validations
+// defined on create_company_request_VersionMismatch_response_body
+func ValidateCreateCompanyRequestVersionMismatchResponseBody(body *CreateCompanyRequestVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateCreateCompanyRequestUnauthorizedResponseBody runs the validations
+// defined on create_company_request_Unauthorized_response_body
+func ValidateCreateCompanyRequestUnauthorizedResponseBody(body *CreateCompanyRequestUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsBadRequestResponseBody runs the validations
+// defined on list_my_company_requests_BadRequest_response_body
+func ValidateListMyCompanyRequestsBadRequestResponseBody(body *ListMyCompanyRequestsBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsForbiddenResponseBody runs the validations
+// defined on list_my_company_requests_Forbidden_response_body
+func ValidateListMyCompanyRequestsForbiddenResponseBody(body *ListMyCompanyRequestsForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsNotFoundResponseBody runs the validations
+// defined on list_my_company_requests_NotFound_response_body
+func ValidateListMyCompanyRequestsNotFoundResponseBody(body *ListMyCompanyRequestsNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsConflictResponseBody runs the validations
+// defined on list_my_company_requests_Conflict_response_body
+func ValidateListMyCompanyRequestsConflictResponseBody(body *ListMyCompanyRequestsConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsVersionMismatchResponseBody runs the
+// validations defined on list_my_company_requests_VersionMismatch_response_body
+func ValidateListMyCompanyRequestsVersionMismatchResponseBody(body *ListMyCompanyRequestsVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateListMyCompanyRequestsUnauthorizedResponseBody runs the validations
+// defined on list_my_company_requests_Unauthorized_response_body
+func ValidateListMyCompanyRequestsUnauthorizedResponseBody(body *ListMyCompanyRequestsUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestBadRequestResponseBody runs the validations
+// defined on withdraw_company_request_BadRequest_response_body
+func ValidateWithdrawCompanyRequestBadRequestResponseBody(body *WithdrawCompanyRequestBadRequestResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestForbiddenResponseBody runs the validations
+// defined on withdraw_company_request_Forbidden_response_body
+func ValidateWithdrawCompanyRequestForbiddenResponseBody(body *WithdrawCompanyRequestForbiddenResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestNotFoundResponseBody runs the validations
+// defined on withdraw_company_request_NotFound_response_body
+func ValidateWithdrawCompanyRequestNotFoundResponseBody(body *WithdrawCompanyRequestNotFoundResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestConflictResponseBody runs the validations
+// defined on withdraw_company_request_Conflict_response_body
+func ValidateWithdrawCompanyRequestConflictResponseBody(body *WithdrawCompanyRequestConflictResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestVersionMismatchResponseBody runs the
+// validations defined on withdraw_company_request_VersionMismatch_response_body
+func ValidateWithdrawCompanyRequestVersionMismatchResponseBody(body *WithdrawCompanyRequestVersionMismatchResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Reason == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("reason", "body"))
+	}
+	if body.Reason != nil {
+		if !(*body.Reason == "not_found" || *body.Reason == "version_mismatch" || *body.Reason == "company_uid_invalid" || *body.Reason == "request_uid_invalid" || *body.Reason == "org_name_required" || *body.Reason == "field_too_long" || *body.Reason == "contact_email_invalid" || *body.Reason == "origin_invalid" || *body.Reason == "quote_status_invalid" || *body.Reason == "company_duplicate" || *body.Reason == "company_not_hand_added" || *body.Reason == "request_duplicate" || *body.Reason == "request_not_pending" || *body.Reason == "project_not_in_formation" || *body.Reason == "not_request_owner" || *body.Reason == "principal_required") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.reason", *body.Reason, []any{"not_found", "version_mismatch", "company_uid_invalid", "request_uid_invalid", "org_name_required", "field_too_long", "contact_email_invalid", "origin_invalid", "quote_status_invalid", "company_duplicate", "company_not_hand_added", "request_duplicate", "request_not_pending", "project_not_in_formation", "not_request_owner", "principal_required"}))
+		}
+	}
+	return
+}
+
+// ValidateWithdrawCompanyRequestUnauthorizedResponseBody runs the validations
+// defined on withdraw_company_request_Unauthorized_response_body
+func ValidateWithdrawCompanyRequestUnauthorizedResponseBody(body *WithdrawCompanyRequestUnauthorizedResponseBody) (err error) {
+	if body.Code == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("code", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
 // ValidateGetFormationNotFoundResponseBody runs the validations defined on
 // get_formation_NotFound_response_body
 func ValidateGetFormationNotFoundResponseBody(body *GetFormationNotFoundResponseBody) (err error) {
@@ -3660,6 +8579,173 @@ func ValidateReadyzServiceUnavailableResponseBody(body *ReadyzServiceUnavailable
 	}
 	if body.Message == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	return
+}
+
+// ValidateFormationCompanyResponseBody runs the validations defined on
+// FormationCompanyResponseBody
+func ValidateFormationCompanyResponseBody(body *FormationCompanyResponseBody) (err error) {
+	if body.UID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("uid", "body"))
+	}
+	if body.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "body"))
+	}
+	if body.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "body"))
+	}
+	if body.Origin == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("origin", "body"))
+	}
+	if body.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "body"))
+	}
+	if body.CreatedBy == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_by", "body"))
+	}
+	if body.CreatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_at", "body"))
+	}
+	if body.UpdatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("updated_at", "body"))
+	}
+	if body.Origin != nil {
+		if !(*body.Origin == "added" || *body.Origin == "requested" || *body.Origin == "annotated") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.origin", *body.Origin, []any{"added", "requested", "annotated"}))
+		}
+	}
+	if body.CreatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.created_at", *body.CreatedAt, goa.FormatDateTime))
+	}
+	if body.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
+	}
+	if body.OrgName != nil {
+		if utf8.RuneCountInString(*body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", *body.OrgName, utf8.RuneCountInString(*body.OrgName), 200, false))
+		}
+	}
+	if body.AccountID != nil {
+		if utf8.RuneCountInString(*body.AccountID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+		}
+	}
+	if body.OrgID != nil {
+		if utf8.RuneCountInString(*body.OrgID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+		}
+	}
+	if body.Tier != nil {
+		if utf8.RuneCountInString(*body.Tier) > 100 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
+		}
+	}
+	if body.MainContactName != nil {
+		if utf8.RuneCountInString(*body.MainContactName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
+		}
+	}
+	if body.MainContactEmail != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
+	}
+	if body.MainContactEmail != nil {
+		if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
+		}
+	}
+	if body.Notes != nil {
+		if utf8.RuneCountInString(*body.Notes) > 5000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestResponseBody runs the validations defined on
+// FormationCompanyRequestResponseBody
+func ValidateFormationCompanyRequestResponseBody(body *FormationCompanyRequestResponseBody) (err error) {
+	if body.UID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("uid", "body"))
+	}
+	if body.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "body"))
+	}
+	if body.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "body"))
+	}
+	if body.RequestedBy == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("requested_by", "body"))
+	}
+	if body.Status == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("status", "body"))
+	}
+	if body.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "body"))
+	}
+	if body.CreatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_at", "body"))
+	}
+	if body.UpdatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("updated_at", "body"))
+	}
+	if body.Status != nil {
+		if !(*body.Status == "pending" || *body.Status == "accepted" || *body.Status == "declined" || *body.Status == "withdrawn") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.status", *body.Status, []any{"pending", "accepted", "declined", "withdrawn"}))
+		}
+	}
+	if body.DecidedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.decided_at", *body.DecidedAt, goa.FormatDateTime))
+	}
+	if body.CreatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.created_at", *body.CreatedAt, goa.FormatDateTime))
+	}
+	if body.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateFormationCompanyQuoteResponseBody runs the validations defined on
+// FormationCompanyQuoteResponseBody
+func ValidateFormationCompanyQuoteResponseBody(body *FormationCompanyQuoteResponseBody) (err error) {
+	if body.CompanyUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("company_uid", "body"))
+	}
+	if body.Status == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("status", "body"))
+	}
+	if body.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "body"))
+	}
+	if body.Status != nil {
+		if !(*body.Status == "not_requested" || *body.Status == "requested" || *body.Status == "in_review" || *body.Status == "approved") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.status", *body.Status, []any{"not_requested", "requested", "in_review", "approved"}))
+		}
+	}
+	if body.ApprovedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.approved_at", *body.ApprovedAt, goa.FormatDateTime))
+	}
+	if body.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateFormationCompanySettingsResponseBody runs the validations defined on
+// FormationCompanySettingsResponseBody
+func ValidateFormationCompanySettingsResponseBody(body *FormationCompanySettingsResponseBody) (err error) {
+	if body.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "body"))
+	}
+	if body.QuotesEnabled == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("quotes_enabled", "body"))
+	}
+	if body.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "body"))
+	}
+	if body.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.updated_at", *body.UpdatedAt, goa.FormatDateTime))
 	}
 	return
 }

@@ -12,10 +12,800 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"unicode/utf8"
 
 	lfxv2formationservice "github.com/linuxfoundation/lfx-v2-formation-service/gen/lfx_v2_formation_service"
 	goa "goa.design/goa/v3/pkg"
 )
+
+// BuildListCompaniesPayload builds the payload for the
+// lfx_v2_formation_service list_companies endpoint from CLI flags.
+func BuildListCompaniesPayload(lfxV2FormationServiceListCompaniesProjectUID string, lfxV2FormationServiceListCompaniesVersion string, lfxV2FormationServiceListCompaniesBearerToken string) (*lfxv2formationservice.ListCompaniesPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceListCompaniesProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceListCompaniesVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceListCompaniesBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceListCompaniesBearerToken
+		}
+	}
+	v := &lfxv2formationservice.ListCompaniesPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildCreateCompanyPayload builds the payload for the
+// lfx_v2_formation_service create_company endpoint from CLI flags.
+func BuildCreateCompanyPayload(lfxV2FormationServiceCreateCompanyBody string, lfxV2FormationServiceCreateCompanyProjectUID string, lfxV2FormationServiceCreateCompanyVersion string, lfxV2FormationServiceCreateCompanyBearerToken string) (*lfxv2formationservice.CreateCompanyPayload, error) {
+	var err error
+	var body CreateCompanyRequestBody
+	{
+		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateCompanyBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"kt4\",\n      \"main_contact_email\": \"fnb\",\n      \"main_contact_name\": \"0sd\",\n      \"notes\": \"t07\",\n      \"org_id\": \"0jx\",\n      \"org_name\": \"4tu\",\n      \"origin\": \"annotated\",\n      \"tier\": \"zol\"\n   }'")
+		}
+		if !(body.Origin == "added" || body.Origin == "annotated") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.origin", body.Origin, []any{"added", "annotated"}))
+		}
+		if utf8.RuneCountInString(body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
+		}
+		if body.AccountID != nil {
+			if utf8.RuneCountInString(*body.AccountID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+			}
+		}
+		if body.OrgID != nil {
+			if utf8.RuneCountInString(*body.OrgID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+			}
+		}
+		if body.Tier != nil {
+			if utf8.RuneCountInString(*body.Tier) > 100 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
+			}
+		}
+		if body.MainContactName != nil {
+			if utf8.RuneCountInString(*body.MainContactName) > 200 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
+			}
+		}
+		if body.MainContactEmail != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
+		}
+		if body.MainContactEmail != nil {
+			if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
+			}
+		}
+		if body.Notes != nil {
+			if utf8.RuneCountInString(*body.Notes) > 5000 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceCreateCompanyProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceCreateCompanyVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceCreateCompanyBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceCreateCompanyBearerToken
+		}
+	}
+	v := &lfxv2formationservice.CreateCompanyPayload{
+		Origin:           body.Origin,
+		OrgName:          body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	{
+		var zero string
+		if v.Origin == zero {
+			v.Origin = "added"
+		}
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildGetCompanyPayload builds the payload for the lfx_v2_formation_service
+// get_company endpoint from CLI flags.
+func BuildGetCompanyPayload(lfxV2FormationServiceGetCompanyProjectUID string, lfxV2FormationServiceGetCompanyUID string, lfxV2FormationServiceGetCompanyVersion string, lfxV2FormationServiceGetCompanyBearerToken string) (*lfxv2formationservice.GetCompanyPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceGetCompanyProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceGetCompanyUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceGetCompanyVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceGetCompanyBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceGetCompanyBearerToken
+		}
+	}
+	v := &lfxv2formationservice.GetCompanyPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildUpdateCompanyPayload builds the payload for the
+// lfx_v2_formation_service update_company endpoint from CLI flags.
+func BuildUpdateCompanyPayload(lfxV2FormationServiceUpdateCompanyBody string, lfxV2FormationServiceUpdateCompanyProjectUID string, lfxV2FormationServiceUpdateCompanyUID string, lfxV2FormationServiceUpdateCompanyVersion string, lfxV2FormationServiceUpdateCompanyBearerToken string, lfxV2FormationServiceUpdateCompanyIfMatch string) (*lfxv2formationservice.UpdateCompanyPayload, error) {
+	var err error
+	var body UpdateCompanyRequestBody
+	{
+		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateCompanyBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"ynk\",\n      \"main_contact_email\": \"92z\",\n      \"main_contact_name\": \"9p5\",\n      \"notes\": \"cnl\",\n      \"org_id\": \"0lq\",\n      \"org_name\": \"m27\",\n      \"tier\": \"s38\"\n   }'")
+		}
+		if utf8.RuneCountInString(body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
+		}
+		if body.AccountID != nil {
+			if utf8.RuneCountInString(*body.AccountID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+			}
+		}
+		if body.OrgID != nil {
+			if utf8.RuneCountInString(*body.OrgID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+			}
+		}
+		if body.Tier != nil {
+			if utf8.RuneCountInString(*body.Tier) > 100 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.tier", *body.Tier, utf8.RuneCountInString(*body.Tier), 100, false))
+			}
+		}
+		if body.MainContactName != nil {
+			if utf8.RuneCountInString(*body.MainContactName) > 200 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_name", *body.MainContactName, utf8.RuneCountInString(*body.MainContactName), 200, false))
+			}
+		}
+		if body.MainContactEmail != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.main_contact_email", *body.MainContactEmail, goa.FormatEmail))
+		}
+		if body.MainContactEmail != nil {
+			if utf8.RuneCountInString(*body.MainContactEmail) > 254 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.main_contact_email", *body.MainContactEmail, utf8.RuneCountInString(*body.MainContactEmail), 254, false))
+			}
+		}
+		if body.Notes != nil {
+			if utf8.RuneCountInString(*body.Notes) > 5000 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.notes", *body.Notes, utf8.RuneCountInString(*body.Notes), 5000, false))
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceUpdateCompanyProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceUpdateCompanyUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceUpdateCompanyVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceUpdateCompanyBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceUpdateCompanyBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServiceUpdateCompanyIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.UpdateCompanyPayload{
+		OrgName:          body.OrgName,
+		AccountID:        body.AccountID,
+		OrgID:            body.OrgID,
+		Tier:             body.Tier,
+		MainContactName:  body.MainContactName,
+		MainContactEmail: body.MainContactEmail,
+		Notes:            body.Notes,
+	}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildDeleteCompanyPayload builds the payload for the
+// lfx_v2_formation_service delete_company endpoint from CLI flags.
+func BuildDeleteCompanyPayload(lfxV2FormationServiceDeleteCompanyProjectUID string, lfxV2FormationServiceDeleteCompanyUID string, lfxV2FormationServiceDeleteCompanyVersion string, lfxV2FormationServiceDeleteCompanyBearerToken string, lfxV2FormationServiceDeleteCompanyIfMatch string) (*lfxv2formationservice.DeleteCompanyPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceDeleteCompanyProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceDeleteCompanyUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceDeleteCompanyVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceDeleteCompanyBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceDeleteCompanyBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServiceDeleteCompanyIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.DeleteCompanyPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildListCompanyRequestsPayload builds the payload for the
+// lfx_v2_formation_service list_company_requests endpoint from CLI flags.
+func BuildListCompanyRequestsPayload(lfxV2FormationServiceListCompanyRequestsProjectUID string, lfxV2FormationServiceListCompanyRequestsVersion string, lfxV2FormationServiceListCompanyRequestsBearerToken string) (*lfxv2formationservice.ListCompanyRequestsPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceListCompanyRequestsProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceListCompanyRequestsVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceListCompanyRequestsBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceListCompanyRequestsBearerToken
+		}
+	}
+	v := &lfxv2formationservice.ListCompanyRequestsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildAcceptCompanyRequestPayload builds the payload for the
+// lfx_v2_formation_service accept_company_request endpoint from CLI flags.
+func BuildAcceptCompanyRequestPayload(lfxV2FormationServiceAcceptCompanyRequestProjectUID string, lfxV2FormationServiceAcceptCompanyRequestUID string, lfxV2FormationServiceAcceptCompanyRequestVersion string, lfxV2FormationServiceAcceptCompanyRequestBearerToken string, lfxV2FormationServiceAcceptCompanyRequestIfMatch string) (*lfxv2formationservice.AcceptCompanyRequestPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceAcceptCompanyRequestProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceAcceptCompanyRequestUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceAcceptCompanyRequestVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceAcceptCompanyRequestBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceAcceptCompanyRequestBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServiceAcceptCompanyRequestIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.AcceptCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildDeclineCompanyRequestPayload builds the payload for the
+// lfx_v2_formation_service decline_company_request endpoint from CLI flags.
+func BuildDeclineCompanyRequestPayload(lfxV2FormationServiceDeclineCompanyRequestProjectUID string, lfxV2FormationServiceDeclineCompanyRequestUID string, lfxV2FormationServiceDeclineCompanyRequestVersion string, lfxV2FormationServiceDeclineCompanyRequestBearerToken string, lfxV2FormationServiceDeclineCompanyRequestIfMatch string) (*lfxv2formationservice.DeclineCompanyRequestPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceDeclineCompanyRequestProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceDeclineCompanyRequestUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceDeclineCompanyRequestVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceDeclineCompanyRequestBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceDeclineCompanyRequestBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServiceDeclineCompanyRequestIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.DeclineCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildGetCompanyQuotePayload builds the payload for the
+// lfx_v2_formation_service get_company_quote endpoint from CLI flags.
+func BuildGetCompanyQuotePayload(lfxV2FormationServiceGetCompanyQuoteProjectUID string, lfxV2FormationServiceGetCompanyQuoteUID string, lfxV2FormationServiceGetCompanyQuoteVersion string, lfxV2FormationServiceGetCompanyQuoteBearerToken string) (*lfxv2formationservice.GetCompanyQuotePayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceGetCompanyQuoteProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceGetCompanyQuoteUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceGetCompanyQuoteVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceGetCompanyQuoteBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceGetCompanyQuoteBearerToken
+		}
+	}
+	v := &lfxv2formationservice.GetCompanyQuotePayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildPutCompanyQuotePayload builds the payload for the
+// lfx_v2_formation_service put_company_quote endpoint from CLI flags.
+func BuildPutCompanyQuotePayload(lfxV2FormationServicePutCompanyQuoteBody string, lfxV2FormationServicePutCompanyQuoteProjectUID string, lfxV2FormationServicePutCompanyQuoteUID string, lfxV2FormationServicePutCompanyQuoteVersion string, lfxV2FormationServicePutCompanyQuoteBearerToken string, lfxV2FormationServicePutCompanyQuoteIfMatch string) (*lfxv2formationservice.PutCompanyQuotePayload, error) {
+	var err error
+	var body PutCompanyQuoteRequestBody
+	{
+		err = json.Unmarshal([]byte(lfxV2FormationServicePutCompanyQuoteBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"quote_text\": \"m3t\",\n      \"status\": \"requested\"\n   }'")
+		}
+		if !(body.Status == "not_requested" || body.Status == "requested" || body.Status == "in_review" || body.Status == "approved") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.status", body.Status, []any{"not_requested", "requested", "in_review", "approved"}))
+		}
+		if body.QuoteText != nil {
+			if utf8.RuneCountInString(*body.QuoteText) > 5000 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.quote_text", *body.QuoteText, utf8.RuneCountInString(*body.QuoteText), 5000, false))
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServicePutCompanyQuoteProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServicePutCompanyQuoteUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServicePutCompanyQuoteVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServicePutCompanyQuoteBearerToken != "" {
+			bearerToken = &lfxV2FormationServicePutCompanyQuoteBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServicePutCompanyQuoteIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.PutCompanyQuotePayload{
+		Status:    body.Status,
+		QuoteText: body.QuoteText,
+	}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildGetCompanySettingsPayload builds the payload for the
+// lfx_v2_formation_service get_company_settings endpoint from CLI flags.
+func BuildGetCompanySettingsPayload(lfxV2FormationServiceGetCompanySettingsProjectUID string, lfxV2FormationServiceGetCompanySettingsVersion string, lfxV2FormationServiceGetCompanySettingsBearerToken string) (*lfxv2formationservice.GetCompanySettingsPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceGetCompanySettingsProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceGetCompanySettingsVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceGetCompanySettingsBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceGetCompanySettingsBearerToken
+		}
+	}
+	v := &lfxv2formationservice.GetCompanySettingsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildPutCompanySettingsPayload builds the payload for the
+// lfx_v2_formation_service put_company_settings endpoint from CLI flags.
+func BuildPutCompanySettingsPayload(lfxV2FormationServicePutCompanySettingsBody string, lfxV2FormationServicePutCompanySettingsProjectUID string, lfxV2FormationServicePutCompanySettingsVersion string, lfxV2FormationServicePutCompanySettingsBearerToken string, lfxV2FormationServicePutCompanySettingsIfMatch string) (*lfxv2formationservice.PutCompanySettingsPayload, error) {
+	var err error
+	var body PutCompanySettingsRequestBody
+	{
+		err = json.Unmarshal([]byte(lfxV2FormationServicePutCompanySettingsBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"quotes_enabled\": true\n   }'")
+		}
+	}
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServicePutCompanySettingsProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServicePutCompanySettingsVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServicePutCompanySettingsBearerToken != "" {
+			bearerToken = &lfxV2FormationServicePutCompanySettingsBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServicePutCompanySettingsIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.PutCompanySettingsPayload{
+		QuotesEnabled: body.QuotesEnabled,
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
+
+// BuildCreateCompanyRequestPayload builds the payload for the
+// lfx_v2_formation_service create_company_request endpoint from CLI flags.
+func BuildCreateCompanyRequestPayload(lfxV2FormationServiceCreateCompanyRequestBody string, lfxV2FormationServiceCreateCompanyRequestProjectUID string, lfxV2FormationServiceCreateCompanyRequestVersion string, lfxV2FormationServiceCreateCompanyRequestBearerToken string) (*lfxv2formationservice.CreateCompanyRequestPayload, error) {
+	var err error
+	var body CreateCompanyRequestRequestBody
+	{
+		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateCompanyRequestBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"account_id\": \"pzh\",\n      \"message\": \"w4e\",\n      \"org_id\": \"w11\",\n      \"org_name\": \"ngf\"\n   }'")
+		}
+		if utf8.RuneCountInString(body.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_name", body.OrgName, utf8.RuneCountInString(body.OrgName), 200, false))
+		}
+		if body.AccountID != nil {
+			if utf8.RuneCountInString(*body.AccountID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.account_id", *body.AccountID, utf8.RuneCountInString(*body.AccountID), 64, false))
+			}
+		}
+		if body.OrgID != nil {
+			if utf8.RuneCountInString(*body.OrgID) > 64 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.org_id", *body.OrgID, utf8.RuneCountInString(*body.OrgID), 64, false))
+			}
+		}
+		if body.Message != nil {
+			if utf8.RuneCountInString(*body.Message) > 2000 {
+				err = goa.MergeErrors(err, goa.InvalidLengthError("body.message", *body.Message, utf8.RuneCountInString(*body.Message), 2000, false))
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceCreateCompanyRequestProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceCreateCompanyRequestVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceCreateCompanyRequestBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceCreateCompanyRequestBearerToken
+		}
+	}
+	v := &lfxv2formationservice.CreateCompanyRequestPayload{
+		OrgName:   body.OrgName,
+		AccountID: body.AccountID,
+		OrgID:     body.OrgID,
+		Message:   body.Message,
+	}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildListMyCompanyRequestsPayload builds the payload for the
+// lfx_v2_formation_service list_my_company_requests endpoint from CLI flags.
+func BuildListMyCompanyRequestsPayload(lfxV2FormationServiceListMyCompanyRequestsProjectUID string, lfxV2FormationServiceListMyCompanyRequestsVersion string, lfxV2FormationServiceListMyCompanyRequestsBearerToken string) (*lfxv2formationservice.ListMyCompanyRequestsPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceListMyCompanyRequestsProjectUID
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceListMyCompanyRequestsVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceListMyCompanyRequestsBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceListMyCompanyRequestsBearerToken
+		}
+	}
+	v := &lfxv2formationservice.ListMyCompanyRequestsPayload{}
+	v.ProjectUID = projectUID
+	v.Version = version
+	v.BearerToken = bearerToken
+
+	return v, nil
+}
+
+// BuildWithdrawCompanyRequestPayload builds the payload for the
+// lfx_v2_formation_service withdraw_company_request endpoint from CLI flags.
+func BuildWithdrawCompanyRequestPayload(lfxV2FormationServiceWithdrawCompanyRequestProjectUID string, lfxV2FormationServiceWithdrawCompanyRequestUID string, lfxV2FormationServiceWithdrawCompanyRequestVersion string, lfxV2FormationServiceWithdrawCompanyRequestBearerToken string, lfxV2FormationServiceWithdrawCompanyRequestIfMatch string) (*lfxv2formationservice.WithdrawCompanyRequestPayload, error) {
+	var err error
+	var projectUID string
+	{
+		projectUID = lfxV2FormationServiceWithdrawCompanyRequestProjectUID
+	}
+	var uid string
+	{
+		uid = lfxV2FormationServiceWithdrawCompanyRequestUID
+		err = goa.MergeErrors(err, goa.ValidateFormat("uid", uid, goa.FormatUUID))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var version string
+	{
+		version = lfxV2FormationServiceWithdrawCompanyRequestVersion
+		if !(version == "1") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("version", version, []any{"1"}))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var bearerToken *string
+	{
+		if lfxV2FormationServiceWithdrawCompanyRequestBearerToken != "" {
+			bearerToken = &lfxV2FormationServiceWithdrawCompanyRequestBearerToken
+		}
+	}
+	var ifMatch int64
+	{
+		ifMatch, err = strconv.ParseInt(lfxV2FormationServiceWithdrawCompanyRequestIfMatch, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for ifMatch, must be INT64")
+		}
+	}
+	v := &lfxv2formationservice.WithdrawCompanyRequestPayload{}
+	v.ProjectUID = projectUID
+	v.UID = uid
+	v.Version = version
+	v.BearerToken = bearerToken
+	v.IfMatch = ifMatch
+
+	return v, nil
+}
 
 // BuildGetFormationPayload builds the payload for the lfx_v2_formation_service
 // get_formation endpoint from CLI flags.
@@ -128,7 +918,7 @@ func BuildSetItemStatusPayload(lfxV2FormationServiceSetItemStatusBody string, lf
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceSetItemStatusBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"reason\": \"At est pariatur ab ducimus autem qui.\",\n      \"status\": \"not_started\",\n      \"sub_items\": [\n         {\n            \"key\": \"Repellat saepe accusamus.\",\n            \"status\": \"not_started\"\n         },\n         {\n            \"key\": \"Repellat saepe accusamus.\",\n            \"status\": \"not_started\"\n         }\n      ]\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"reason\": \"Ut iste explicabo.\",\n      \"status\": \"skipped\",\n      \"sub_items\": [\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         },\n         {\n            \"key\": \"Esse totam aut molestiae illum rem ratione.\",\n            \"status\": \"in_progress\"\n         }\n      ]\n   }'")
 		}
 		if body.Status != nil {
 			if !(*body.Status == "not_started" || *body.Status == "in_progress" || *body.Status == "blocked" || *body.Status == "done" || *body.Status == "skipped") {
@@ -208,7 +998,7 @@ func BuildAssignItemPayload(lfxV2FormationServiceAssignItemBody string, lfxV2For
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceAssignItemBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"assignee\": \"Quis et eligendi non sunt non.\",\n      \"due_date\": \"2026-03-31\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"assignee\": \"Odio qui nam autem non hic quaerat.\",\n      \"due_date\": \"2026-03-31\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -263,7 +1053,7 @@ func BuildUpdateItemPayload(lfxV2FormationServiceUpdateItemBody string, lfxV2For
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateItemBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Facere vel asperiores officiis repellat neque.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"evidence_link\": \"https://example.org/bylaws.pdf\",\n      \"note\": \"Quia nostrum.\"\n   }'")
 		}
 	}
 	var projectUID string
@@ -318,7 +1108,7 @@ func BuildCreateApplicationPayload(lfxV2FormationServiceCreateApplicationBody st
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateApplicationBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Odit facilis quod deleniti dolor eos.\": \"Aut expedita molestiae.\",\n         \"Qui in minus magni.\": \"Illo est.\",\n         \"Sit nulla in architecto.\": \"Mollitia sequi eos sed laudantium eveniet.\"\n      },\n      \"submitter_email\": \"briana@weber.com\",\n      \"submitter_name\": \"Molestiae voluptatem.\",\n      \"submitter_username\": \"Magnam itaque libero excepturi ullam.\",\n      \"target_parent_uid\": \"Est et amet quos.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Cumque modi eos itaque et totam eum.\": \"Quis eos fuga dolorem laudantium ut reprehenderit.\",\n         \"Non hic.\": \"Est commodi labore omnis quia.\",\n         \"Veniam nihil ut atque dignissimos molestiae.\": \"Culpa autem labore molestias aperiam.\"\n      },\n      \"submitter_email\": \"celestino_pagac@kub.name\",\n      \"submitter_name\": \"Aliquam ex repellat consequatur.\",\n      \"submitter_username\": \"Nam id et ratione.\",\n      \"target_parent_uid\": \"Tempora qui.\"\n   }'")
 		}
 		if body.Application == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("application", "body"))
@@ -372,7 +1162,7 @@ func BuildReviseApplicationPayload(lfxV2FormationServiceReviseApplicationBody st
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceReviseApplicationBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Est facere est beatae.\": \"Quisquam quasi.\",\n         \"Ut illo voluptatem voluptatem rerum.\": \"Consequatur voluptatem tenetur.\",\n         \"Velit et.\": \"Porro vero.\"\n      }\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"application\": {\n         \"Enim non et sunt.\": \"Et explicabo.\",\n         \"Quis tempore vitae.\": \"Totam deleniti quis.\",\n         \"Voluptas sequi et praesentium ut.\": \"Sapiente ut distinctio rerum praesentium.\"\n      }\n   }'")
 		}
 		if body.Application == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("application", "body"))
@@ -676,7 +1466,7 @@ func BuildCreateTemplatePayload(lfxV2FormationServiceCreateTemplateBody string, 
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceCreateTemplateBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Sunt ad aspernatur voluptatum in atque.\",\n      \"match\": \"always\",\n      \"name\": \"Sit voluptas nihil tempora.\",\n      \"priority\": 6627545437241440200,\n      \"sections\": \"Et at soluta sapiente.\",\n      \"template_version\": 4195446033145011004\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Optio omnis vel ut ipsum.\",\n      \"match\": \"always\",\n      \"name\": \"Sequi inventore perspiciatis numquam quo est eos.\",\n      \"priority\": 9047307891452633837,\n      \"sections\": \"Recusandae et.\",\n      \"template_version\": 5187584751795281931\n   }'")
 		}
 		if body.Sections == nil {
 			err = goa.MergeErrors(err, goa.MissingFieldError("sections", "body"))
@@ -732,7 +1522,7 @@ func BuildUpdateTemplatePayload(lfxV2FormationServiceUpdateTemplateBody string, 
 	{
 		err = json.Unmarshal([]byte(lfxV2FormationServiceUpdateTemplateBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Tempore occaecati molestiae magni vel molestiae deleniti.\",\n      \"match\": \"always\",\n      \"priority\": 1856138796763192435,\n      \"sections\": \"Voluptas rem sunt sed quam ea nesciunt.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"author\": \"Commodi amet eos est.\",\n      \"match\": \"always\",\n      \"priority\": 4388350845800638819,\n      \"sections\": \"Est ut.\"\n   }'")
 		}
 		if body.Priority != nil {
 			if *body.Priority < 0 {

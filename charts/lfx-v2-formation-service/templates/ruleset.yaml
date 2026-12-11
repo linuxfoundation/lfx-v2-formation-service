@@ -636,4 +636,96 @@ spec:
           config:
             values:
               aud: {{ .Values.app.audience }}
+
+    # Formation companies: companies on a project in formation, member requests
+    # to join, quote status and the per-project quote switch. See
+    # docs/company-contract.md.
+    #
+    # No OpenFGA type backs these routes in v1, so there is no resource to put
+    # in the object. Two shapes only, and each route is exactly one of them:
+    #
+    #   team routes      the caller must be a member of the formation team
+    #                    (app.formationTeamName, the same team the status route
+    #                    checks). The object is the team, not the project, so a
+    #                    project writer who is not on the team is refused.
+    #   requester routes the caller must be authenticated, and nothing else is
+    #                    asked of the gateway. Whose request it is cannot be
+    #                    expressed as a relation, so the service compares the
+    #                    request's recorded requester with the token's principal
+    #                    and answers 403 itself. These rules deliberately omit
+    #                    anonymous_authenticator: without it a request with no
+    #                    valid token is refused here with 401, and the service
+    #                    refuses the anonymous principal again in case a rule is
+    #                    ever edited.
+    #
+    # One rule per method and path, as above, so no route can be reached without
+    # its own guard. scripts/check-company-rules.sh renders this chart and asserts
+    # every route below resolves to the rule and chain it should, including
+    # `company-requests/mine` against the `:uid` routes beside it.
+    {{- $teamRoutes := list
+      (dict "id" "list" "method" "GET" "path" "/formations/:project_uid/companies")
+      (dict "id" "create" "method" "POST" "path" "/formations/:project_uid/companies")
+      (dict "id" "get" "method" "GET" "path" "/formations/:project_uid/companies/:uid")
+      (dict "id" "update" "method" "PUT" "path" "/formations/:project_uid/companies/:uid")
+      (dict "id" "delete" "method" "DELETE" "path" "/formations/:project_uid/companies/:uid")
+      (dict "id" "quote_get" "method" "GET" "path" "/formations/:project_uid/companies/:uid/quote")
+      (dict "id" "quote_put" "method" "PUT" "path" "/formations/:project_uid/companies/:uid/quote")
+      (dict "id" "settings_get" "method" "GET" "path" "/formations/:project_uid/company-settings")
+      (dict "id" "settings_put" "method" "PUT" "path" "/formations/:project_uid/company-settings")
+      (dict "id" "requests_list" "method" "GET" "path" "/formations/:project_uid/company-requests")
+      (dict "id" "requests_accept" "method" "POST" "path" "/formations/:project_uid/company-requests/:uid/accept")
+      (dict "id" "requests_decline" "method" "POST" "path" "/formations/:project_uid/company-requests/:uid/decline")
+    }}
+    {{- range $route := $teamRoutes }}
+    - id: "rule:lfx:lfx-v2-formation-service:companies:{{ $route.id }}"
+      allow_encoded_slashes: 'off'
+      match:
+        methods:
+          - {{ $route.method }}
+        routes:
+          - path: {{ $route.path }}
+      execute:
+        - authenticator: oidc
+        - authenticator: anonymous_authenticator
+        {{- if $.Values.app.use_oidc_contextualizer }}
+        - contextualizer: oidc_contextualizer
+        {{- end }}
+        {{- if $.Values.openfga.enabled }}
+        - authorizer: openfga_check
+          config:
+            values:
+              relation: member
+              object: "team:{{ $.Values.app.formationTeamName | trim }}"
+        {{- else }}
+        - authorizer: allow_all
+        {{- end }}
+        - finalizer: create_jwt
+          config:
+            values:
+              aud: {{ $.Values.app.audience }}
+    {{- end }}
+    {{- $requesterRoutes := list
+      (dict "id" "requests_create" "method" "POST" "path" "/formations/:project_uid/company-requests")
+      (dict "id" "requests_mine" "method" "GET" "path" "/formations/:project_uid/company-requests/mine")
+      (dict "id" "requests_withdraw" "method" "POST" "path" "/formations/:project_uid/company-requests/:uid/withdraw")
+    }}
+    {{- range $route := $requesterRoutes }}
+    - id: "rule:lfx:lfx-v2-formation-service:companies:{{ $route.id }}"
+      allow_encoded_slashes: 'off'
+      match:
+        methods:
+          - {{ $route.method }}
+        routes:
+          - path: {{ $route.path }}
+      execute:
+        - authenticator: oidc
+        {{- if $.Values.app.use_oidc_contextualizer }}
+        - contextualizer: oidc_contextualizer
+        {{- end }}
+        - authorizer: allow_all
+        - finalizer: create_jwt
+          config:
+            values:
+              aud: {{ $.Values.app.audience }}
+    {{- end }}
 {{- end }}

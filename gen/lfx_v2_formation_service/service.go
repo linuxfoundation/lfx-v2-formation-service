@@ -17,6 +17,50 @@ import (
 
 // LFX V2 Formation Service
 type Service interface {
+	// List the companies on a project. Formation team only.
+	ListCompanies(context.Context, *ListCompaniesPayload) (res *FormationCompanyList, err error)
+	// Add a company to a project, usually with no contact yet. origin is added (a
+	// company the team found) or annotated (a company Self Serve found
+	// automatically that the team is adding a note, tier or contact to). Formation
+	// team only.
+	CreateCompany(context.Context, *CreateCompanyPayload) (res *FormationCompanyResult, err error)
+	// Read one company. Formation team only.
+	GetCompany(context.Context, *GetCompanyPayload) (res *FormationCompanyResult, err error)
+	// Replace a company's editable fields. A replacement, not a merge: omitting a
+	// field clears it. Formation team only.
+	UpdateCompany(context.Context, *UpdateCompanyPayload) (res *FormationCompanyResult, err error)
+	// Delete a company the team added by hand (origin added). Any other origin is
+	// a 409. Formation team only.
+	DeleteCompany(context.Context, *DeleteCompanyPayload) (err error)
+	// List every member request on a project. Formation team only.
+	ListCompanyRequests(context.Context, *ListCompanyRequestsPayload) (res *FormationCompanyRequestList, err error)
+	// Accept a pending request. Links it to the project's matching company, or
+	// creates one with origin requested when none matches. Formation team only.
+	AcceptCompanyRequest(context.Context, *AcceptCompanyRequestPayload) (res *FormationCompanyRequestResult, err error)
+	// Decline a pending request, recording who and when. Formation team only.
+	DeclineCompanyRequest(context.Context, *DeclineCompanyRequestPayload) (res *FormationCompanyRequestResult, err error)
+	// Read a company's quote status. A company with no quote row reads as
+	// not_requested at revision 0. Formation team only.
+	GetCompanyQuote(context.Context, *GetCompanyQuotePayload) (res *FormationCompanyQuoteResult, err error)
+	// Set a company's quote status and text. Any status to any status. If-Match 0
+	// creates the row. Approving records who and when; any other status clears
+	// them. Formation team only.
+	PutCompanyQuote(context.Context, *PutCompanyQuotePayload) (res *FormationCompanyQuoteResult, err error)
+	// Read a project's company settings. A project with no row reads as
+	// quotes_enabled true at revision 0. Formation team only.
+	GetCompanySettings(context.Context, *GetCompanySettingsPayload) (res *FormationCompanySettingsResult, err error)
+	// Switch the quote workflow on or off for a project. If-Match 0 creates the
+	// row. Formation team only.
+	PutCompanySettings(context.Context, *PutCompanySettingsPayload) (res *FormationCompanySettingsResult, err error)
+	// Ask to join a formation. The requester is the caller; it is never taken from
+	// the payload. The project must be in a formation stage, and a company may
+	// have one pending request per project. Whether the company is a Gold or
+	// Platinum member is checked by Self Serve before this is called.
+	CreateCompanyRequest(context.Context, *CreateCompanyRequestPayload) (res *FormationCompanyRequestResult, err error)
+	// List the caller's own requests on a project.
+	ListMyCompanyRequests(context.Context, *ListMyCompanyRequestsPayload) (res *FormationCompanyRequestList, err error)
+	// Withdraw the caller's own pending request. Anyone else's request is a 403.
+	WithdrawCompanyRequest(context.Context, *WithdrawCompanyRequestPayload) (res *FormationCompanyRequestResult, err error)
 	// Return the whole checklist for a project in one response — sections, items,
 	// progress and readiness. Items are never fetched individually.
 	GetFormation(context.Context, *GetFormationPayload) (res *FormationChecklist, err error)
@@ -113,7 +157,7 @@ const ServiceName = "lfx_v2_formation_service"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [19]string{"get_formation", "get_formation_activity", "set_item_status", "assign_item", "update_item", "create_application", "revise_application", "withdraw_application", "accept_application", "deny_application", "delete_application", "list_templates", "get_template", "create_template", "update_template", "publish_template", "archive_template", "livez", "readyz"}
+var MethodNames = [34]string{"list_companies", "create_company", "get_company", "update_company", "delete_company", "list_company_requests", "accept_company_request", "decline_company_request", "get_company_quote", "put_company_quote", "get_company_settings", "put_company_settings", "create_company_request", "list_my_company_requests", "withdraw_company_request", "get_formation", "get_formation_activity", "set_item_status", "assign_item", "update_item", "create_application", "revise_application", "withdraw_application", "accept_application", "deny_application", "delete_application", "list_templates", "get_template", "create_template", "update_template", "publish_template", "archive_template", "livez", "readyz"}
 
 // AcceptApplicationPayload is the payload type of the lfx_v2_formation_service
 // service accept_application method.
@@ -125,6 +169,21 @@ type AcceptApplicationPayload struct {
 	// The application's unique identifier.
 	UID string
 	// Must equal the application's current revision.
+	IfMatch int64
+}
+
+// AcceptCompanyRequestPayload is the payload type of the
+// lfx_v2_formation_service service accept_company_request method.
+type AcceptCompanyRequestPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The request's unique identifier.
+	UID string
+	// Must equal the current revision.
 	IfMatch int64
 }
 
@@ -199,6 +258,18 @@ type AssignItemResult struct {
 	Etag *string
 }
 
+type CompanyError struct {
+	// Which declared error this is — matches the Error() name. Transport dispatch
+	// only; switch on reason, not this.
+	Name string
+	// HTTP status code
+	Code string
+	// Human-readable message
+	Message string
+	// Machine-readable; switch on this, not on status.
+	Reason string
+}
+
 // CreateApplicationPayload is the payload type of the lfx_v2_formation_service
 // service create_application method.
 type CreateApplicationPayload struct {
@@ -232,6 +303,48 @@ type CreateApplicationPayload struct {
 	Application map[string]any
 }
 
+// CreateCompanyPayload is the payload type of the lfx_v2_formation_service
+// service create_company method.
+type CreateCompanyPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// added (default) or annotated. requested is set only by accepting a request.
+	Origin string
+	// The company's name.
+	OrgName string
+	// Salesforce account id, when known.
+	AccountID *string
+	// CDP organization id, when known.
+	OrgID *string
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string
+	// The main contact's name.
+	MainContactName *string
+	// The main contact's email address. PII.
+	MainContactEmail *string
+	// Free-text notes.
+	Notes *string
+}
+
+// CreateCompanyRequestPayload is the payload type of the
+// lfx_v2_formation_service service create_company_request method.
+type CreateCompanyRequestPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	OrgName    string
+	AccountID  *string
+	OrgID      *string
+	Message    *string
+}
+
 // CreateTemplatePayload is the payload type of the lfx_v2_formation_service
 // service create_template method.
 type CreateTemplatePayload struct {
@@ -252,6 +365,21 @@ type CreateTemplatePayload struct {
 	Author   *string
 }
 
+// DeclineCompanyRequestPayload is the payload type of the
+// lfx_v2_formation_service service decline_company_request method.
+type DeclineCompanyRequestPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The request's unique identifier.
+	UID string
+	// Must equal the current revision.
+	IfMatch int64
+}
+
 // DeleteApplicationPayload is the payload type of the lfx_v2_formation_service
 // service delete_application method.
 type DeleteApplicationPayload struct {
@@ -262,6 +390,21 @@ type DeleteApplicationPayload struct {
 	// The application's unique identifier.
 	UID string
 	// Must equal the application's current revision.
+	IfMatch int64
+}
+
+// DeleteCompanyPayload is the payload type of the lfx_v2_formation_service
+// service delete_company method.
+type DeleteCompanyPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The company's unique identifier.
+	UID string
+	// Must equal the current revision.
 	IfMatch int64
 }
 
@@ -329,6 +472,118 @@ type FormationChecklist struct {
 	// Every gating item done, at least one gating item exists, and the project has
 	// an announcement date.
 	IsActivating bool
+}
+
+type FormationCompany struct {
+	UID        string
+	ProjectUID string
+	// How the row came to exist. Only added companies can be deleted.
+	Origin string
+	// Echo as If-Match on every mutation.
+	Revision  int64
+	CreatedBy string
+	CreatedAt string
+	UpdatedAt string
+	// The company's name.
+	OrgName string
+	// Salesforce account id, when known.
+	AccountID *string
+	// CDP organization id, when known.
+	OrgID *string
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string
+	// The main contact's name.
+	MainContactName *string
+	// The main contact's email address. PII.
+	MainContactEmail *string
+	// Free-text notes.
+	Notes *string
+}
+
+// FormationCompanyList is the result type of the lfx_v2_formation_service
+// service list_companies method.
+type FormationCompanyList struct {
+	Companies []*FormationCompany
+}
+
+type FormationCompanyQuote struct {
+	CompanyUID string
+	Status     string
+	QuoteText  *string
+	ApprovedBy *string
+	ApprovedAt *string
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  int64
+	UpdatedAt *string
+}
+
+// FormationCompanyQuoteResult is the result type of the
+// lfx_v2_formation_service service get_company_quote method.
+type FormationCompanyQuoteResult struct {
+	Quote *FormationCompanyQuote
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+type FormationCompanyRequest struct {
+	UID        string
+	ProjectUID string
+	OrgName    string
+	AccountID  *string
+	OrgID      *string
+	// Username from the requester's token.
+	RequestedBy string
+	Message     *string
+	Status      string
+	// Who accepted or declined. Present on team routes only; a withdrawal records
+	// the requester.
+	DecidedBy *string
+	DecidedAt *string
+	// The company this request was linked to on accept.
+	CompanyUID *string
+	// Echo as If-Match on every mutation.
+	Revision  int64
+	CreatedAt string
+	UpdatedAt string
+}
+
+// FormationCompanyRequestList is the result type of the
+// lfx_v2_formation_service service list_company_requests method.
+type FormationCompanyRequestList struct {
+	Requests []*FormationCompanyRequest
+}
+
+// FormationCompanyRequestResult is the result type of the
+// lfx_v2_formation_service service accept_company_request method.
+type FormationCompanyRequestResult struct {
+	Request *FormationCompanyRequest
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+// FormationCompanyResult is the result type of the lfx_v2_formation_service
+// service create_company method.
+type FormationCompanyResult struct {
+	Company *FormationCompany
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+type FormationCompanySettings struct {
+	ProjectUID string
+	// Whether the quote workflow is on for this project. Defaults to true.
+	QuotesEnabled bool
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  int64
+	UpdatedAt *string
+}
+
+// FormationCompanySettingsResult is the result type of the
+// lfx_v2_formation_service service get_company_settings method.
+type FormationCompanySettingsResult struct {
+	Settings *FormationCompanySettings
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
 }
 
 type FormationError struct {
@@ -420,6 +675,43 @@ type FormationSubItemUpdate struct {
 	Status string
 }
 
+// GetCompanyPayload is the payload type of the lfx_v2_formation_service
+// service get_company method.
+type GetCompanyPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The company's unique identifier.
+	UID string
+}
+
+// GetCompanyQuotePayload is the payload type of the lfx_v2_formation_service
+// service get_company_quote method.
+type GetCompanyQuotePayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The company's unique identifier.
+	UID string
+}
+
+// GetCompanySettingsPayload is the payload type of the
+// lfx_v2_formation_service service get_company_settings method.
+type GetCompanySettingsPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+}
+
 // GetFormationActivityPayload is the payload type of the
 // lfx_v2_formation_service service get_formation_activity method.
 type GetFormationActivityPayload struct {
@@ -460,6 +752,39 @@ type GetTemplatePayload struct {
 	Version string
 	// The template's UID.
 	UID string
+}
+
+// ListCompaniesPayload is the payload type of the lfx_v2_formation_service
+// service list_companies method.
+type ListCompaniesPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+}
+
+// ListCompanyRequestsPayload is the payload type of the
+// lfx_v2_formation_service service list_company_requests method.
+type ListCompanyRequestsPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+}
+
+// ListMyCompanyRequestsPayload is the payload type of the
+// lfx_v2_formation_service service list_my_company_requests method.
+type ListMyCompanyRequestsPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
 }
 
 // ListTemplatesPayload is the payload type of the lfx_v2_formation_service
@@ -518,6 +843,37 @@ type PublishTemplatePayload struct {
 	Version string
 	// The template's UID.
 	UID string
+}
+
+// PutCompanyQuotePayload is the payload type of the lfx_v2_formation_service
+// service put_company_quote method.
+type PutCompanyQuotePayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The company's unique identifier.
+	UID string
+	// Must equal the current revision.
+	IfMatch   int64
+	Status    string
+	QuoteText *string
+}
+
+// PutCompanySettingsPayload is the payload type of the
+// lfx_v2_formation_service service put_company_settings method.
+type PutCompanySettingsPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// Must equal the current revision.
+	IfMatch       int64
+	QuotesEnabled bool
 }
 
 // ReviseApplicationPayload is the payload type of the lfx_v2_formation_service
@@ -604,6 +960,35 @@ type UnauthorizedError struct {
 	Message string
 }
 
+// UpdateCompanyPayload is the payload type of the lfx_v2_formation_service
+// service update_company method.
+type UpdateCompanyPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The company's unique identifier.
+	UID string
+	// Must equal the current revision.
+	IfMatch int64
+	// The company's name.
+	OrgName string
+	// Salesforce account id, when known.
+	AccountID *string
+	// CDP organization id, when known.
+	OrgID *string
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string
+	// The main contact's name.
+	MainContactName *string
+	// The main contact's email address. PII.
+	MainContactEmail *string
+	// Free-text notes.
+	Notes *string
+}
+
 // UpdateItemPayload is the payload type of the lfx_v2_formation_service
 // service update_item method.
 type UpdateItemPayload struct {
@@ -661,6 +1046,21 @@ type WithdrawApplicationPayload struct {
 	IfMatch int64
 }
 
+// WithdrawCompanyRequestPayload is the payload type of the
+// lfx_v2_formation_service service withdraw_company_request method.
+type WithdrawCompanyRequestPayload struct {
+	// JWT token issued by Heimdall
+	BearerToken *string
+	// API version. Must be 1.
+	Version string
+	// The project the company is on.
+	ProjectUID string
+	// The request's unique identifier.
+	UID string
+	// Must equal the current revision.
+	IfMatch int64
+}
+
 // Error returns an error description.
 func (e *ApplicationError) Error() string {
 	return ""
@@ -675,6 +1075,23 @@ func (e *ApplicationError) ErrorName() string {
 
 // GoaErrorName returns "ApplicationError".
 func (e *ApplicationError) GoaErrorName() string {
+	return e.Name
+}
+
+// Error returns an error description.
+func (e *CompanyError) Error() string {
+	return ""
+}
+
+// ErrorName returns "CompanyError".
+//
+// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
+func (e *CompanyError) ErrorName() string {
+	return e.GoaErrorName()
+}
+
+// GoaErrorName returns "CompanyError".
+func (e *CompanyError) GoaErrorName() string {
 	return e.Name
 }
 
@@ -763,6 +1180,94 @@ func (e *UnauthorizedError) GoaErrorName() string {
 	return "Unauthorized"
 }
 
+// NewFormationCompanyList initializes result type FormationCompanyList from
+// viewed result type FormationCompanyList.
+func NewFormationCompanyList(vres *lfxv2formationserviceviews.FormationCompanyList) *FormationCompanyList {
+	return newFormationCompanyList(vres.Projected)
+}
+
+// NewViewedFormationCompanyList initializes viewed result type
+// FormationCompanyList from result type FormationCompanyList using the given
+// view.
+func NewViewedFormationCompanyList(res *FormationCompanyList, view string) *lfxv2formationserviceviews.FormationCompanyList {
+	p := newFormationCompanyListView(res)
+	return &lfxv2formationserviceviews.FormationCompanyList{Projected: p, View: "default"}
+}
+
+// NewFormationCompanyResult initializes result type FormationCompanyResult
+// from viewed result type FormationCompanyResult.
+func NewFormationCompanyResult(vres *lfxv2formationserviceviews.FormationCompanyResult) *FormationCompanyResult {
+	return newFormationCompanyResult(vres.Projected)
+}
+
+// NewViewedFormationCompanyResult initializes viewed result type
+// FormationCompanyResult from result type FormationCompanyResult using the
+// given view.
+func NewViewedFormationCompanyResult(res *FormationCompanyResult, view string) *lfxv2formationserviceviews.FormationCompanyResult {
+	p := newFormationCompanyResultView(res)
+	return &lfxv2formationserviceviews.FormationCompanyResult{Projected: p, View: "default"}
+}
+
+// NewFormationCompanyRequestList initializes result type
+// FormationCompanyRequestList from viewed result type
+// FormationCompanyRequestList.
+func NewFormationCompanyRequestList(vres *lfxv2formationserviceviews.FormationCompanyRequestList) *FormationCompanyRequestList {
+	return newFormationCompanyRequestList(vres.Projected)
+}
+
+// NewViewedFormationCompanyRequestList initializes viewed result type
+// FormationCompanyRequestList from result type FormationCompanyRequestList
+// using the given view.
+func NewViewedFormationCompanyRequestList(res *FormationCompanyRequestList, view string) *lfxv2formationserviceviews.FormationCompanyRequestList {
+	p := newFormationCompanyRequestListView(res)
+	return &lfxv2formationserviceviews.FormationCompanyRequestList{Projected: p, View: "default"}
+}
+
+// NewFormationCompanyRequestResult initializes result type
+// FormationCompanyRequestResult from viewed result type
+// FormationCompanyRequestResult.
+func NewFormationCompanyRequestResult(vres *lfxv2formationserviceviews.FormationCompanyRequestResult) *FormationCompanyRequestResult {
+	return newFormationCompanyRequestResult(vres.Projected)
+}
+
+// NewViewedFormationCompanyRequestResult initializes viewed result type
+// FormationCompanyRequestResult from result type FormationCompanyRequestResult
+// using the given view.
+func NewViewedFormationCompanyRequestResult(res *FormationCompanyRequestResult, view string) *lfxv2formationserviceviews.FormationCompanyRequestResult {
+	p := newFormationCompanyRequestResultView(res)
+	return &lfxv2formationserviceviews.FormationCompanyRequestResult{Projected: p, View: "default"}
+}
+
+// NewFormationCompanyQuoteResult initializes result type
+// FormationCompanyQuoteResult from viewed result type
+// FormationCompanyQuoteResult.
+func NewFormationCompanyQuoteResult(vres *lfxv2formationserviceviews.FormationCompanyQuoteResult) *FormationCompanyQuoteResult {
+	return newFormationCompanyQuoteResult(vres.Projected)
+}
+
+// NewViewedFormationCompanyQuoteResult initializes viewed result type
+// FormationCompanyQuoteResult from result type FormationCompanyQuoteResult
+// using the given view.
+func NewViewedFormationCompanyQuoteResult(res *FormationCompanyQuoteResult, view string) *lfxv2formationserviceviews.FormationCompanyQuoteResult {
+	p := newFormationCompanyQuoteResultView(res)
+	return &lfxv2formationserviceviews.FormationCompanyQuoteResult{Projected: p, View: "default"}
+}
+
+// NewFormationCompanySettingsResult initializes result type
+// FormationCompanySettingsResult from viewed result type
+// FormationCompanySettingsResult.
+func NewFormationCompanySettingsResult(vres *lfxv2formationserviceviews.FormationCompanySettingsResult) *FormationCompanySettingsResult {
+	return newFormationCompanySettingsResult(vres.Projected)
+}
+
+// NewViewedFormationCompanySettingsResult initializes viewed result type
+// FormationCompanySettingsResult from result type
+// FormationCompanySettingsResult using the given view.
+func NewViewedFormationCompanySettingsResult(res *FormationCompanySettingsResult, view string) *lfxv2formationserviceviews.FormationCompanySettingsResult {
+	p := newFormationCompanySettingsResultView(res)
+	return &lfxv2formationserviceviews.FormationCompanySettingsResult{Projected: p, View: "default"}
+}
+
 // NewFormationChecklist initializes result type FormationChecklist from viewed
 // result type FormationChecklist.
 func NewFormationChecklist(vres *lfxv2formationserviceviews.FormationChecklist) *FormationChecklist {
@@ -829,6 +1334,366 @@ func NewAdminTemplate(vres *lfxv2formationserviceviews.AdminTemplate) *AdminTemp
 func NewViewedAdminTemplate(res *AdminTemplate, view string) *lfxv2formationserviceviews.AdminTemplate {
 	p := newAdminTemplateView(res)
 	return &lfxv2formationserviceviews.AdminTemplate{Projected: p, View: "default"}
+}
+
+// newFormationCompanyList converts projected type FormationCompanyList to
+// service type FormationCompanyList.
+func newFormationCompanyList(vres *lfxv2formationserviceviews.FormationCompanyListView) *FormationCompanyList {
+	res := &FormationCompanyList{}
+	if vres.Companies != nil {
+		res.Companies = make([]*FormationCompany, len(vres.Companies))
+		for i, val := range vres.Companies {
+			if val == nil {
+				res.Companies[i] = nil
+				continue
+			}
+			res.Companies[i] = transformLfxv2formationserviceviewsFormationCompanyViewToFormationCompany(val)
+		}
+	}
+	return res
+}
+
+// newFormationCompanyListView projects result type FormationCompanyList to
+// projected type FormationCompanyListView using the "default" view.
+func newFormationCompanyListView(res *FormationCompanyList) *lfxv2formationserviceviews.FormationCompanyListView {
+	vres := &lfxv2formationserviceviews.FormationCompanyListView{}
+	if res.Companies != nil {
+		vres.Companies = make([]*lfxv2formationserviceviews.FormationCompanyView, len(res.Companies))
+		for i, val := range res.Companies {
+			if val == nil {
+				vres.Companies[i] = nil
+				continue
+			}
+			vres.Companies[i] = transformFormationCompanyToLfxv2formationserviceviewsFormationCompanyView(val)
+		}
+	} else {
+		vres.Companies = []*lfxv2formationserviceviews.FormationCompanyView{}
+	}
+	return vres
+}
+
+// newFormationCompany converts projected type FormationCompany to service type
+// FormationCompany.
+func newFormationCompany(vres *lfxv2formationserviceviews.FormationCompanyView) *FormationCompany {
+	res := &FormationCompany{
+		AccountID:        vres.AccountID,
+		OrgID:            vres.OrgID,
+		Tier:             vres.Tier,
+		MainContactName:  vres.MainContactName,
+		MainContactEmail: vres.MainContactEmail,
+		Notes:            vres.Notes,
+	}
+	if vres.UID != nil {
+		res.UID = *vres.UID
+	}
+	if vres.ProjectUID != nil {
+		res.ProjectUID = *vres.ProjectUID
+	}
+	if vres.Origin != nil {
+		res.Origin = *vres.Origin
+	}
+	if vres.Revision != nil {
+		res.Revision = *vres.Revision
+	}
+	if vres.CreatedBy != nil {
+		res.CreatedBy = *vres.CreatedBy
+	}
+	if vres.CreatedAt != nil {
+		res.CreatedAt = *vres.CreatedAt
+	}
+	if vres.UpdatedAt != nil {
+		res.UpdatedAt = *vres.UpdatedAt
+	}
+	if vres.OrgName != nil {
+		res.OrgName = *vres.OrgName
+	}
+	return res
+}
+
+// newFormationCompanyView projects result type FormationCompany to projected
+// type FormationCompanyView using the "default" view.
+func newFormationCompanyView(res *FormationCompany) *lfxv2formationserviceviews.FormationCompanyView {
+	vres := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              &res.UID,
+		ProjectUID:       &res.ProjectUID,
+		Origin:           &res.Origin,
+		Revision:         &res.Revision,
+		CreatedBy:        &res.CreatedBy,
+		CreatedAt:        &res.CreatedAt,
+		UpdatedAt:        &res.UpdatedAt,
+		OrgName:          &res.OrgName,
+		AccountID:        res.AccountID,
+		OrgID:            res.OrgID,
+		Tier:             res.Tier,
+		MainContactName:  res.MainContactName,
+		MainContactEmail: res.MainContactEmail,
+		Notes:            res.Notes,
+	}
+	return vres
+}
+
+// newFormationCompanyResult converts projected type FormationCompanyResult to
+// service type FormationCompanyResult.
+func newFormationCompanyResult(vres *lfxv2formationserviceviews.FormationCompanyResultView) *FormationCompanyResult {
+	res := &FormationCompanyResult{
+		Etag: vres.Etag,
+	}
+	if vres.Company != nil {
+		res.Company = newFormationCompany(vres.Company)
+	}
+	return res
+}
+
+// newFormationCompanyResultView projects result type FormationCompanyResult to
+// projected type FormationCompanyResultView using the "default" view.
+func newFormationCompanyResultView(res *FormationCompanyResult) *lfxv2formationserviceviews.FormationCompanyResultView {
+	vres := &lfxv2formationserviceviews.FormationCompanyResultView{
+		Etag: res.Etag,
+	}
+	if res.Company != nil {
+		vres.Company = newFormationCompanyView(res.Company)
+	}
+	return vres
+}
+
+// newFormationCompanyRequestList converts projected type
+// FormationCompanyRequestList to service type FormationCompanyRequestList.
+func newFormationCompanyRequestList(vres *lfxv2formationserviceviews.FormationCompanyRequestListView) *FormationCompanyRequestList {
+	res := &FormationCompanyRequestList{}
+	if vres.Requests != nil {
+		res.Requests = make([]*FormationCompanyRequest, len(vres.Requests))
+		for i, val := range vres.Requests {
+			if val == nil {
+				res.Requests[i] = nil
+				continue
+			}
+			res.Requests[i] = transformLfxv2formationserviceviewsFormationCompanyRequestViewToFormationCompanyRequest(val)
+		}
+	}
+	return res
+}
+
+// newFormationCompanyRequestListView projects result type
+// FormationCompanyRequestList to projected type
+// FormationCompanyRequestListView using the "default" view.
+func newFormationCompanyRequestListView(res *FormationCompanyRequestList) *lfxv2formationserviceviews.FormationCompanyRequestListView {
+	vres := &lfxv2formationserviceviews.FormationCompanyRequestListView{}
+	if res.Requests != nil {
+		vres.Requests = make([]*lfxv2formationserviceviews.FormationCompanyRequestView, len(res.Requests))
+		for i, val := range res.Requests {
+			if val == nil {
+				vres.Requests[i] = nil
+				continue
+			}
+			vres.Requests[i] = transformFormationCompanyRequestToLfxv2formationserviceviewsFormationCompanyRequestView(val)
+		}
+	} else {
+		vres.Requests = []*lfxv2formationserviceviews.FormationCompanyRequestView{}
+	}
+	return vres
+}
+
+// newFormationCompanyRequest converts projected type FormationCompanyRequest
+// to service type FormationCompanyRequest.
+func newFormationCompanyRequest(vres *lfxv2formationserviceviews.FormationCompanyRequestView) *FormationCompanyRequest {
+	res := &FormationCompanyRequest{
+		AccountID:  vres.AccountID,
+		OrgID:      vres.OrgID,
+		Message:    vres.Message,
+		DecidedBy:  vres.DecidedBy,
+		DecidedAt:  vres.DecidedAt,
+		CompanyUID: vres.CompanyUID,
+	}
+	if vres.UID != nil {
+		res.UID = *vres.UID
+	}
+	if vres.ProjectUID != nil {
+		res.ProjectUID = *vres.ProjectUID
+	}
+	if vres.OrgName != nil {
+		res.OrgName = *vres.OrgName
+	}
+	if vres.RequestedBy != nil {
+		res.RequestedBy = *vres.RequestedBy
+	}
+	if vres.Status != nil {
+		res.Status = *vres.Status
+	}
+	if vres.Revision != nil {
+		res.Revision = *vres.Revision
+	}
+	if vres.CreatedAt != nil {
+		res.CreatedAt = *vres.CreatedAt
+	}
+	if vres.UpdatedAt != nil {
+		res.UpdatedAt = *vres.UpdatedAt
+	}
+	return res
+}
+
+// newFormationCompanyRequestView projects result type FormationCompanyRequest
+// to projected type FormationCompanyRequestView using the "default" view.
+func newFormationCompanyRequestView(res *FormationCompanyRequest) *lfxv2formationserviceviews.FormationCompanyRequestView {
+	vres := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         &res.UID,
+		ProjectUID:  &res.ProjectUID,
+		OrgName:     &res.OrgName,
+		AccountID:   res.AccountID,
+		OrgID:       res.OrgID,
+		RequestedBy: &res.RequestedBy,
+		Message:     res.Message,
+		Status:      &res.Status,
+		DecidedBy:   res.DecidedBy,
+		DecidedAt:   res.DecidedAt,
+		CompanyUID:  res.CompanyUID,
+		Revision:    &res.Revision,
+		CreatedAt:   &res.CreatedAt,
+		UpdatedAt:   &res.UpdatedAt,
+	}
+	return vres
+}
+
+// newFormationCompanyRequestResult converts projected type
+// FormationCompanyRequestResult to service type FormationCompanyRequestResult.
+func newFormationCompanyRequestResult(vres *lfxv2formationserviceviews.FormationCompanyRequestResultView) *FormationCompanyRequestResult {
+	res := &FormationCompanyRequestResult{
+		Etag: vres.Etag,
+	}
+	if vres.Request != nil {
+		res.Request = newFormationCompanyRequest(vres.Request)
+	}
+	return res
+}
+
+// newFormationCompanyRequestResultView projects result type
+// FormationCompanyRequestResult to projected type
+// FormationCompanyRequestResultView using the "default" view.
+func newFormationCompanyRequestResultView(res *FormationCompanyRequestResult) *lfxv2formationserviceviews.FormationCompanyRequestResultView {
+	vres := &lfxv2formationserviceviews.FormationCompanyRequestResultView{
+		Etag: res.Etag,
+	}
+	if res.Request != nil {
+		vres.Request = newFormationCompanyRequestView(res.Request)
+	}
+	return vres
+}
+
+// newFormationCompanyQuoteResult converts projected type
+// FormationCompanyQuoteResult to service type FormationCompanyQuoteResult.
+func newFormationCompanyQuoteResult(vres *lfxv2formationserviceviews.FormationCompanyQuoteResultView) *FormationCompanyQuoteResult {
+	res := &FormationCompanyQuoteResult{
+		Etag: vres.Etag,
+	}
+	if vres.Quote != nil {
+		res.Quote = newFormationCompanyQuote(vres.Quote)
+	}
+	return res
+}
+
+// newFormationCompanyQuoteResultView projects result type
+// FormationCompanyQuoteResult to projected type
+// FormationCompanyQuoteResultView using the "default" view.
+func newFormationCompanyQuoteResultView(res *FormationCompanyQuoteResult) *lfxv2formationserviceviews.FormationCompanyQuoteResultView {
+	vres := &lfxv2formationserviceviews.FormationCompanyQuoteResultView{
+		Etag: res.Etag,
+	}
+	if res.Quote != nil {
+		vres.Quote = newFormationCompanyQuoteView(res.Quote)
+	}
+	return vres
+}
+
+// newFormationCompanyQuote converts projected type FormationCompanyQuote to
+// service type FormationCompanyQuote.
+func newFormationCompanyQuote(vres *lfxv2formationserviceviews.FormationCompanyQuoteView) *FormationCompanyQuote {
+	res := &FormationCompanyQuote{
+		QuoteText:  vres.QuoteText,
+		ApprovedBy: vres.ApprovedBy,
+		ApprovedAt: vres.ApprovedAt,
+		UpdatedAt:  vres.UpdatedAt,
+	}
+	if vres.CompanyUID != nil {
+		res.CompanyUID = *vres.CompanyUID
+	}
+	if vres.Status != nil {
+		res.Status = *vres.Status
+	}
+	if vres.Revision != nil {
+		res.Revision = *vres.Revision
+	}
+	return res
+}
+
+// newFormationCompanyQuoteView projects result type FormationCompanyQuote to
+// projected type FormationCompanyQuoteView using the "default" view.
+func newFormationCompanyQuoteView(res *FormationCompanyQuote) *lfxv2formationserviceviews.FormationCompanyQuoteView {
+	vres := &lfxv2formationserviceviews.FormationCompanyQuoteView{
+		CompanyUID: &res.CompanyUID,
+		Status:     &res.Status,
+		QuoteText:  res.QuoteText,
+		ApprovedBy: res.ApprovedBy,
+		ApprovedAt: res.ApprovedAt,
+		Revision:   &res.Revision,
+		UpdatedAt:  res.UpdatedAt,
+	}
+	return vres
+}
+
+// newFormationCompanySettingsResult converts projected type
+// FormationCompanySettingsResult to service type
+// FormationCompanySettingsResult.
+func newFormationCompanySettingsResult(vres *lfxv2formationserviceviews.FormationCompanySettingsResultView) *FormationCompanySettingsResult {
+	res := &FormationCompanySettingsResult{
+		Etag: vres.Etag,
+	}
+	if vres.Settings != nil {
+		res.Settings = newFormationCompanySettings(vres.Settings)
+	}
+	return res
+}
+
+// newFormationCompanySettingsResultView projects result type
+// FormationCompanySettingsResult to projected type
+// FormationCompanySettingsResultView using the "default" view.
+func newFormationCompanySettingsResultView(res *FormationCompanySettingsResult) *lfxv2formationserviceviews.FormationCompanySettingsResultView {
+	vres := &lfxv2formationserviceviews.FormationCompanySettingsResultView{
+		Etag: res.Etag,
+	}
+	if res.Settings != nil {
+		vres.Settings = newFormationCompanySettingsView(res.Settings)
+	}
+	return vres
+}
+
+// newFormationCompanySettings converts projected type FormationCompanySettings
+// to service type FormationCompanySettings.
+func newFormationCompanySettings(vres *lfxv2formationserviceviews.FormationCompanySettingsView) *FormationCompanySettings {
+	res := &FormationCompanySettings{
+		UpdatedAt: vres.UpdatedAt,
+	}
+	if vres.ProjectUID != nil {
+		res.ProjectUID = *vres.ProjectUID
+	}
+	if vres.QuotesEnabled != nil {
+		res.QuotesEnabled = *vres.QuotesEnabled
+	}
+	if vres.Revision != nil {
+		res.Revision = *vres.Revision
+	}
+	return res
+}
+
+// newFormationCompanySettingsView projects result type
+// FormationCompanySettings to projected type FormationCompanySettingsView
+// using the "default" view.
+func newFormationCompanySettingsView(res *FormationCompanySettings) *lfxv2formationserviceviews.FormationCompanySettingsView {
+	vres := &lfxv2formationserviceviews.FormationCompanySettingsView{
+		ProjectUID:    &res.ProjectUID,
+		QuotesEnabled: &res.QuotesEnabled,
+		Revision:      &res.Revision,
+		UpdatedAt:     res.UpdatedAt,
+	}
+	return vres
 }
 
 // newFormationChecklist converts projected type FormationChecklist to service
@@ -1100,6 +1965,109 @@ func newAdminTemplateView(res *AdminTemplate) *lfxv2formationserviceviews.AdminT
 		PublishedAt:     res.PublishedAt,
 	}
 	return vres
+}
+
+// transformLfxv2formationserviceviewsFormationCompanyViewToFormationCompany
+// builds a value of type *FormationCompany from a value of type
+// *lfxv2formationserviceviews.FormationCompanyView.
+func transformLfxv2formationserviceviewsFormationCompanyViewToFormationCompany(v *lfxv2formationserviceviews.FormationCompanyView) *FormationCompany {
+	if v == nil {
+		return nil
+	}
+	res := &FormationCompany{
+		UID:              *v.UID,
+		ProjectUID:       *v.ProjectUID,
+		Origin:           *v.Origin,
+		Revision:         *v.Revision,
+		CreatedBy:        *v.CreatedBy,
+		CreatedAt:        *v.CreatedAt,
+		UpdatedAt:        *v.UpdatedAt,
+		OrgName:          *v.OrgName,
+		AccountID:        v.AccountID,
+		OrgID:            v.OrgID,
+		Tier:             v.Tier,
+		MainContactName:  v.MainContactName,
+		MainContactEmail: v.MainContactEmail,
+		Notes:            v.Notes,
+	}
+
+	return res
+}
+
+// transformFormationCompanyToLfxv2formationserviceviewsFormationCompanyView
+// builds a value of type *lfxv2formationserviceviews.FormationCompanyView from
+// a value of type *FormationCompany.
+func transformFormationCompanyToLfxv2formationserviceviewsFormationCompanyView(v *FormationCompany) *lfxv2formationserviceviews.FormationCompanyView {
+	res := &lfxv2formationserviceviews.FormationCompanyView{
+		UID:              &v.UID,
+		ProjectUID:       &v.ProjectUID,
+		Origin:           &v.Origin,
+		Revision:         &v.Revision,
+		CreatedBy:        &v.CreatedBy,
+		CreatedAt:        &v.CreatedAt,
+		UpdatedAt:        &v.UpdatedAt,
+		OrgName:          &v.OrgName,
+		AccountID:        v.AccountID,
+		OrgID:            v.OrgID,
+		Tier:             v.Tier,
+		MainContactName:  v.MainContactName,
+		MainContactEmail: v.MainContactEmail,
+		Notes:            v.Notes,
+	}
+
+	return res
+}
+
+// transformLfxv2formationserviceviewsFormationCompanyRequestViewToFormationCompanyRequest
+// builds a value of type *FormationCompanyRequest from a value of type
+// *lfxv2formationserviceviews.FormationCompanyRequestView.
+func transformLfxv2formationserviceviewsFormationCompanyRequestViewToFormationCompanyRequest(v *lfxv2formationserviceviews.FormationCompanyRequestView) *FormationCompanyRequest {
+	if v == nil {
+		return nil
+	}
+	res := &FormationCompanyRequest{
+		UID:         *v.UID,
+		ProjectUID:  *v.ProjectUID,
+		OrgName:     *v.OrgName,
+		AccountID:   v.AccountID,
+		OrgID:       v.OrgID,
+		RequestedBy: *v.RequestedBy,
+		Message:     v.Message,
+		Status:      *v.Status,
+		DecidedBy:   v.DecidedBy,
+		DecidedAt:   v.DecidedAt,
+		CompanyUID:  v.CompanyUID,
+		Revision:    *v.Revision,
+		CreatedAt:   *v.CreatedAt,
+		UpdatedAt:   *v.UpdatedAt,
+	}
+
+	return res
+}
+
+// transformFormationCompanyRequestToLfxv2formationserviceviewsFormationCompanyRequestView
+// builds a value of type
+// *lfxv2formationserviceviews.FormationCompanyRequestView from a value of type
+// *FormationCompanyRequest.
+func transformFormationCompanyRequestToLfxv2formationserviceviewsFormationCompanyRequestView(v *FormationCompanyRequest) *lfxv2formationserviceviews.FormationCompanyRequestView {
+	res := &lfxv2formationserviceviews.FormationCompanyRequestView{
+		UID:         &v.UID,
+		ProjectUID:  &v.ProjectUID,
+		OrgName:     &v.OrgName,
+		AccountID:   v.AccountID,
+		OrgID:       v.OrgID,
+		RequestedBy: &v.RequestedBy,
+		Message:     v.Message,
+		Status:      &v.Status,
+		DecidedBy:   v.DecidedBy,
+		DecidedAt:   v.DecidedAt,
+		CompanyUID:  v.CompanyUID,
+		Revision:    &v.Revision,
+		CreatedAt:   &v.CreatedAt,
+		UpdatedAt:   &v.UpdatedAt,
+	}
+
+	return res
 }
 
 // transformLfxv2formationserviceviewsFormationSectionViewToFormationSection

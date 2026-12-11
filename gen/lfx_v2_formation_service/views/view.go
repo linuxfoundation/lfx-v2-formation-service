@@ -9,8 +9,64 @@
 package views
 
 import (
+	"unicode/utf8"
+
 	goa "goa.design/goa/v3/pkg"
 )
+
+// FormationCompanyList is the viewed result type that is projected based on a
+// view.
+type FormationCompanyList struct {
+	// Type to project
+	Projected *FormationCompanyListView
+	// View to render
+	View string
+}
+
+// FormationCompanyResult is the viewed result type that is projected based on
+// a view.
+type FormationCompanyResult struct {
+	// Type to project
+	Projected *FormationCompanyResultView
+	// View to render
+	View string
+}
+
+// FormationCompanyRequestList is the viewed result type that is projected
+// based on a view.
+type FormationCompanyRequestList struct {
+	// Type to project
+	Projected *FormationCompanyRequestListView
+	// View to render
+	View string
+}
+
+// FormationCompanyRequestResult is the viewed result type that is projected
+// based on a view.
+type FormationCompanyRequestResult struct {
+	// Type to project
+	Projected *FormationCompanyRequestResultView
+	// View to render
+	View string
+}
+
+// FormationCompanyQuoteResult is the viewed result type that is projected
+// based on a view.
+type FormationCompanyQuoteResult struct {
+	// Type to project
+	Projected *FormationCompanyQuoteResultView
+	// View to render
+	View string
+}
+
+// FormationCompanySettingsResult is the viewed result type that is projected
+// based on a view.
+type FormationCompanySettingsResult struct {
+	// Type to project
+	Projected *FormationCompanySettingsResultView
+	// View to render
+	View string
+}
 
 // FormationChecklist is the viewed result type that is projected based on a
 // view.
@@ -54,6 +110,124 @@ type AdminTemplate struct {
 	Projected *AdminTemplateView
 	// View to render
 	View string
+}
+
+// FormationCompanyListView is a type that runs validations on a projected type.
+type FormationCompanyListView struct {
+	Companies []*FormationCompanyView
+}
+
+// FormationCompanyView is a type that runs validations on a projected type.
+type FormationCompanyView struct {
+	UID        *string
+	ProjectUID *string
+	// How the row came to exist. Only added companies can be deleted.
+	Origin *string
+	// Echo as If-Match on every mutation.
+	Revision  *int64
+	CreatedBy *string
+	CreatedAt *string
+	UpdatedAt *string
+	// The company's name.
+	OrgName *string
+	// Salesforce account id, when known.
+	AccountID *string
+	// CDP organization id, when known.
+	OrgID *string
+	// Planned tier. Free text until the formation team settles the vocabulary.
+	Tier *string
+	// The main contact's name.
+	MainContactName *string
+	// The main contact's email address. PII.
+	MainContactEmail *string
+	// Free-text notes.
+	Notes *string
+}
+
+// FormationCompanyResultView is a type that runs validations on a projected
+// type.
+type FormationCompanyResultView struct {
+	Company *FormationCompanyView
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+// FormationCompanyRequestListView is a type that runs validations on a
+// projected type.
+type FormationCompanyRequestListView struct {
+	Requests []*FormationCompanyRequestView
+}
+
+// FormationCompanyRequestView is a type that runs validations on a projected
+// type.
+type FormationCompanyRequestView struct {
+	UID        *string
+	ProjectUID *string
+	OrgName    *string
+	AccountID  *string
+	OrgID      *string
+	// Username from the requester's token.
+	RequestedBy *string
+	Message     *string
+	Status      *string
+	// Who accepted or declined. Present on team routes only; a withdrawal records
+	// the requester.
+	DecidedBy *string
+	DecidedAt *string
+	// The company this request was linked to on accept.
+	CompanyUID *string
+	// Echo as If-Match on every mutation.
+	Revision  *int64
+	CreatedAt *string
+	UpdatedAt *string
+}
+
+// FormationCompanyRequestResultView is a type that runs validations on a
+// projected type.
+type FormationCompanyRequestResultView struct {
+	Request *FormationCompanyRequestView
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+// FormationCompanyQuoteResultView is a type that runs validations on a
+// projected type.
+type FormationCompanyQuoteResultView struct {
+	Quote *FormationCompanyQuoteView
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+// FormationCompanyQuoteView is a type that runs validations on a projected
+// type.
+type FormationCompanyQuoteView struct {
+	CompanyUID *string
+	Status     *string
+	QuoteText  *string
+	ApprovedBy *string
+	ApprovedAt *string
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  *int64
+	UpdatedAt *string
+}
+
+// FormationCompanySettingsResultView is a type that runs validations on a
+// projected type.
+type FormationCompanySettingsResultView struct {
+	Settings *FormationCompanySettingsView
+	// The new revision. Send as If-Match on the next write.
+	Etag *string
+}
+
+// FormationCompanySettingsView is a type that runs validations on a projected
+// type.
+type FormationCompanySettingsView struct {
+	ProjectUID *string
+	// Whether the quote workflow is on for this project. Defaults to true.
+	QuotesEnabled *bool
+	// 0 until the first write. Send as If-Match; 0 creates.
+	Revision  *int64
+	UpdatedAt *string
 }
 
 // FormationChecklistView is a type that runs validations on a projected type.
@@ -242,6 +416,52 @@ type AdminTemplateView struct {
 }
 
 var (
+	// FormationCompanyListMap is a map indexing the attribute names of
+	// FormationCompanyList by view name.
+	FormationCompanyListMap = map[string][]string{
+		"default": {
+			"companies",
+		},
+	}
+	// FormationCompanyResultMap is a map indexing the attribute names of
+	// FormationCompanyResult by view name.
+	FormationCompanyResultMap = map[string][]string{
+		"default": {
+			"company",
+			"etag",
+		},
+	}
+	// FormationCompanyRequestListMap is a map indexing the attribute names of
+	// FormationCompanyRequestList by view name.
+	FormationCompanyRequestListMap = map[string][]string{
+		"default": {
+			"requests",
+		},
+	}
+	// FormationCompanyRequestResultMap is a map indexing the attribute names of
+	// FormationCompanyRequestResult by view name.
+	FormationCompanyRequestResultMap = map[string][]string{
+		"default": {
+			"request",
+			"etag",
+		},
+	}
+	// FormationCompanyQuoteResultMap is a map indexing the attribute names of
+	// FormationCompanyQuoteResult by view name.
+	FormationCompanyQuoteResultMap = map[string][]string{
+		"default": {
+			"quote",
+			"etag",
+		},
+	}
+	// FormationCompanySettingsResultMap is a map indexing the attribute names of
+	// FormationCompanySettingsResult by view name.
+	FormationCompanySettingsResultMap = map[string][]string{
+		"default": {
+			"settings",
+			"etag",
+		},
+	}
 	// FormationChecklistMap is a map indexing the attribute names of
 	// FormationChecklist by view name.
 	FormationChecklistMap = map[string][]string{
@@ -305,7 +525,142 @@ var (
 			"published_at",
 		},
 	}
+	// FormationCompanyMap is a map indexing the attribute names of
+	// FormationCompany by view name.
+	FormationCompanyMap = map[string][]string{
+		"default": {
+			"uid",
+			"project_uid",
+			"origin",
+			"revision",
+			"created_by",
+			"created_at",
+			"updated_at",
+			"org_name",
+			"account_id",
+			"org_id",
+			"tier",
+			"main_contact_name",
+			"main_contact_email",
+			"notes",
+		},
+	}
+	// FormationCompanyRequestMap is a map indexing the attribute names of
+	// FormationCompanyRequest by view name.
+	FormationCompanyRequestMap = map[string][]string{
+		"default": {
+			"uid",
+			"project_uid",
+			"org_name",
+			"account_id",
+			"org_id",
+			"requested_by",
+			"message",
+			"status",
+			"decided_by",
+			"decided_at",
+			"company_uid",
+			"revision",
+			"created_at",
+			"updated_at",
+		},
+	}
+	// FormationCompanyQuoteMap is a map indexing the attribute names of
+	// FormationCompanyQuote by view name.
+	FormationCompanyQuoteMap = map[string][]string{
+		"default": {
+			"company_uid",
+			"status",
+			"quote_text",
+			"approved_by",
+			"approved_at",
+			"revision",
+			"updated_at",
+		},
+	}
+	// FormationCompanySettingsMap is a map indexing the attribute names of
+	// FormationCompanySettings by view name.
+	FormationCompanySettingsMap = map[string][]string{
+		"default": {
+			"project_uid",
+			"quotes_enabled",
+			"revision",
+			"updated_at",
+		},
+	}
 )
+
+// ValidateFormationCompanyList runs the validations defined on the viewed
+// result type FormationCompanyList.
+func ValidateFormationCompanyList(result *FormationCompanyList) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanyListView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanyResult runs the validations defined on the viewed
+// result type FormationCompanyResult.
+func ValidateFormationCompanyResult(result *FormationCompanyResult) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanyResultView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestList runs the validations defined on the
+// viewed result type FormationCompanyRequestList.
+func ValidateFormationCompanyRequestList(result *FormationCompanyRequestList) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanyRequestListView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestResult runs the validations defined on the
+// viewed result type FormationCompanyRequestResult.
+func ValidateFormationCompanyRequestResult(result *FormationCompanyRequestResult) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanyRequestResultView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanyQuoteResult runs the validations defined on the
+// viewed result type FormationCompanyQuoteResult.
+func ValidateFormationCompanyQuoteResult(result *FormationCompanyQuoteResult) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanyQuoteResultView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanySettingsResult runs the validations defined on the
+// viewed result type FormationCompanySettingsResult.
+func ValidateFormationCompanySettingsResult(result *FormationCompanySettingsResult) (err error) {
+	switch result.View {
+	case "default", "":
+		err = ValidateFormationCompanySettingsResultView(result.Projected)
+	default:
+		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
 
 // ValidateFormationChecklist runs the validations defined on the viewed result
 // type FormationChecklist.
@@ -363,6 +718,253 @@ func ValidateAdminTemplate(result *AdminTemplate) (err error) {
 		err = ValidateAdminTemplateView(result.Projected)
 	default:
 		err = goa.InvalidEnumValueError("view", result.View, []any{"default"})
+	}
+	return
+}
+
+// ValidateFormationCompanyListView runs the validations defined on
+// FormationCompanyListView using the "default" view.
+func ValidateFormationCompanyListView(result *FormationCompanyListView) (err error) {
+	if result.Companies == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("companies", "result"))
+	}
+	for _, e := range result.Companies {
+		if e != nil {
+			if err2 := ValidateFormationCompanyView(e); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyView runs the validations defined on
+// FormationCompanyView using the "default" view.
+func ValidateFormationCompanyView(result *FormationCompanyView) (err error) {
+	if result.UID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("uid", "result"))
+	}
+	if result.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "result"))
+	}
+	if result.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "result"))
+	}
+	if result.Origin == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("origin", "result"))
+	}
+	if result.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "result"))
+	}
+	if result.CreatedBy == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_by", "result"))
+	}
+	if result.CreatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_at", "result"))
+	}
+	if result.UpdatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("updated_at", "result"))
+	}
+	if result.Origin != nil {
+		if !(*result.Origin == "added" || *result.Origin == "requested" || *result.Origin == "annotated") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("result.origin", *result.Origin, []any{"added", "requested", "annotated"}))
+		}
+	}
+	if result.CreatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.created_at", *result.CreatedAt, goa.FormatDateTime))
+	}
+	if result.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.updated_at", *result.UpdatedAt, goa.FormatDateTime))
+	}
+	if result.OrgName != nil {
+		if utf8.RuneCountInString(*result.OrgName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.org_name", *result.OrgName, utf8.RuneCountInString(*result.OrgName), 200, false))
+		}
+	}
+	if result.AccountID != nil {
+		if utf8.RuneCountInString(*result.AccountID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.account_id", *result.AccountID, utf8.RuneCountInString(*result.AccountID), 64, false))
+		}
+	}
+	if result.OrgID != nil {
+		if utf8.RuneCountInString(*result.OrgID) > 64 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.org_id", *result.OrgID, utf8.RuneCountInString(*result.OrgID), 64, false))
+		}
+	}
+	if result.Tier != nil {
+		if utf8.RuneCountInString(*result.Tier) > 100 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.tier", *result.Tier, utf8.RuneCountInString(*result.Tier), 100, false))
+		}
+	}
+	if result.MainContactName != nil {
+		if utf8.RuneCountInString(*result.MainContactName) > 200 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.main_contact_name", *result.MainContactName, utf8.RuneCountInString(*result.MainContactName), 200, false))
+		}
+	}
+	if result.MainContactEmail != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.main_contact_email", *result.MainContactEmail, goa.FormatEmail))
+	}
+	if result.MainContactEmail != nil {
+		if utf8.RuneCountInString(*result.MainContactEmail) > 254 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.main_contact_email", *result.MainContactEmail, utf8.RuneCountInString(*result.MainContactEmail), 254, false))
+		}
+	}
+	if result.Notes != nil {
+		if utf8.RuneCountInString(*result.Notes) > 5000 {
+			err = goa.MergeErrors(err, goa.InvalidLengthError("result.notes", *result.Notes, utf8.RuneCountInString(*result.Notes), 5000, false))
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyResultView runs the validations defined on
+// FormationCompanyResultView using the "default" view.
+func ValidateFormationCompanyResultView(result *FormationCompanyResultView) (err error) {
+
+	if result.Company != nil {
+		if err2 := ValidateFormationCompanyView(result.Company); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestListView runs the validations defined on
+// FormationCompanyRequestListView using the "default" view.
+func ValidateFormationCompanyRequestListView(result *FormationCompanyRequestListView) (err error) {
+	if result.Requests == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("requests", "result"))
+	}
+	for _, e := range result.Requests {
+		if e != nil {
+			if err2 := ValidateFormationCompanyRequestView(e); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestView runs the validations defined on
+// FormationCompanyRequestView using the "default" view.
+func ValidateFormationCompanyRequestView(result *FormationCompanyRequestView) (err error) {
+	if result.UID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("uid", "result"))
+	}
+	if result.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "result"))
+	}
+	if result.OrgName == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("org_name", "result"))
+	}
+	if result.RequestedBy == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("requested_by", "result"))
+	}
+	if result.Status == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("status", "result"))
+	}
+	if result.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "result"))
+	}
+	if result.CreatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("created_at", "result"))
+	}
+	if result.UpdatedAt == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("updated_at", "result"))
+	}
+	if result.Status != nil {
+		if !(*result.Status == "pending" || *result.Status == "accepted" || *result.Status == "declined" || *result.Status == "withdrawn") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("result.status", *result.Status, []any{"pending", "accepted", "declined", "withdrawn"}))
+		}
+	}
+	if result.DecidedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.decided_at", *result.DecidedAt, goa.FormatDateTime))
+	}
+	if result.CreatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.created_at", *result.CreatedAt, goa.FormatDateTime))
+	}
+	if result.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.updated_at", *result.UpdatedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateFormationCompanyRequestResultView runs the validations defined on
+// FormationCompanyRequestResultView using the "default" view.
+func ValidateFormationCompanyRequestResultView(result *FormationCompanyRequestResultView) (err error) {
+
+	if result.Request != nil {
+		if err2 := ValidateFormationCompanyRequestView(result.Request); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyQuoteResultView runs the validations defined on
+// FormationCompanyQuoteResultView using the "default" view.
+func ValidateFormationCompanyQuoteResultView(result *FormationCompanyQuoteResultView) (err error) {
+
+	if result.Quote != nil {
+		if err2 := ValidateFormationCompanyQuoteView(result.Quote); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanyQuoteView runs the validations defined on
+// FormationCompanyQuoteView using the "default" view.
+func ValidateFormationCompanyQuoteView(result *FormationCompanyQuoteView) (err error) {
+	if result.CompanyUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("company_uid", "result"))
+	}
+	if result.Status == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("status", "result"))
+	}
+	if result.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "result"))
+	}
+	if result.Status != nil {
+		if !(*result.Status == "not_requested" || *result.Status == "requested" || *result.Status == "in_review" || *result.Status == "approved") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("result.status", *result.Status, []any{"not_requested", "requested", "in_review", "approved"}))
+		}
+	}
+	if result.ApprovedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.approved_at", *result.ApprovedAt, goa.FormatDateTime))
+	}
+	if result.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.updated_at", *result.UpdatedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateFormationCompanySettingsResultView runs the validations defined on
+// FormationCompanySettingsResultView using the "default" view.
+func ValidateFormationCompanySettingsResultView(result *FormationCompanySettingsResultView) (err error) {
+
+	if result.Settings != nil {
+		if err2 := ValidateFormationCompanySettingsView(result.Settings); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	return
+}
+
+// ValidateFormationCompanySettingsView runs the validations defined on
+// FormationCompanySettingsView using the "default" view.
+func ValidateFormationCompanySettingsView(result *FormationCompanySettingsView) (err error) {
+	if result.ProjectUID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("project_uid", "result"))
+	}
+	if result.QuotesEnabled == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("quotes_enabled", "result"))
+	}
+	if result.Revision == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("revision", "result"))
+	}
+	if result.UpdatedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("result.updated_at", *result.UpdatedAt, goa.FormatDateTime))
 	}
 	return
 }

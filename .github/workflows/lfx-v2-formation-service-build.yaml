@@ -64,6 +64,11 @@ jobs:
       - name: Build
         run: make build
 
+      # Renders the chart and asserts every company route resolves to its own
+      # gateway rule and guard. helm and yq are preinstalled on the runner.
+      - name: Check company gateway rules
+        run: make check-company-rules
+
       # Building proves it compiles, not that it runs. Everything in main
       # before the server binds — configuration, telemetry setup, dependency
       # wiring — is unreachable from the package tests, and a fatal error

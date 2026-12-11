@@ -151,6 +151,22 @@ func ApplicationRepositoryImpl(ctx context.Context, cfg *config.Config) port.App
 	return nil
 }
 
+// CompanyRepositoryImpl initializes the formation company repository
+// implementation based on REPOSITORY_SOURCE.
+func CompanyRepositoryImpl(ctx context.Context, cfg *config.Config) port.CompanyRepository {
+	switch repositorySource() {
+	case "mock":
+		slog.InfoContext(ctx, "initializing mock company repository")
+		return mock.NewCompanyRepository()
+	case "postgres":
+		slog.InfoContext(ctx, "initializing postgres company repository")
+		return postgres.NewCompanyRepo(postgresImpl(ctx, cfg).Bun)
+	default:
+		log.Fatalf("unsupported REPOSITORY_SOURCE: %s", repositorySource())
+	}
+	return nil
+}
+
 // UnitOfWorkImpl wires the transaction UpdateItem commits an item change and
 // its activity entry through. In mock mode it must share the same repository
 // instances formations, items and activity already reference — a fresh set
@@ -450,6 +466,7 @@ func New(ctx context.Context, cfg *config.Config) (*usecaseSvc.Service, *Deps, f
 		usecaseSvc.WithActivity(activity),
 		usecaseSvc.WithTemplates(templates),
 		usecaseSvc.WithApplications(applications),
+		usecaseSvc.WithCompanies(CompanyRepositoryImpl(ctx, cfg)),
 		usecaseSvc.WithApplicationAccess(AccessPublisherImpl(ctx, cfg)),
 		usecaseSvc.WithApplicationIndexer(indexer),
 		usecaseSvc.WithApplicationProjectionValidator(applicationProjectionValidator),

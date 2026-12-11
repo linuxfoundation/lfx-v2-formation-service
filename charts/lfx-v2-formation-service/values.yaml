@@ -307,23 +307,17 @@ app:
     AUDIENCE:
       value: lfx-v2-formation-service
 
-    # APPLICATION_FORMATION_TEAM is the OpenFGA team granted `formation_team`
-    # on every project application — the relation that gates accepting and
-    # denying, and that lets staff read the queue.
+    # APPLICATION_FORMATION_TEAM is not set here. The deployment template sets it
+    # from app.formationTeamName, so the team granted `formation_team` on every
+    # project application and the team the gateway checks on the status and
+    # company routes are one value. It is written into the tuple store as
+    # `team:<that>#member`, so a name that is no real team produces a grant
+    # nobody satisfies: applications are readable by nobody but their submitter.
     #
-    # Unlike app.applicationIntakeTeamName this is not read by a gateway rule.
-    # It is written into the tuple store as `team:<this>#member`, so a value
-    # naming no real team produces a grant nobody satisfies: applications are
-    # created, no member of staff can open them, and nothing reports a fault,
-    # because the tuple write is fire-and-forget.
-    #
-    # It is a separate setting from the intake team, and now a different value
-    # too: the intake grant belongs to a platform super-admin team holding
-    # write on the type, while this one is the formation staff who work the
-    # queue. Collapsing them would let the reviewing team mint applications
-    # naming anyone as the applicant.
-    APPLICATION_FORMATION_TEAM:
-      value: formation
+    # Not to be confused with app.applicationIntakeTeamName, the team allowed to
+    # *create* applications, which is the UI's service identity rather than the
+    # staff who work the queue. Collapsing those two would let the reviewing team
+    # mint applications naming anyone as the applicant.
 
     # JWT_AUTH_DISABLED_MOCK_LOCAL_PRINCIPAL is used for local development to bypass JWT validation
     # Optional, local dev only. Set to a principal name to enable mock authentication.

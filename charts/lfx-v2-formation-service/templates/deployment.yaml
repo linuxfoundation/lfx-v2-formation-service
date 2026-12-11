@@ -43,7 +43,14 @@ spec:
             allowPrivilegeEscalation: false
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
+          # The service-side team is not a separate setting: it is the gateway's
+          # team (app.formationTeamName), so the tuple the service writes and the
+          # team the ruleset checks cannot diverge. Any APPLICATION_FORMATION_TEAM
+          # left in app.environment is ignored in favour of this one.
+          - name: APPLICATION_FORMATION_TEAM
+            value: {{ .Values.app.formationTeamName | trim | quote }}
           {{- range $name, $config := .Values.app.environment }}
+          {{- if ne $name "APPLICATION_FORMATION_TEAM" }}
           - name: {{ $name }}
             {{- if $config.value }}
             value: {{ $config.value | quote }}
@@ -51,6 +58,7 @@ spec:
             valueFrom:
               {{- toYaml $config.valueFrom | nindent 14 }}
             {{- end }}
+          {{- end }}
           {{- end }}
           {{- if eq .Values.database.mode "external" }}
           # External Postgres referenced by a multi-key Secret (the

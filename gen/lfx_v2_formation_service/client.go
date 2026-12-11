@@ -16,51 +16,362 @@ import (
 
 // Client is the "lfx_v2_formation_service" service client.
 type Client struct {
-	GetFormationEndpoint         goa.Endpoint
-	GetFormationActivityEndpoint goa.Endpoint
-	SetItemStatusEndpoint        goa.Endpoint
-	AssignItemEndpoint           goa.Endpoint
-	UpdateItemEndpoint           goa.Endpoint
-	CreateApplicationEndpoint    goa.Endpoint
-	ReviseApplicationEndpoint    goa.Endpoint
-	WithdrawApplicationEndpoint  goa.Endpoint
-	AcceptApplicationEndpoint    goa.Endpoint
-	DenyApplicationEndpoint      goa.Endpoint
-	DeleteApplicationEndpoint    goa.Endpoint
-	ListTemplatesEndpoint        goa.Endpoint
-	GetTemplateEndpoint          goa.Endpoint
-	CreateTemplateEndpoint       goa.Endpoint
-	UpdateTemplateEndpoint       goa.Endpoint
-	PublishTemplateEndpoint      goa.Endpoint
-	ArchiveTemplateEndpoint      goa.Endpoint
-	LivezEndpoint                goa.Endpoint
-	ReadyzEndpoint               goa.Endpoint
+	ListCompaniesEndpoint          goa.Endpoint
+	CreateCompanyEndpoint          goa.Endpoint
+	GetCompanyEndpoint             goa.Endpoint
+	UpdateCompanyEndpoint          goa.Endpoint
+	DeleteCompanyEndpoint          goa.Endpoint
+	ListCompanyRequestsEndpoint    goa.Endpoint
+	AcceptCompanyRequestEndpoint   goa.Endpoint
+	DeclineCompanyRequestEndpoint  goa.Endpoint
+	GetCompanyQuoteEndpoint        goa.Endpoint
+	PutCompanyQuoteEndpoint        goa.Endpoint
+	GetCompanySettingsEndpoint     goa.Endpoint
+	PutCompanySettingsEndpoint     goa.Endpoint
+	CreateCompanyRequestEndpoint   goa.Endpoint
+	ListMyCompanyRequestsEndpoint  goa.Endpoint
+	WithdrawCompanyRequestEndpoint goa.Endpoint
+	GetFormationEndpoint           goa.Endpoint
+	GetFormationActivityEndpoint   goa.Endpoint
+	SetItemStatusEndpoint          goa.Endpoint
+	AssignItemEndpoint             goa.Endpoint
+	UpdateItemEndpoint             goa.Endpoint
+	CreateApplicationEndpoint      goa.Endpoint
+	ReviseApplicationEndpoint      goa.Endpoint
+	WithdrawApplicationEndpoint    goa.Endpoint
+	AcceptApplicationEndpoint      goa.Endpoint
+	DenyApplicationEndpoint        goa.Endpoint
+	DeleteApplicationEndpoint      goa.Endpoint
+	ListTemplatesEndpoint          goa.Endpoint
+	GetTemplateEndpoint            goa.Endpoint
+	CreateTemplateEndpoint         goa.Endpoint
+	UpdateTemplateEndpoint         goa.Endpoint
+	PublishTemplateEndpoint        goa.Endpoint
+	ArchiveTemplateEndpoint        goa.Endpoint
+	LivezEndpoint                  goa.Endpoint
+	ReadyzEndpoint                 goa.Endpoint
 }
 
 // NewClient initializes a "lfx_v2_formation_service" service client given the
 // endpoints.
-func NewClient(getFormation, getFormationActivity, setItemStatus, assignItem, updateItem, createApplication, reviseApplication, withdrawApplication, acceptApplication, denyApplication, deleteApplication, listTemplates, getTemplate, createTemplate, updateTemplate, publishTemplate, archiveTemplate, livez, readyz goa.Endpoint) *Client {
+func NewClient(listCompanies, createCompany, getCompany, updateCompany, deleteCompany, listCompanyRequests, acceptCompanyRequest, declineCompanyRequest, getCompanyQuote, putCompanyQuote, getCompanySettings, putCompanySettings, createCompanyRequest, listMyCompanyRequests, withdrawCompanyRequest, getFormation, getFormationActivity, setItemStatus, assignItem, updateItem, createApplication, reviseApplication, withdrawApplication, acceptApplication, denyApplication, deleteApplication, listTemplates, getTemplate, createTemplate, updateTemplate, publishTemplate, archiveTemplate, livez, readyz goa.Endpoint) *Client {
 	return &Client{
-		GetFormationEndpoint:         getFormation,
-		GetFormationActivityEndpoint: getFormationActivity,
-		SetItemStatusEndpoint:        setItemStatus,
-		AssignItemEndpoint:           assignItem,
-		UpdateItemEndpoint:           updateItem,
-		CreateApplicationEndpoint:    createApplication,
-		ReviseApplicationEndpoint:    reviseApplication,
-		WithdrawApplicationEndpoint:  withdrawApplication,
-		AcceptApplicationEndpoint:    acceptApplication,
-		DenyApplicationEndpoint:      denyApplication,
-		DeleteApplicationEndpoint:    deleteApplication,
-		ListTemplatesEndpoint:        listTemplates,
-		GetTemplateEndpoint:          getTemplate,
-		CreateTemplateEndpoint:       createTemplate,
-		UpdateTemplateEndpoint:       updateTemplate,
-		PublishTemplateEndpoint:      publishTemplate,
-		ArchiveTemplateEndpoint:      archiveTemplate,
-		LivezEndpoint:                livez,
-		ReadyzEndpoint:               readyz,
+		ListCompaniesEndpoint:          listCompanies,
+		CreateCompanyEndpoint:          createCompany,
+		GetCompanyEndpoint:             getCompany,
+		UpdateCompanyEndpoint:          updateCompany,
+		DeleteCompanyEndpoint:          deleteCompany,
+		ListCompanyRequestsEndpoint:    listCompanyRequests,
+		AcceptCompanyRequestEndpoint:   acceptCompanyRequest,
+		DeclineCompanyRequestEndpoint:  declineCompanyRequest,
+		GetCompanyQuoteEndpoint:        getCompanyQuote,
+		PutCompanyQuoteEndpoint:        putCompanyQuote,
+		GetCompanySettingsEndpoint:     getCompanySettings,
+		PutCompanySettingsEndpoint:     putCompanySettings,
+		CreateCompanyRequestEndpoint:   createCompanyRequest,
+		ListMyCompanyRequestsEndpoint:  listMyCompanyRequests,
+		WithdrawCompanyRequestEndpoint: withdrawCompanyRequest,
+		GetFormationEndpoint:           getFormation,
+		GetFormationActivityEndpoint:   getFormationActivity,
+		SetItemStatusEndpoint:          setItemStatus,
+		AssignItemEndpoint:             assignItem,
+		UpdateItemEndpoint:             updateItem,
+		CreateApplicationEndpoint:      createApplication,
+		ReviseApplicationEndpoint:      reviseApplication,
+		WithdrawApplicationEndpoint:    withdrawApplication,
+		AcceptApplicationEndpoint:      acceptApplication,
+		DenyApplicationEndpoint:        denyApplication,
+		DeleteApplicationEndpoint:      deleteApplication,
+		ListTemplatesEndpoint:          listTemplates,
+		GetTemplateEndpoint:            getTemplate,
+		CreateTemplateEndpoint:         createTemplate,
+		UpdateTemplateEndpoint:         updateTemplate,
+		PublishTemplateEndpoint:        publishTemplate,
+		ArchiveTemplateEndpoint:        archiveTemplate,
+		LivezEndpoint:                  livez,
+		ReadyzEndpoint:                 readyz,
 	}
+}
+
+// ListCompanies calls the "list_companies" endpoint of the
+// "lfx_v2_formation_service" service.
+// ListCompanies may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) ListCompanies(ctx context.Context, p *ListCompaniesPayload) (res *FormationCompanyList, err error) {
+	var ires any
+	ires, err = c.ListCompaniesEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyList), nil
+}
+
+// CreateCompany calls the "create_company" endpoint of the
+// "lfx_v2_formation_service" service.
+// CreateCompany may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) CreateCompany(ctx context.Context, p *CreateCompanyPayload) (res *FormationCompanyResult, err error) {
+	var ires any
+	ires, err = c.CreateCompanyEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyResult), nil
+}
+
+// GetCompany calls the "get_company" endpoint of the
+// "lfx_v2_formation_service" service.
+// GetCompany may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) GetCompany(ctx context.Context, p *GetCompanyPayload) (res *FormationCompanyResult, err error) {
+	var ires any
+	ires, err = c.GetCompanyEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyResult), nil
+}
+
+// UpdateCompany calls the "update_company" endpoint of the
+// "lfx_v2_formation_service" service.
+// UpdateCompany may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) UpdateCompany(ctx context.Context, p *UpdateCompanyPayload) (res *FormationCompanyResult, err error) {
+	var ires any
+	ires, err = c.UpdateCompanyEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyResult), nil
+}
+
+// DeleteCompany calls the "delete_company" endpoint of the
+// "lfx_v2_formation_service" service.
+// DeleteCompany may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) DeleteCompany(ctx context.Context, p *DeleteCompanyPayload) (err error) {
+	_, err = c.DeleteCompanyEndpoint(ctx, p)
+	return
+}
+
+// ListCompanyRequests calls the "list_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+// ListCompanyRequests may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) ListCompanyRequests(ctx context.Context, p *ListCompanyRequestsPayload) (res *FormationCompanyRequestList, err error) {
+	var ires any
+	ires, err = c.ListCompanyRequestsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestList), nil
+}
+
+// AcceptCompanyRequest calls the "accept_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+// AcceptCompanyRequest may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) AcceptCompanyRequest(ctx context.Context, p *AcceptCompanyRequestPayload) (res *FormationCompanyRequestResult, err error) {
+	var ires any
+	ires, err = c.AcceptCompanyRequestEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestResult), nil
+}
+
+// DeclineCompanyRequest calls the "decline_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+// DeclineCompanyRequest may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) DeclineCompanyRequest(ctx context.Context, p *DeclineCompanyRequestPayload) (res *FormationCompanyRequestResult, err error) {
+	var ires any
+	ires, err = c.DeclineCompanyRequestEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestResult), nil
+}
+
+// GetCompanyQuote calls the "get_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+// GetCompanyQuote may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) GetCompanyQuote(ctx context.Context, p *GetCompanyQuotePayload) (res *FormationCompanyQuoteResult, err error) {
+	var ires any
+	ires, err = c.GetCompanyQuoteEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyQuoteResult), nil
+}
+
+// PutCompanyQuote calls the "put_company_quote" endpoint of the
+// "lfx_v2_formation_service" service.
+// PutCompanyQuote may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) PutCompanyQuote(ctx context.Context, p *PutCompanyQuotePayload) (res *FormationCompanyQuoteResult, err error) {
+	var ires any
+	ires, err = c.PutCompanyQuoteEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyQuoteResult), nil
+}
+
+// GetCompanySettings calls the "get_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+// GetCompanySettings may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) GetCompanySettings(ctx context.Context, p *GetCompanySettingsPayload) (res *FormationCompanySettingsResult, err error) {
+	var ires any
+	ires, err = c.GetCompanySettingsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanySettingsResult), nil
+}
+
+// PutCompanySettings calls the "put_company_settings" endpoint of the
+// "lfx_v2_formation_service" service.
+// PutCompanySettings may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) PutCompanySettings(ctx context.Context, p *PutCompanySettingsPayload) (res *FormationCompanySettingsResult, err error) {
+	var ires any
+	ires, err = c.PutCompanySettingsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanySettingsResult), nil
+}
+
+// CreateCompanyRequest calls the "create_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+// CreateCompanyRequest may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) CreateCompanyRequest(ctx context.Context, p *CreateCompanyRequestPayload) (res *FormationCompanyRequestResult, err error) {
+	var ires any
+	ires, err = c.CreateCompanyRequestEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestResult), nil
+}
+
+// ListMyCompanyRequests calls the "list_my_company_requests" endpoint of the
+// "lfx_v2_formation_service" service.
+// ListMyCompanyRequests may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) ListMyCompanyRequests(ctx context.Context, p *ListMyCompanyRequestsPayload) (res *FormationCompanyRequestList, err error) {
+	var ires any
+	ires, err = c.ListMyCompanyRequestsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestList), nil
+}
+
+// WithdrawCompanyRequest calls the "withdraw_company_request" endpoint of the
+// "lfx_v2_formation_service" service.
+// WithdrawCompanyRequest may return the following errors:
+//   - "BadRequest" (type *CompanyError): The payload or a path value is invalid
+//   - "Forbidden" (type *CompanyError): The caller may not act on this resource
+//   - "NotFound" (type *CompanyError): No such company or request on this project
+//   - "Conflict" (type *CompanyError): A duplicate, or a state that forbids the change
+//   - "VersionMismatch" (type *CompanyError): If-Match did not match the current revision
+//   - "Unauthorized" (type *UnauthorizedError): Missing, expired, or malformed bearer token
+//   - error: internal error
+func (c *Client) WithdrawCompanyRequest(ctx context.Context, p *WithdrawCompanyRequestPayload) (res *FormationCompanyRequestResult, err error) {
+	var ires any
+	ires, err = c.WithdrawCompanyRequestEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*FormationCompanyRequestResult), nil
 }
 
 // GetFormation calls the "get_formation" endpoint of the

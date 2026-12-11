@@ -151,6 +151,12 @@ helm-templates:
 	helm template $(HELM_RELEASE_NAME) $(HELM_CHART_PATH) --namespace $(HELM_NAMESPACE) --set image.tag=$(DOCKER_TAG)
 	@echo "==> Templates printed for Helm chart: $(HELM_RELEASE_NAME)"
 
+# Render the chart and assert the gateway rules for the company routes
+# (needs helm and yq v4 on PATH)
+.PHONY: check-company-rules
+check-company-rules:
+	./scripts/check-company-rules.sh
+
 # Uninstall Helm chart
 .PHONY: helm-uninstall
 helm-uninstall:

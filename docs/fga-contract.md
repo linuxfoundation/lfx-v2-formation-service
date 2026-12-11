@@ -7,6 +7,17 @@ This document is the authoritative reference for messages the formation service 
 
 ---
 
+## Formation companies
+
+The service writes **no** FGA messages for formation companies, company requests, quotes or
+settings, and the platform model has no type for them. The formation team's routes are guarded at
+the gateway on `member` of `team:{app.formationTeamName}`, requester ownership is checked in the
+service, and `APPLICATION_FORMATION_TEAM` is set from the same chart value. See
+[`company-contract.md`](company-contract.md). A type, and with it tuple publishing, is expected
+with lfx-self-serve#7000.
+
+---
+
 ## Project Application
 
 The service writes access only for `project_application`. Checklist authorization is inherited
