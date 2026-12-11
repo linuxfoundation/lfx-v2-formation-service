@@ -35,7 +35,7 @@ Four tables, all keyed by an opaque `project_uid` (no foreign key to projects), 
 | Table | Holds | Uniqueness |
 | --- | --- | --- |
 | `formation_companies` | A company on a project: `account_id` and `org_id` (nullable), `org_name`, `origin`, `tier`, `main_contact_name`, `main_contact_email`, `notes`, `revision`, `created_by` | `(project_uid, account_id)` where present; `(project_uid, lower(btrim(org_name)))` |
-| `formation_company_requests` | A member request: requester, message, `status`, `decided_by`, `decided_at`, `company_uid` | One pending request per company per project: `(project_uid, coalesce(account_id, lower(btrim(org_name))))` where `status = 'pending'` |
+| `formation_company_requests` | A member request: requester, message, `status`, `decided_by`, `decided_at`, `company_uid` | One pending request per company per project, on two independent partial indexes where `status = 'pending'`: `(project_uid, account_id)` where present, and `(project_uid, lower(btrim(org_name)))`. Either key colliding is a 409, so the same name under a different account id is also refused |
 | `formation_company_quotes` | Quote `status`, `quote_text`, `approved_by`, `approved_at`; one row per company, cascades with it | `company_uid` |
 | `formation_company_settings` | `quotes_enabled` per project | `project_uid` |
 
