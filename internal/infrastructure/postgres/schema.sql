@@ -326,11 +326,17 @@ CREATE INDEX IF NOT EXISTS formation_company_requests_project_idx ON formation_c
 CREATE INDEX IF NOT EXISTS formation_company_requests_requester_idx
     ON formation_company_requests (project_uid, requested_by);
 
--- One pending request per company per project, keyed by account id when there
--- is one and by normalised name otherwise. Decided and withdrawn requests do
--- not count, so a company may ask again after a decline or a withdraw.
-CREATE UNIQUE INDEX IF NOT EXISTS formation_company_requests_pending_uq
-    ON formation_company_requests (project_uid, (COALESCE(account_id, lower(btrim(org_name)))))
+-- One pending request per company per project. A company is the same company
+-- whether it is named by account id or by normalised name (accepting a request
+-- matches on either), so each key is unique on its own: a request naming only
+-- "Acme" and one naming " acme " with an account id cannot both be pending.
+-- Decided and withdrawn requests do not count, so a company may ask again.
+DROP INDEX IF EXISTS formation_company_requests_pending_uq;
+CREATE UNIQUE INDEX IF NOT EXISTS formation_company_requests_pending_account_uq
+    ON formation_company_requests (project_uid, account_id)
+    WHERE status = 'pending' AND account_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS formation_company_requests_pending_name_uq
+    ON formation_company_requests (project_uid, lower(btrim(org_name)))
     WHERE status = 'pending';
 
 -- Press release quote status, one row per company, created on first write.

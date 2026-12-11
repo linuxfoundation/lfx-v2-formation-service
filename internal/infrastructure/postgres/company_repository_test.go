@@ -148,6 +148,14 @@ func TestRequestOnePendingPerCompanyThenReRequestAfterDecline(t *testing.T) {
 	if _, err := r.CreateRequest(ctx, newRequest(companyProject, "Acme Inc", sp("001"), "bob")); !errors.Is(err, domain.ErrAlreadyExists) {
 		t.Fatalf("second pending by account id: got %v", err)
 	}
+	// One names the company by account id only, the other by name only: the same
+	// company, so still one pending request.
+	if _, err := r.CreateRequest(ctx, newRequest(companyProject, "Gamma", nil, "alice")); err != nil {
+		t.Fatalf("gamma: %v", err)
+	}
+	if _, err := r.CreateRequest(ctx, newRequest(companyProject, " GAMMA ", sp("777"), "bob")); !errors.Is(err, domain.ErrAlreadyExists) {
+		t.Fatalf("pending by name then by name plus account id: got %v", err)
+	}
 	// By name when there is no account id, normalised.
 	if _, err := r.CreateRequest(ctx, newRequest(companyProject, "Beta", nil, "alice")); err != nil {
 		t.Fatalf("beta: %v", err)

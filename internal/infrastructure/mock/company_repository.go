@@ -70,14 +70,7 @@ func (r *CompanyRepository) hasPending(project string, account *string, name str
 		if q.ProjectUID != project || q.Status != model.CompanyRequestPending {
 			continue
 		}
-		qKey, key := norm(q.OrgName), norm(name)
-		if q.AccountID != nil {
-			qKey = *q.AccountID
-		}
-		if account != nil {
-			key = *account
-		}
-		if qKey == key {
+		if sameStr(q.AccountID, account) || norm(q.OrgName) == norm(name) {
 			return true
 		}
 	}

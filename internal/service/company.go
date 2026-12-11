@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/mail"
 	"strconv"
 	"strings"
 	"time"
@@ -198,13 +199,27 @@ func tooLong(p *string, limit int) bool {
 	return p != nil && len([]rune(*p)) > limit
 }
 
+// validEmail accepts a bare mailbox only: it must parse as an address with no
+// display name, and its domain must be dotted labels with none empty.
 func validEmail(p *string) bool {
 	if p == nil {
 		return true
 	}
-	at := strings.Index(*p, "@")
-	return at > 0 && at == strings.LastIndex(*p, "@") && at < len(*p)-1 &&
-		!strings.ContainsAny(*p, " \t\r\n")
+	addr, err := mail.ParseAddress(*p)
+	if err != nil || addr.Address != *p || addr.Name != "" {
+		return false
+	}
+	at := strings.LastIndex(addr.Address, "@")
+	domainPart := addr.Address[at+1:]
+	if !strings.Contains(domainPart, ".") {
+		return false
+	}
+	for _, label := range strings.Split(domainPart, ".") {
+		if label == "" {
+			return false
+		}
+	}
+	return true
 }
 
 // companyFields is the validated, normalised form of what a team member sets.

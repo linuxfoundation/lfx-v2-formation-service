@@ -123,7 +123,9 @@ func TestCompanyValidationAndDuplicates(t *testing.T) {
 	}
 
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "   "}), "400", "org_name_required")
-	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", MainContactEmail: ptr("not an email")}), "400", "contact_email_invalid")
+	for _, bad := range []string{"not an email", "a..b@example.com", "a@.", "a@b", "Pat <pat@acme.example>", "pat@acme..example"} {
+		requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", MainContactEmail: ptr(bad)}), "400", "contact_email_invalid")
+	}
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", Notes: ptr(string(make([]rune, 5001)))}), "400", "field_too_long")
 	requireReason(t, create(svc.CreateCompanyPayload{OrgName: "X", Origin: ptr("requested")}), "400", "origin_invalid")
 
